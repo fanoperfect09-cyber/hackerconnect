@@ -2,288 +2,121 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#070b12">
 <title>CyberTools · HackerConnect</title>
 <style>
-:root{--bg:#070B0A;--neon:#00FF88;--green:#0DBF72;--card:#111816;--text:#EAFBF1}
-*{box-sizing:border-box;margin:0;padding:0}
-body{background:var(--bg);color:var(--text);font-family:system-ui,sans-serif;line-height:1.6;overflow-x:hidden}
-a{color:inherit;text-decoration:none}
-header{position:sticky;top:0;z-index:10;background:rgba(7,11,10,.95);border-bottom:1px solid #12331f;display:flex;align-items:center;justify-content:space-between;padding:14px 18px}
-.logo{font-weight:800;letter-spacing:1px;color:var(--neon);text-shadow:0 0 10px rgba(0,255,136,.5)}
-.logo span{color:var(--text)}
-#burger{background:none;border:1px solid var(--green);color:var(--neon);font-size:22px;padding:2px 10px;border-radius:8px;cursor:pointer}
-nav{display:none;position:absolute;top:100%;left:0;right:0;background:var(--card);flex-direction:column;border-bottom:1px solid var(--green)}
-nav.open{display:flex}
-nav a{padding:14px 18px;border-top:1px solid #12331f}
-nav a.active,nav a:hover{color:var(--neon)}
-main{max-width:720px;margin:auto;padding:18px}
-h1{color:var(--neon);font-size:1.4rem;margin-bottom:6px}
-.sub{opacity:.7;font-size:.9rem;margin-bottom:14px}
-.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:10px;margin-bottom:12px}
-.chip{white-space:nowrap;padding:8px 14px;border:1px solid #1d3a2a;border-radius:20px;background:none;color:var(--text);cursor:pointer;font-weight:600}
-.chip.on{background:var(--neon);color:#000;border-color:var(--neon)}
-.tool{display:none}
-.tool.on{display:block}
-.card{background:var(--card);border:1px solid #12331f;border-radius:14px;padding:18px;box-shadow:0 0 18px rgba(0,255,136,.06)}
-h2{color:var(--neon);font-size:1.1rem;margin-bottom:12px}
-label{display:block;font-size:.85rem;margin:12px 0 4px;color:var(--green)}
-textarea,input[type=text],input[type=password]{width:100%;padding:12px;background:#0b110f;border:1px solid #1d3a2a;border-radius:10px;color:var(--text);font-size:1rem;font-family:inherit}
-textarea{min-height:110px;resize:vertical}
-textarea:focus,input:focus{outline:none;border-color:var(--neon);box-shadow:0 0 8px rgba(0,255,136,.3)}
-.out{font-family:ui-monospace,Consolas,monospace;word-break:break-all;background:#0b110f;border:1px solid #1d3a2a;border-radius:10px;padding:12px;margin-top:12px;min-height:46px}
-.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-.btn{padding:11px 18px;border:0;border-radius:10px;background:var(--neon);color:#000;font-weight:800;cursor:pointer}
-.btn-alt{background:none;border:1px solid var(--green);color:var(--green)}
-.opt{display:flex;align-items:center;gap:10px;margin:8px 0}
-.opt input{width:20px;height:20px;accent-color:#00FF88}
-input[type=range]{width:100%;accent-color:#00FF88}
-.pw{position:relative}
-.pw button{position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:0;font-size:18px;cursor:pointer}
-.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
-.stat{background:#0b110f;border:1px solid #1d3a2a;border-radius:10px;padding:12px;text-align:center}
-.stat b{display:block;font-size:1.5rem;color:var(--neon)}
-.stat span{font-size:.8rem;opacity:.75}
-.meter{height:10px;background:#0b110f;border-radius:6px;overflow:hidden;margin-top:12px}
-.meter div{height:100%;width:0;transition:.3s}
-.level{margin-top:8px;font-weight:800}
-ul.tips{margin:10px 0 0 18px;font-size:.9rem}
-.err{color:#ff7b7b;margin-top:10px;font-size:.9rem}
-.note{font-size:.8rem;opacity:.65;margin-top:10px}
-footer{text-align:center;padding:28px;opacity:.6;font-size:.85rem}
-@media(min-width:760px){
- #burger{display:none}
- nav{display:flex;position:static;flex-direction:row;background:none;border:0}
- nav a{border:0;padding:6px 14px}
-}
+:root{--bg:#070b12;--panel:#0d1622;--panel2:#101d2b;--line:#1d3442;--text:#e8f4f4;--muted:#8ba3aa;--green:#00f5a0;--cyan:#38d9ff;--danger:#ff647c;--radius:18px}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 10% 0%,#0b2630 0,transparent 38%),var(--bg);color:var(--text);font:15px/1.55 Inter,system-ui,-apple-system,Segoe UI,sans-serif}
+a{color:inherit;text-decoration:none}button,input,textarea,select{font:inherit}
+header{position:sticky;top:0;z-index:10;background:#070b12eF;border-bottom:1px solid var(--line);backdrop-filter:blur(16px)}
+.top{max-width:1100px;margin:auto;padding:13px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{font-weight:900;letter-spacing:.4px;font-size:18px}.brand b{color:var(--green)}.brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:2px;font-weight:700}
+nav{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end}nav a{padding:8px 10px;border-radius:10px;color:var(--muted);font-size:12px;font-weight:700}nav a:hover,nav a.active{background:#102b2b;color:var(--green)}
+main{max-width:1100px;margin:auto;padding:34px 18px 60px}.eyebrow{color:var(--green);font-size:11px;letter-spacing:2px;font-weight:900}
+h1{font-size:clamp(30px,6vw,48px);line-height:1.08;margin:9px 0 12px;letter-spacing:-1.5px}h1 span{color:var(--green)}.intro{color:var(--muted);max-width:650px;margin:0 0 26px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.tool{background:linear-gradient(145deg,#101d2b,#0a121d);border:1px solid var(--line);border-radius:var(--radius);padding:20px;min-width:0;box-shadow:0 12px 35px #0003}.tool.wide{grid-column:1/-1}
+.toolhead{display:flex;align-items:center;gap:12px;margin-bottom:15px}.ico{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;background:#07352e;color:var(--green);font-size:20px}.tool h2{font-size:17px;margin:0}.tool p.sub{color:var(--muted);font-size:12px;margin:2px 0 0}
+label{display:block;color:#b8cacc;font-size:12px;font-weight:700;margin:12px 0 6px}
+input,textarea,select{width:100%;background:#070e17;border:1px solid #29404b;color:var(--text);border-radius:11px;padding:12px;outline:none}textarea{min-height:105px;resize:vertical}input:focus,textarea:focus,select:focus{border-color:var(--green);box-shadow:0 0 0 3px #00f5a018}
+.row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.row>*{flex:1}
+button{border:0;border-radius:11px;padding:11px 15px;background:linear-gradient(100deg,var(--green),#00c9ba);color:#04120f;font-weight:900;cursor:pointer;margin-top:12px}button.secondary{background:#142632;color:var(--cyan);border:1px solid #28505a}button:hover{filter:brightness(1.08)}
+.result{margin-top:12px;padding:12px;border:1px solid #23443e;background:#081b19;border-radius:11px;min-height:44px;overflow-wrap:anywhere;color:#bdfce4;font-family:ui-monospace,monospace;font-size:13px}
+.meter{height:8px;background:#1b2b35;border-radius:20px;overflow:hidden;margin-top:10px}.meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--danger),#ffd166,var(--green));transition:width .2s}
+.muted{color:var(--muted);font-size:12px}.checks{display:flex;gap:12px;flex-wrap:wrap;margin-top:9px}.checks label{display:flex;gap:6px;align-items:center;margin:0;font-weight:500}.checks input{width:auto;accent-color:var(--green)}
+footer{text-align:center;color:#62777e;padding:20px;font-size:11px}
+@media(max-width:720px){.top{align-items:flex-start;flex-direction:column}nav{justify-content:flex-start;margin-left:-5px}nav a{padding:7px 8px}.grid{grid-template-columns:1fr}.tool.wide{grid-column:auto}main{padding-top:25px}}
 </style>
 </head>
 <body>
-
-<header>
-  <a href="index.html" class="logo">HACKER<span>CONNECT</span></a>
-  <button id="burger" aria-label="Menu">☰</button>
-  <nav id="menu">
-    <a href="index.html">Accueil</a>
-    <a href="community.html">Community</a>
-   <a href="chat.html">Chat</a>
-    <a href="members.html">Members</a>
-    <a href="cybertools.html" class="active">CyberTools</a>
-    <a href="profile.html">Mon Profil</a>
-    <a href="login.html">Connexion</a>
-  </nav>
-</header>
-
+<header><div class="top">
+<a class="brand" href="index.html">HACKER<b>CONNECT</b><small>CYBERTOOLS / LAB</small></a>
+<nav aria-label="Navigation principale">
+<a href="index.html">Accueil</a><a href="community.html">Communauté</a><a href="members.html">Membres</a><a href="chat.html">Chat</a><a class="active" href="cybertools.html">CyberTools</a><a href="profile.html">Profil</a><a href="login.html">Connexion</a>
+</nav></div></header>
 <main>
-  <h1>🛠️ CyberTools</h1>
-  <div class="sub">5 outils gratuits. Tout se passe dans ton navigateur : rien n'est envoyé ni enregistré.</div>
-
-  <div class="chips" id="chips">
-    <button class="chip on" data-t="t1">🔑 Générateur</button>
-    <button class="chip" data-t="t2">📝 Analyseur</button>
-    <button class="chip" data-t="t3">🛡️ Robustesse</button>
-    <button class="chip" data-t="t4">🔁 Base64</button>
-    <button class="chip" data-t="t5">#️⃣ SHA-256</button>
-  </div>
-
-  <!-- OUTIL 1 -->
-  <div class="tool on card" id="t1">
-    <h2>Générateur de mots de passe</h2>
-    <label>Longueur : <b id="lenVal">16</b></label>
-    <input type="range" id="len" min="8" max="64" value="16">
-    <div class="opt"><input type="checkbox" id="oUp" checked><span>Majuscules (A-Z)</span></div>
-    <div class="opt"><input type="checkbox" id="oLow" checked><span>Minuscules (a-z)</span></div>
-    <div class="opt"><input type="checkbox" id="oNum" checked><span>Chiffres (0-9)</span></div>
-    <div class="opt"><input type="checkbox" id="oSym" checked><span>Caractères spéciaux (!@#$...)</span></div>
-    <div class="out" id="gOut">Clique sur « Générer »</div>
-    <div class="row">
-      <button class="btn" id="gBtn">Générer</button>
-      <button class="btn btn-alt" id="gCopy">Copier</button>
-    </div>
-    <div class="err" id="gErr"></div>
-    <div class="note">Utilise crypto.getRandomValues (source cryptographiquement sûre).</div>
-  </div>
-
-  <!-- OUTIL 2 -->
-  <div class="tool card" id="t2">
-    <h2>Analyseur de texte</h2>
-    <textarea id="aIn" placeholder="Colle ou écris ton texte ici..."></textarea>
-    <div class="stats">
-      <div class="stat"><b id="aChars">0</b><span>Caractères</span></div>
-      <div class="stat"><b id="aNoSp">0</b><span>Sans espaces</span></div>
-      <div class="stat"><b id="aWords">0</b><span>Mots</span></div>
-      <div class="stat"><b id="aSent">0</b><span>Phrases</span></div>
-      <div class="stat"><b id="aLines">0</b><span>Lignes</span></div>
-      <div class="stat"><b id="aSpaces">0</b><span>Espaces</span></div>
-    </div>
-  </div>
-
-  <!-- OUTIL 3 -->
-  <div class="tool card" id="t3">
-    <h2>Testeur de robustesse</h2>
-    <label>Mot de passe à tester</label>
-    <div class="pw"><input type="password" id="pIn" autocomplete="off" placeholder="Tape un mot de passe"><button type="button" id="pEye">👁️</button></div>
-    <div class="meter"><div id="pBar"></div></div>
-    <div class="level" id="pLevel">—</div>
-    <div class="note" id="pEnt"></div>
-    <ul class="tips" id="pTips"></ul>
-    <div class="note">🔒 Analyse 100 % locale : le mot de passe n'est jamais transmis ni enregistré.</div>
-  </div>
-
-  <!-- OUTIL 4 -->
-  <div class="tool card" id="t4">
-    <h2>Encodeur / Décodeur Base64</h2>
-    <label>Texte ou chaîne Base64</label>
-    <textarea id="bIn" placeholder="Écris du texte ou colle du Base64..."></textarea>
-    <div class="row">
-      <button class="btn" id="bEnc">Encoder</button>
-      <button class="btn btn-alt" id="bDec">Décoder</button>
-      <button class="btn btn-alt" id="bCopy">Copier</button>
-    </div>
-    <div class="out" id="bOut"></div>
-    <div class="err" id="bErr"></div>
-  </div>
-
-  <!-- OUTIL 5 -->
-  <div class="tool card" id="t5">
-    <h2>Générateur de hash SHA-256</h2>
-    <label>Texte</label>
-    <textarea id="hIn" placeholder="Écris le texte à hasher..."></textarea>
-    <div class="row">
-      <button class="btn" id="hBtn">Générer le hash</button>
-      <button class="btn btn-alt" id="hCopy">Copier</button>
-    </div>
-    <div class="out" id="hOut"></div>
-    <div class="err" id="hErr"></div>
-    <div class="note">Utilise l'API Web Crypto (crypto.subtle.digest). Résultat en hexadécimal.</div>
-  </div>
+<div class="eyebrow">BOÎTE À OUTILS NUMÉRIQUE</div>
+<h1>Les outils du <span>cyberlab.</span></h1>
+<p class="intro">Des utilitaires rapides pour générer, analyser et transformer du texte directement dans ton navigateur. Les opérations de cette page sont effectuées localement.</p>
+<div class="grid">
+<section class="tool">
+<div class="toolhead"><div class="ico">⌘</div><div><h2>Générateur de mot de passe</h2><p class="sub">Crée une chaîne aléatoire robuste</p></div></div>
+<label for="pwlen">Longueur : <strong id="pwlenval">20</strong></label><input id="pwlen" type="range" min="8" max="64" value="20" oninput="pwlenval.textContent=this.value">
+<div class="checks"><label><input id="pwu" type="checkbox" checked> Majuscules</label><label><input id="pwl" type="checkbox" checked> Minuscules</label><label><input id="pwn" type="checkbox" checked> Chiffres</label><label><input id="pws" type="checkbox" checked> Symboles</label></div>
+<button onclick="generatePassword()">Générer</button><div class="result" id="pwout">Ton mot de passe apparaîtra ici.</div><button class="secondary" onclick="copyText('pwout')">Copier</button>
+</section>
+<section class="tool">
+<div class="toolhead"><div class="ico">▤</div><div><h2>Analyseur de texte</h2><p class="sub">Compte les caractères et les mots</p></div></div>
+<label for="textin">Ton texte</label><textarea id="textin" placeholder="Colle ou écris ton texte ici…" oninput="analyzeText()"></textarea>
+<div class="result" id="textstats">0 mot · 0 caractère · 0 phrase · 0 ligne</div>
+</section>
+<section class="tool">
+<div class="toolhead"><div class="ico">◈</div><div><h2>Vérificateur de robustesse</h2><p class="sub">Estimation locale, à titre indicatif</p></div></div>
+<label for="checkpw">Mot de passe à évaluer</label><input id="checkpw" type="password" placeholder="Saisis un mot de passe" oninput="checkStrength()">
+<div class="meter"><i id="strengthbar"></i></div><div class="result" id="strengthout">En attente d'un mot de passe.</div>
+<p class="muted">Ne saisis pas ici un mot de passe que tu utilises réellement : cette page n'envoie rien, mais évite de partager tes secrets.</p>
+</section>
+<section class="tool">
+<div class="toolhead"><div class="ico">⇄</div><div><h2>Encodeur / décodeur Base64</h2><p class="sub">Conversion de texte en Base64 et inversement</p></div></div>
+<label for="b64in">Texte ou chaîne Base64</label><textarea id="b64in" placeholder="Écris ou colle ton contenu…"></textarea>
+<div class="row"><button onclick="base64('encode')">Encoder</button><button class="secondary" onclick="base64('decode')">Décoder</button></div>
+<div class="result" id="b64out">Résultat…</div><button class="secondary" onclick="copyText('b64out')">Copier le résultat</button>
+</section>
+<section class="tool wide">
+<div class="toolhead"><div class="ico">#</div><div><h2>Générateur de hash SHA-256</h2><p class="sub">Calcule l'empreinte SHA-256 d'un texte avec Web Crypto</p></div></div>
+<label for="hashin">Texte à hacher</label><textarea id="hashin" placeholder="Saisis le texte à convertir en empreinte…"></textarea>
+<button onclick="makeHash()">Calculer SHA-256</button><div class="result" id="hashout">L'empreinte apparaîtra ici.</div><button class="secondary" onclick="copyText('hashout')">Copier le hash</button>
+</section>
+</div>
 </main>
-
-<footer>© <span id="year"></span> HackerConnect</footer>
-
+<footer>HACKERCONNECT · CYBERTOOLS · Utilisation éducative et responsable</footer>
 <script>
-const $=id=>document.getElementById(id);
-$('burger').onclick=()=>$('menu').classList.toggle('open');
-$('year').textContent=new Date().getFullYear();
-try{const s=JSON.parse(localStorage.getItem('hc_session')||'null');if(s)document.querySelector('nav a[href="login.html"]').textContent='👤 '+s.pseudo;}catch(e){}
-
-// Onglets d'outils
-document.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{
-  document.querySelectorAll('.chip').forEach(x=>x.classList.remove('on'));
-  document.querySelectorAll('.tool').forEach(x=>x.classList.remove('on'));
-  c.classList.add('on');$(c.dataset.t).classList.add('on');
-});
-
-// Copie
-async function copy(text,btn){
-  if(!text)return;
-  try{await navigator.clipboard.writeText(text);}
-  catch(e){const t=document.createElement('textarea');t.value=text;document.body.appendChild(t);t.select();try{document.execCommand('copy');}catch(_){}t.remove();}
-  const old=btn.textContent;btn.textContent='Copié ✓';setTimeout(()=>btn.textContent=old,1200);
+function generatePassword(){
+ const chars=(document.getElementById('pwu').checked?'ABCDEFGHIJKLMNOPQRSTUVWXYZ':'')+
+ (document.getElementById('pwl').checked?'abcdefghijklmnopqrstuvwxyz':'')+
+ (document.getElementById('pwn').checked?'0123456789':'')+
+ (document.getElementById('pws').checked?'!@#$%^&*()-_=+[]{};:,.?':'');
+ const out=document.getElementById('pwout');
+ if(!chars){out.textContent='Sélectionne au moins un type de caractère.';return}
+ const len=+document.getElementById('pwlen').value;let value='';
+ const bytes=new Uint32Array(len);crypto.getRandomValues(bytes);
+ for(let i=0;i<len;i++)value+=chars[bytes[i]%chars.length];
+ out.textContent=value;
 }
-
-/* ---------- OUTIL 1 : GÉNÉRATEUR ---------- */
-function rnd(max){ // entier aléatoire sans biais
-  const lim=Math.floor(0x100000000/max)*max, a=new Uint32Array(1);
-  do{crypto.getRandomValues(a);}while(a[0]>=lim);
-  return a[0]%max;
+function analyzeText(){
+ const s=document.getElementById('textin').value;
+ const words=s.trim()?s.trim().split(/\s+/u).length:0;
+ const sentences=(s.match(/[.!?]+(?=\s|$)/g)||[]).length;
+ const lines=s?s.split(/\r\n|\r|\n/).length:0;
+ document.getElementById('textstats').textContent=`${words} mot(s) · ${s.length} caractère(s) · ${sentences} phrase(s) · ${lines} ligne(s)`;
 }
-$('len').oninput=()=>$('lenVal').textContent=$('len').value;
-$('gBtn').onclick=()=>{
-  const sets=[];
-  if($('oUp').checked)sets.push('ABCDEFGHIJKLMNOPQRSTUVWXYZ');
-  if($('oLow').checked)sets.push('abcdefghijklmnopqrstuvwxyz');
-  if($('oNum').checked)sets.push('0123456789');
-  if($('oSym').checked)sets.push('!@#$%^&*()-_=+[]{};:,.?/');
-  $('gErr').textContent='';
-  if(!sets.length){$('gErr').textContent='Choisis au moins un type de caractères.';return;}
-  const n=+$('len').value, all=sets.join('');
-  const out=sets.map(s=>s[rnd(s.length)]); // au moins 1 de chaque type
-  while(out.length<n)out.push(all[rnd(all.length)]);
-  for(let i=out.length-1;i>0;i--){const j=rnd(i+1);[out[i],out[j]]=[out[j],out[i]];}
-  $('gOut').textContent=out.join('');
-};
-$('gCopy').onclick=()=>{const t=$('gOut').textContent;if(t&&t.length>=8&&!t.startsWith('Clique'))copy(t,$('gCopy'));};
-
-/* ---------- OUTIL 2 : ANALYSEUR ---------- */
-$('aIn').oninput=()=>{
-  const t=$('aIn').value;
-  $('aChars').textContent=t.length;
-  $('aNoSp').textContent=t.replace(/\s/g,'').length;
-  $('aWords').textContent=(t.trim().match(/\S+/g)||[]).length;
-  $('aSent').textContent=(t.match(/[^.!?]+[.!?]+|[^.!?]+$/g)||[]).filter(s=>s.trim()).length;
-  $('aLines').textContent=t?t.split(/\r\n|\r|\n/).length:0;
-  $('aSpaces').textContent=(t.match(/ /g)||[]).length;
-};
-
-/* ---------- OUTIL 3 : ROBUSTESSE ---------- */
-$('pEye').onclick=()=>{const i=$('pIn');i.type=i.type==='password'?'text':'password';};
-const COMMON=['password','motdepasse','123456','12345678','azerty','qwerty','admin','letmein','welcome','iloveyou','azerty123','qwerty123','abc123','000000','111111','dragon','monkey','football','soleil','bonjour'];
-$('pIn').oninput=()=>{
-  const p=$('pIn').value, tips=[];
-  const list=$('pTips');list.innerHTML='';
-  if(!p){$('pBar').style.width='0';$('pLevel').textContent='—';$('pEnt').textContent='';return;}
-  let pool=0;
-  if(/[a-z]/.test(p))pool+=26; if(/[A-Z]/.test(p))pool+=26; if(/[0-9]/.test(p))pool+=10; if(/[^A-Za-z0-9]/.test(p))pool+=32;
-  let ent=p.length*Math.log2(pool||1);
-  const low=p.toLowerCase();
-  if(p.length<8)tips.push('Trop court : utilise au moins 12 caractères.');
-  else if(p.length<12)tips.push('Allonge-le : 12 caractères ou plus est recommandé.');
-  if(COMMON.some(w=>low.includes(w))){tips.push('Contient un mot ou une suite très courante.');ent=Math.min(ent,20);}
-  if(/(.)\1{2,}/.test(p)){tips.push('Évite de répéter le même caractère (aaa, 111).');ent*=.7;}
-  if(/(0123|1234|2345|3456|4567|5678|6789|abcd|bcde|cdef|qwer|azer|wxcv)/i.test(p)){tips.push('Évite les suites prévisibles (1234, abcd, azerty).');ent*=.7;}
-  if(/^[0-9]+$/.test(p))tips.push('Que des chiffres : ajoute des lettres et symboles.');
-  if(/^[A-Za-z]+$/.test(p))tips.push('Que des lettres : ajoute chiffres et symboles.');
-  if(!/[A-Z]/.test(p)||!/[a-z]/.test(p))tips.push('Mélange majuscules et minuscules.');
-  if(!/[0-9]/.test(p))tips.push('Ajoute des chiffres.');
-  if(!/[^A-Za-z0-9]/.test(p))tips.push('Ajoute des caractères spéciaux.');
-  let lvl,col,w;
-  if(ent<28){lvl='Très faible';col='#ff4d4d';w=15;}
-  else if(ent<40){lvl='Faible';col='#ff944d';w=35;}
-  else if(ent<60){lvl='Moyen';col='#ffd84d';w=55;}
-  else if(ent<80){lvl='Fort';col='#7CFFB8';w=80;}
-  else{lvl='Très fort';col='#00FF88';w=100;}
-  $('pBar').style.width=w+'%';$('pBar').style.background=col;
-  $('pLevel').textContent=lvl;$('pLevel').style.color=col;
-  $('pEnt').textContent='Entropie estimée : '+Math.round(ent)+' bits';
-  if(!tips.length)tips.push('Bon travail, aucun point faible détecté.');
-  tips.forEach(t=>{const li=document.createElement('li');li.textContent=t;list.appendChild(li);});
-};
-
-/* ---------- OUTIL 4 : BASE64 ---------- */
-$('bEnc').onclick=()=>{
-  $('bErr').textContent='';
-  try{
-    const bytes=new TextEncoder().encode($('bIn').value);
-    let bin='';bytes.forEach(b=>bin+=String.fromCharCode(b));
-    $('bOut').textContent=btoa(bin);
-  }catch(e){$('bErr').textContent='Erreur d\'encodage.';}
-};
-$('bDec').onclick=()=>{
-  $('bErr').textContent='';
-  const s=$('bIn').value.replace(/\s/g,'');
-  if(!s){$('bErr').textContent='Rien à décoder.';return;}
-  if(!/^[A-Za-z0-9+/]*={0,2}$/.test(s)||s.length%4===1){$('bOut').textContent='';$('bErr').textContent='Format Base64 invalide.';return;}
-  try{
-    const bin=atob(s);
-    const bytes=Uint8Array.from(bin,c=>c.charCodeAt(0));
-    $('bOut').textContent=new TextDecoder('utf-8',{fatal:true}).decode(bytes);
-  }catch(e){$('bOut').textContent='';$('bErr').textContent='Décodage impossible : chaîne Base64 ou texte UTF-8 invalide.';}
-};
-$('bCopy').onclick=()=>copy($('bOut').textContent,$('bCopy'));
-
-/* ---------- OUTIL 5 : SHA-256 ---------- */
-$('hBtn').onclick=async()=>{
-  $('hErr').textContent='';
-  const t=$('hIn').value;
-  if(!t){$('hErr').textContent='Écris un texte d\'abord.';return;}
-  if(!(window.crypto&&crypto.subtle)){$('hErr').textContent='Web Crypto indisponible (utilise HTTPS).';return;}
-  try{
-    const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));
-    $('hOut').textContent=[...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,'0')).join('');
-  }catch(e){$('hErr').textContent='Erreur lors du calcul du hash.';}
-};
-$('hCopy').onclick=()=>copy($('hOut').textContent,$('hCopy'));
+function checkStrength(){
+ const p=document.getElementById('checkpw').value;let score=0;
+ if(p.length>=8)score++;if(p.length>=12)score++;if(/[a-z]/.test(p)&&/[A-Z]/.test(p))score++;
+ if(/\d/.test(p))score++;if(/[^A-Za-z0-9]/.test(p))score++;
+ document.getElementById('strengthbar').style.width=(score*20)+'%';
+ const labels=['Très faible','Faible','Moyenne','Correcte','Forte','Très forte'];
+ document.getElementById('strengthout').textContent=p?labels[score]+' · '+score+'/5':'En attente d’un mot de passe.';
+}
+function base64(mode){
+ const input=document.getElementById('b64in').value;const out=document.getElementById('b64out');
+ try{
+  if(mode==='encode')out.textContent=btoa(unescape(encodeURIComponent(input)));
+  else out.textContent=decodeURIComponent(escape(atob(input.trim())));
+ }catch(e){out.textContent='Impossible de convertir : vérifie le contenu fourni.'}
+}
+async function makeHash(){
+ const value=document.getElementById('hashin').value;const out=document.getElementById('hashout');
+ if(!crypto.subtle){out.textContent='Web Crypto indisponible. Ouvre la page via HTTPS.';return}
+ try{const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(value));
+ out.textContent=Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,'0')).join('');}
+ catch(e){out.textContent='Erreur pendant le calcul du hash.'}
+}
+async function copyText(id){
+ const value=document.getElementById(id).textContent;
+ try{await navigator.clipboard.writeText(value)}catch(e){
+  const area=document.createElement('textarea');area.value=value;document.body.appendChild(area);area.select();document.execCommand('copy');area.remove();
+ }
+}
 </script>
-</body>
-</html>
+</body></html>
