@@ -2,156 +2,61 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Members · HackerConnect</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#070b0a">
+<title>Membres · HackerConnect</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root{--bg:#070B0A;--neon:#00FF88;--green:#0DBF72;--card:#111816;--text:#EAFBF1}
-*{box-sizing:border-box;margin:0;padding:0}
-body{background:var(--bg);color:var(--text);font-family:system-ui,sans-serif;line-height:1.6;overflow-x:hidden}
-a{color:inherit;text-decoration:none}
-header{position:sticky;top:0;z-index:10;background:rgba(7,11,10,.95);border-bottom:1px solid #12331f;display:flex;align-items:center;justify-content:space-between;padding:14px 18px}
-.logo{font-weight:800;letter-spacing:1px;color:var(--neon);text-shadow:0 0 10px rgba(0,255,136,.5)}
-.logo span{color:var(--text)}
-#burger{background:none;border:1px solid var(--green);color:var(--neon);font-size:22px;padding:2px 10px;border-radius:8px;cursor:pointer}
-nav{display:none;position:absolute;top:100%;left:0;right:0;background:var(--card);flex-direction:column;border-bottom:1px solid var(--green)}
-nav.open{display:flex}
-nav a{padding:14px 18px;border-top:1px solid #12331f}
-nav a.active,nav a:hover{color:var(--neon)}
-main{max-width:900px;margin:auto;padding:18px}
-h1{color:var(--neon);font-size:1.4rem;margin-bottom:14px}
-input[type=text]{width:100%;padding:12px;background:#0b110f;border:1px solid #1d3a2a;border-radius:10px;color:var(--text);font-size:1rem;margin-bottom:14px}
-input:focus{outline:none;border-color:var(--neon)}
-.grid{display:grid;gap:12px;grid-template-columns:1fr}
-.card{background:var(--card);border:1px solid #12331f;border-radius:14px;padding:16px;transition:.25s}
-.card:hover{border-color:var(--neon);box-shadow:0 0 14px rgba(0,255,136,.18)}
-.top{display:flex;align-items:center;gap:12px;cursor:pointer}
-.av{width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:1.2rem;color:#000;flex-shrink:0}
-.name{font-weight:700}
-.bio{font-size:.9rem;opacity:.85;margin:10px 0}
-.skills{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
-.skill{font-size:.75rem;padding:3px 9px;border:1px solid #1d3a2a;border-radius:20px;color:var(--green)}
-.btn{padding:9px 16px;border:0;border-radius:10px;background:var(--neon);color:#000;font-weight:800;cursor:pointer}
-.btn.on{background:none;border:1px solid var(--green);color:var(--green)}
-.since{font-size:.75rem;opacity:.6}
-.empty{padding:20px;text-align:center;opacity:.7}
-#modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:20;align-items:center;justify-content:center;padding:18px}
-#modal.open{display:flex}
-#mbox{background:var(--card);border:1px solid var(--neon);border-radius:16px;padding:22px;max-width:420px;width:100%;box-shadow:0 0 24px rgba(0,255,136,.25);position:relative}
-#mclose{position:absolute;top:10px;right:14px;background:none;border:0;color:var(--text);font-size:22px;cursor:pointer}
-footer{text-align:center;padding:28px;opacity:.6;font-size:.85rem}
-@media(min-width:760px){
- #burger{display:none}
- nav{display:flex;position:static;flex-direction:row;background:none;border:0}
- nav a{border:0;padding:6px 14px}
- .grid{grid-template-columns:1fr 1fr}
-}
+:root{--bg:#070b0a;--panel:#101a15;--line:#1d3529;--green:#00f58a;--cyan:#38dfff;--muted:#91a79b;--white:#eafff2}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 20% -10%,#123524 0,transparent 36%),var(--bg);color:var(--white);font:15px/1.5 Inter,system-ui,Arial,sans-serif}
+a{text-decoration:none;color:inherit}button,input{font:inherit}
+header{position:sticky;top:0;z-index:5;background:#070b0aeF;backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}
+.top{max-width:1100px;margin:auto;padding:13px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px}.logo{font-size:19px;font-weight:900;letter-spacing:.5px}.logo span{color:var(--cyan)}.logo b{color:var(--green)}
+nav{display:flex;gap:7px;overflow:auto;scrollbar-width:none}nav a{white-space:nowrap;padding:8px 11px;border:1px solid transparent;border-radius:10px;color:var(--muted);font-size:13px}nav a.active,nav a:hover{color:var(--green);border-color:#1e5339;background:#0d2117}
+main{max-width:1000px;margin:28px auto;padding:0 16px 70px}.eyebrow{color:var(--green);font-size:11px;letter-spacing:2px;text-transform:uppercase;font-weight:800}h1{font-size:clamp(27px,5vw,36px);margin:4px 0}.muted{color:var(--muted)}
+.toolbar{display:flex;gap:10px;margin:20px 0;flex-wrap:wrap}.toolbar input{flex:1;min-width:200px;background:#080f0c;border:1px solid #254332;border-radius:11px;padding:12px;color:var(--white);outline:none}.toolbar input:focus{border-color:var(--green)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(235px,1fr));gap:14px}.card{background:linear-gradient(145deg,#101a15,#0a100d);border:1px solid var(--line);border-radius:17px;padding:17px;box-shadow:0 12px 35px #0003;min-width:0}.membertop{display:flex;align-items:center;gap:12px}.avatar{width:48px;height:48px;border-radius:50%;object-fit:cover;display:grid;place-items:center;flex:none;background:#173b29;border:1px solid #2c6647;color:var(--green);font-weight:900;font-size:18px}.pseudo{font-weight:850;overflow-wrap:anywhere}.memberbio{font-size:13px;color:#a8beb2;min-height:42px;margin:14px 0;white-space:pre-wrap;overflow-wrap:anywhere}.skills{display:flex;gap:6px;flex-wrap:wrap;min-height:25px}.tag{font-size:11px;color:var(--cyan);border:1px solid #174b55;background:#0b1a1c;border-radius:20px;padding:4px 8px}.actions{display:flex;gap:8px;margin-top:15px}.btn{flex:1;text-align:center;border:1px solid #28533d;background:#10251a;color:var(--green);padding:9px 10px;border-radius:10px;font-size:13px;font-weight:750}.btn.primary{background:var(--green);color:#041109;border-color:var(--green)}.empty{padding:35px;text-align:center;border:1px dashed #28513e;border-radius:15px;color:var(--muted);grid-column:1/-1}.status{color:var(--muted);font-size:13px;margin:12px 0}
+@media(max-width:600px){.top{align-items:flex-start;flex-direction:column}.top nav{width:100%}main{margin-top:20px}.grid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
-
-<header>
-  <a href="index.html" class="logo">HACKER<span>CONNECT</span></a>
-  <button id="burger" aria-label="Menu">☰</button>
-  <nav id="menu">
-    <a href="index.html">Accueil</a>
-    <a href="community.html">Community</a>
-   <a href="chat.html">Chat</a>
-    <a href="members.html" class="active">Members</a>
-    <a href="cybertools.html">CyberTools</a>
-    <a href="profile.html">Mon Profil</a>
-    <a href="login.html">Connexion</a>
-  </nav>
-</header>
-
+<header><div class="top">
+<a class="logo" href="index.html">HACKER<span>CONNECT</span><b>_</b></a>
+<nav><a href="index.html">Accueil</a><a href="community.html">Communauté</a><a class="active" href="members.html">Membres</a><a href="chat.html">Chat</a><a href="cybertools.html">CyberTools</a><a href="profile.html">Profil</a></nav>
+</div></header>
 <main>
-  <h1>👥 Members</h1>
-  <input type="text" id="search" placeholder="🔍 Rechercher par pseudonyme...">
-  <div class="grid" id="list"></div>
+<div class="eyebrow">Le réseau HackerConnect</div><h1>Explorer les membres</h1>
+<p class="muted">Découvre les profils et les compétences de la communauté.</p>
+<div class="toolbar"><input id="search" type="search" placeholder="Rechercher un pseudo ou une compétence…"><button class="btn" id="reload" style="flex:0 0 auto">↻ Actualiser</button></div>
+<div id="status" class="status">Chargement des membres…</div>
+<section class="grid" id="members"></section>
 </main>
-
-<div id="modal"><div id="mbox"><button id="mclose" aria-label="Fermer">✕</button><div id="mcontent"></div></div></div>
-
-<footer>© <span id="year"></span> HackerConnect</footer>
-
 <script>
-document.getElementById('burger').onclick=()=>document.getElementById('menu').classList.toggle('open');
-document.getElementById('year').textContent=new Date().getFullYear();
-
-// Session (mode test)
-let me=null;
-try{ me=JSON.parse(localStorage.getItem('hc_session')||'null'); }catch(e){}
-if(me) document.querySelector('nav a[href="login.html"]').textContent='👤 '+me.pseudo;
-
-// Membres de démonstration (aucun e-mail, aucune donnée privée)
-const members=[
- {pseudo:'ghost_01',bio:'Passionné de Linux et de scripts Bash.',skills:['Linux','Bash','Réseaux'],since:'2026-09-02'},
- {pseudo:'neo_x',bio:'Je partage des conseils de cybersécurité défensive.',skills:['Cybersécurité','Protection des données'],since:'2026-09-15'},
- {pseudo:'byte_lord',bio:'Développeur web, j\'apprends la sécurité des applications.',skills:['JavaScript','Dév web'],since:'2026-10-01'},
- {pseudo:'cipher_ai',bio:'IA, cryptographie et curiosité.',skills:['IA','Python'],since:'2026-10-20'}
-];
-if(me && !members.some(m=>m.pseudo===me.pseudo)) members.unshift({pseudo:me.pseudo,bio:'Nouveau membre de HackerConnect.',skills:[],since:new Date().toISOString().slice(0,10)});
-
-// Abonnements (gardés sur l'appareil pour le test)
-let follows=[];
-try{ follows=JSON.parse(localStorage.getItem('hc_follows')||'[]'); }catch(e){}
-const saveF=()=>{try{localStorage.setItem('hc_follows',JSON.stringify(follows));}catch(e){}};
-
-const colors=['#00FF88','#0DBF72','#7CFFB8','#5EE6A8','#35D68F'];
-const colorOf=p=>colors[[...p].reduce((a,c)=>a+c.charCodeAt(0),0)%colors.length];
-const el=(tag,cls,txt)=>{const x=document.createElement(tag);if(cls)x.className=cls;if(txt!==undefined)x.textContent=txt;return x;};
-
-function avatar(m){
-  const a=el('div','av',m.pseudo[0].toUpperCase());
-  a.style.background=colorOf(m.pseudo);
-  return a;
+const SUPABASE_URL='https://fxprwvmhloiabgvrmoqu.supabase.co';
+const SUPABASE_KEY='sb_publishable_z8ZvDDTvzNm4YSY_b7LucA_lWeZdnep';
+const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true}});
+const $=id=>document.getElementById(id);let allMembers=[];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function draw(list){
+ if(!list.length){$('members').innerHTML='<div class="empty">Aucun membre correspondant.</div>';return}
+ $('members').innerHTML=list.map(m=>{
+  const pseudo=m.pseudo||'Membre';
+  let skills=Array.isArray(m.skills)?m.skills:(typeof m.skills==='string'?m.skills.split(',').map(x=>x.trim()).filter(Boolean):[]);
+  return `<article class="card"><div class="membertop">${m.avatar?`<img class="avatar" src="${esc(m.avatar)}" alt="">`:`<div class="avatar">${esc(pseudo.trim().slice(0,1).toUpperCase())}</div>`}<div><div class="pseudo">${esc(pseudo)}</div><div class="muted" style="font-size:11px">Membre HackerConnect</div></div></div><div class="memberbio">${esc(m.bio||'Ce membre n’a pas encore ajouté de biographie.')}</div><div class="skills">${skills.slice(0,5).map(s=>`<span class="tag">${esc(s)}</span>`).join('')||'<span class="muted" style="font-size:12px">Compétences non renseignées</span>'}</div><div class="actions"><a class="btn primary" href="profile.html?user=${encodeURIComponent(m.id)}">Voir le profil</a><a class="btn" href="chat.html">Ouvrir le chat</a></div></article>`;
+ }).join('');
 }
-function followBtn(m){
-  const b=el('button','btn');
-  const upd=()=>{const f=follows.includes(m.pseudo);b.textContent=f?'Abonné ✓':'Suivre';b.className='btn'+(f?' on':'');};
-  upd();
-  b.onclick=e=>{
-    e.stopPropagation();
-    if(!me){location.href='login.html';return;}
-    follows=follows.includes(m.pseudo)?follows.filter(x=>x!==m.pseudo):[...follows,m.pseudo];
-    saveF();upd();
-  };
-  return b;
+function filter(){const q=$('search').value.trim().toLocaleLowerCase('fr');draw(allMembers.filter(m=>[m.pseudo,m.bio,Array.isArray(m.skills)?m.skills.join(' '):m.skills].join(' ').toLocaleLowerCase('fr').includes(q)))}
+async function load(){
+ $('status').textContent='Chargement des membres…';$('members').innerHTML='';
+ const {data:{session},error:authError}=await sb.auth.getSession();
+ if(authError||!session){location.href='login.html';return}
+ const {data,error}=await sb.from('profiles').select('id,pseudo,bio,skills,avatar,created_at').order('created_at',{ascending:false}).limit(200);
+ if(error){$('status').textContent='Erreur : '+error.message;return}
+ allMembers=(data||[]).filter(m=>m.id!==session.user.id);
+ $('status').textContent=`${allMembers.length} membre(s)`;
+ filter();
 }
-function openProfile(m){
-  const c=document.getElementById('mcontent');c.innerHTML='';
-  const top=el('div','top');top.style.cursor='default';
-  top.append(avatar(m),el('div','name','@'+m.pseudo));
-  c.append(top,el('div','bio',m.bio));
-  const sk=el('div','skills');m.skills.forEach(s=>sk.appendChild(el('span','skill',s)));
-  c.appendChild(sk);
-  c.appendChild(el('div','since','Membre depuis le '+new Date(m.since).toLocaleDateString('fr-FR')));
-  if(!me||me.pseudo!==m.pseudo){const w=el('div');w.style.marginTop='14px';w.appendChild(followBtn(m));c.appendChild(w);}
-  document.getElementById('modal').classList.add('open');
-}
-document.getElementById('mclose').onclick=()=>document.getElementById('modal').classList.remove('open');
-document.getElementById('modal').onclick=e=>{if(e.target.id==='modal')e.target.classList.remove('open');};
-
-function render(q){
-  const list=document.getElementById('list');list.innerHTML='';
-  const r=members.filter(m=>m.pseudo.toLowerCase().includes(q));
-  if(!r.length){list.appendChild(el('div','empty','Aucun membre trouvé.'));return;}
-  r.forEach(m=>{
-    const c=el('div','card');
-    const top=el('div','top');
-    const info=el('div');
-    info.append(el('div','name','@'+m.pseudo),el('div','since','Depuis le '+new Date(m.since).toLocaleDateString('fr-FR')));
-    top.append(avatar(m),info);
-    top.onclick=()=>openProfile(m);
-    c.appendChild(top);
-    c.appendChild(el('div','bio',m.bio));
-    const sk=el('div','skills');m.skills.forEach(s=>sk.appendChild(el('span','skill',s)));
-    c.appendChild(sk);
-    if(!me||me.pseudo!==m.pseudo) c.appendChild(followBtn(m));
-    list.appendChild(c);
-  });
-}
-document.getElementById('search').oninput=e=>render(e.target.value.trim().toLowerCase());
-render('');
+$('search').addEventListener('input',filter);$('reload').addEventListener('click',load);load();
 </script>
 </body>
 </html>
