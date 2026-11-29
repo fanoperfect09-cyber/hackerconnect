@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HackerConnect</title>
+<style>
+:root{--bg:#070B0A;--neon:#00FF88;--green:#0DBF72;--card:#111816;--text:#EAFBF1}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:system-ui,sans-serif;line-height:1.6;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+header{position:sticky;top:0;z-index:10;background:rgba(7,11,10,.95);border-bottom:1px solid #12331f;display:flex;align-items:center;justify-content:space-between;padding:14px 18px}
+.logo{font-weight:800;letter-spacing:1px;color:var(--neon);text-shadow:0 0 10px rgba(0,255,136,.5)}
+.logo span{color:var(--text)}
+#burger{background:none;border:1px solid var(--green);color:var(--neon);font-size:22px;padding:2px 10px;border-radius:8px;cursor:pointer}
+nav{display:none;position:absolute;top:100%;left:0;right:0;background:var(--card);flex-direction:column;border-bottom:1px solid var(--green)}
+nav.open{display:flex}
+nav a{padding:14px 18px;border-top:1px solid #12331f}
+nav a.active,nav a:hover{color:var(--neon)}
+.hero{text-align:center;padding:60px 20px 40px}
+.hero h1{font-size:2.2rem;color:var(--neon);text-shadow:0 0 18px rgba(0,255,136,.45)}
+.slogan{margin:10px 0 18px;color:var(--green);font-weight:600}
+.hero p{max-width:520px;margin:0 auto 26px;opacity:.85}
+.btn{display:inline-block;padding:12px 22px;border-radius:10px;font-weight:700;margin:6px}
+.btn-main{background:var(--neon);color:#000;box-shadow:0 0 14px rgba(0,255,136,.4)}
+.btn-alt{border:1px solid var(--neon);color:var(--neon)}
+section{padding:30px 18px;max-width:1000px;margin:auto}
+h2{color:var(--neon);margin-bottom:16px;font-size:1.3rem}
+.grid{display:grid;gap:14px;grid-template-columns:1fr}
+.card{background:var(--card);border:1px solid #12331f;border-radius:14px;padding:18px;transition:.25s}
+.card:hover{border-color:var(--neon);box-shadow:0 0 14px rgba(0,255,136,.2)}
+.card h3{margin-bottom:6px}
+.stats{display:flex;gap:12px;text-align:center}
+.stats .card{flex:1}
+.stats b{display:block;font-size:1.6rem;color:var(--neon)}
+footer{text-align:center;padding:28px;opacity:.6;font-size:.85rem;border-top:1px solid #12331f;margin-top:30px}
+@media(min-width:760px){
+ #burger{display:none}
+ nav{display:flex;position:static;flex-direction:row;background:none;border:0}
+ nav a{border:0;padding:6px 14px}
+ .grid{grid-template-columns:repeat(3,1fr)}
+ .hero h1{font-size:3.2rem}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <a href="index.html" class="logo">HACKER<span>CONNECT</span></a>
+  <button id="burger" aria-label="Menu">☰</button>
+  <nav id="menu">
+    <a href="index.html" class="active">Accueil</a>
+    <a href="community.html">Community</a>
+    <a href="members.html">Members</a>
+    <a href="cybertools.html">CyberTools</a>
+    <a href="profile.html">Mon Profil</a>
+    <a href="login.html">Connexion</a>
+  </nav>
+</header>
+
+<div class="hero">
+  <h1>HACKERCONNECT</h1>
+  <div class="slogan">Connect. Learn. Share. Secure.</div>
+  <p>La communauté des passionnés d'informatique, de programmation et de cybersécurité. Échange, apprends, partage, en restant anonyme.</p>
+  <a href="login.html" class="btn btn-main">Rejoindre la communauté</a>
+  <a href="cybertools.html" class="btn btn-alt">Découvrir CyberTools</a>
+</div>
+
+<section>
+  <h2>Fonctionnalités</h2>
+  <div class="grid">
+    <div class="card"><h3>🌐 Community</h3><p>Publie, commente, suis des membres et discute en privé.</p></div>
+    <div class="card"><h3>📚 Tutoriels</h3><p>Partage et consulte des tutoriels et astuces par catégories.</p></div>
+    <div class="card"><h3>🛠️ CyberTools</h3><p>5 outils gratuits qui fonctionnent dans ton navigateur.</p></div>
+  </div>
+</section>
+
+<section>
+  <h2>Publications récentes</h2>
+  <div class="card"><p>Les publications apparaîtront ici après la connexion à Supabase.</p></div>
+</section>
+
+<section>
+  <h2>La communauté</h2>
+  <div class="stats">
+    <div class="card"><b id="s-membres">0</b>Membres</div>
+    <div class="card"><b id="s-posts">0</b>Publications</div>
+    <div class="card"><b id="s-tuto">0</b>Tutoriels</div>
+  </div>
+</section>
+
+<footer>© <span id="year"></span> HackerConnect · Apprentissage, cybersécurité défensive et hacking éthique</footer>
+
+<script>
+document.getElementById('burger').onclick=()=>document.getElementById('menu').classList.toggle('open');
+document.getElementById('year').textContent=new Date().getFullYear();
+try{const s=JSON.parse(localStorage.getItem('hc_session')||'null');if(s)document.querySelector('nav a[href="login.html"]').textContent='👤 '+s.pseudo;}catch(e){}
+</script>
+</body>
+</html>
