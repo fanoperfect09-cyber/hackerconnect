@@ -1,207 +1,96 @@
-z<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Mon Profil · HackerConnect</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#070b0a">
+<title>Profil · HackerConnect</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root{--bg:#070B0A;--neon:#00FF88;--green:#0DBF72;--card:#111816;--text:#EAFBF1}
-*{box-sizing:border-box;margin:0;padding:0}
-body{background:var(--bg);color:var(--text);font-family:system-ui,sans-serif;line-height:1.6;overflow-x:hidden}
-a{color:inherit;text-decoration:none}
-header{position:sticky;top:0;z-index:10;background:rgba(7,11,10,.95);border-bottom:1px solid #12331f;display:flex;align-items:center;justify-content:space-between;padding:14px 18px}
-.logo{font-weight:800;letter-spacing:1px;color:var(--neon);text-shadow:0 0 10px rgba(0,255,136,.5)}
-.logo span{color:var(--text)}
-#burger{background:none;border:1px solid var(--green);color:var(--neon);font-size:22px;padding:2px 10px;border-radius:8px;cursor:pointer}
-nav{display:none;position:absolute;top:100%;left:0;right:0;background:var(--card);flex-direction:column;border-bottom:1px solid var(--green)}
-nav.open{display:flex}
-nav a{padding:14px 18px;border-top:1px solid #12331f}
-nav a.active,nav a:hover{color:var(--neon)}
-main{max-width:720px;margin:auto;padding:18px}
-.card{background:var(--card);border:1px solid #12331f;border-radius:14px;padding:18px;margin-bottom:14px}
-.head{display:flex;align-items:center;gap:16px}
-.av{width:72px;height:72px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:2rem;font-weight:800;color:#000;background:var(--neon);box-shadow:0 0 16px rgba(0,255,136,.4);flex-shrink:0}
-.pseudo{font-size:1.3rem;font-weight:800;color:var(--neon)}
-.counts{display:flex;gap:16px;font-size:.85rem;opacity:.85;margin-top:4px}
-.bio{margin:14px 0 8px;white-space:pre-wrap;word-break:break-word}
-.skills{display:flex;flex-wrap:wrap;gap:6px}
-.skill{font-size:.75rem;padding:3px 9px;border:1px solid #1d3a2a;border-radius:20px;color:var(--green)}
-.tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:10px;margin-bottom:6px}
-.tab{white-space:nowrap;padding:8px 14px;border:1px solid #1d3a2a;border-radius:20px;background:none;color:var(--text);cursor:pointer;font-weight:600}
-.tab.on{background:var(--neon);color:#000;border-color:var(--neon)}
-.panel{display:none}
-.panel.on{display:block}
-label{display:block;font-size:.85rem;margin:12px 0 4px;color:var(--green)}
-textarea,input[type=text]{width:100%;padding:12px;background:#0b110f;border:1px solid #1d3a2a;border-radius:10px;color:var(--text);font-size:1rem;font-family:inherit}
-textarea{min-height:90px;resize:vertical}
-textarea:focus,input:focus{outline:none;border-color:var(--neon)}
-.emojis{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
-.emo{width:44px;height:44px;border-radius:50%;border:1px solid #1d3a2a;background:#0b110f;font-size:1.4rem;cursor:pointer}
-.emo.on{border-color:var(--neon);box-shadow:0 0 10px rgba(0,255,136,.5)}
-.btn{margin-top:14px;padding:11px 18px;border:0;border-radius:10px;background:var(--neon);color:#000;font-weight:800;cursor:pointer}
-.btn-alt{background:none;border:1px solid var(--green);color:var(--green)}
-.btn-danger{background:none;border:1px solid #ff4d4d;color:#ff7b7b}
-.ok{color:var(--neon);font-size:.9rem;margin-top:8px}
-.item{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid #12331f}
-.item:first-child{border-top:0}
-.mini{width:36px;height:36px;border-radius:50%;background:var(--green);color:#000;display:flex;align-items:center;justify-content:center;font-weight:800}
-.empty{opacity:.7;font-size:.9rem}
-.note{font-size:.8rem;opacity:.65;margin-top:10px}
-footer{text-align:center;padding:28px;opacity:.6;font-size:.85rem}
-@media(min-width:760px){
- #burger{display:none}
- nav{display:flex;position:static;flex-direction:row;background:none;border:0}
- nav a{border:0;padding:6px 14px}
-}
+:root{--bg:#070b0a;--panel:#101a15;--line:#1d3529;--green:#00f58a;--cyan:#38dfff;--muted:#91a79b;--white:#eafff2}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 20% -10%,#123524 0,transparent 36%),var(--bg);color:var(--white);font:15px/1.5 Inter,system-ui,Arial,sans-serif}
+a{text-decoration:none;color:inherit}button,input,textarea{font:inherit}
+header{position:sticky;top:0;z-index:5;background:#070b0aeF;backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}
+.top{max-width:1100px;margin:auto;padding:13px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px}.logo{font-size:19px;font-weight:900;letter-spacing:.5px}.logo span{color:var(--cyan)}.logo b{color:var(--green)}
+nav{display:flex;gap:7px;overflow:auto;scrollbar-width:none}nav a{white-space:nowrap;padding:8px 11px;border:1px solid transparent;border-radius:10px;color:var(--muted);font-size:13px}nav a.active,nav a:hover{color:var(--green);border-color:#1e5339;background:#0d2117}
+main{max-width:780px;margin:28px auto;padding:0 16px 70px}.eyebrow{color:var(--green);font-size:11px;letter-spacing:2px;text-transform:uppercase;font-weight:800}.card{background:linear-gradient(145deg,#101a15,#0a100d);border:1px solid var(--line);border-radius:18px;padding:19px;margin-bottom:16px;box-shadow:0 12px 35px #0003}
+.profilehead{display:flex;align-items:center;gap:16px}.avatar{width:82px;height:82px;object-fit:cover;border-radius:50%;display:grid;place-items:center;background:#173b29;border:2px solid #2c6647;color:var(--green);font-size:30px;font-weight:900;flex:none}.name{font-size:25px;font-weight:900;overflow-wrap:anywhere}.muted{color:var(--muted)}.bio{white-space:pre-wrap;overflow-wrap:anywhere;margin-top:17px;color:#c1d6ca}
+label{display:block;font-size:13px;color:#b9d2c4;margin:13px 0 6px}input,textarea{width:100%;background:#080f0c;color:var(--white);border:1px solid #254332;border-radius:11px;padding:12px;outline:none}input:focus,textarea:focus{border-color:var(--green);box-shadow:0 0 0 3px #00f58a16}textarea{resize:vertical;min-height:95px}
+.btn{border:1px solid #28533d;background:#10251a;color:var(--green);padding:10px 14px;border-radius:10px;font-weight:750;cursor:pointer}.btn.primary{background:var(--green);color:#041109;border-color:var(--green)}.btn:disabled{opacity:.5;cursor:not-allowed}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:16px}.skills{display:flex;gap:7px;flex-wrap:wrap;margin-top:13px}.tag{font-size:12px;color:var(--cyan);border:1px solid #174b55;background:#0b1a1c;border-radius:20px;padding:5px 10px}.status{font-size:13px;color:var(--muted);margin-top:12px}.hidden{display:none!important}.sectiontitle{font-size:17px;margin:0 0 8px}
+@media(max-width:600px){.top{align-items:flex-start;flex-direction:column}.top nav{width:100%}.profilehead{align-items:flex-start}.avatar{width:68px;height:68px}.name{font-size:22px}}
 </style>
 </head>
 <body>
-
-<header>
-  <a href="index.html" class="logo">HACKER<span>CONNECT</span></a>
-  <button id="burger" aria-label="Menu">☰</button>
-  <nav id="menu">
-    <a href="index.html">Accueil</a>
-    <a href="community.html">Community</a>
-   <a href="chat.html">Chat</a>
-    <a href="members.html">Members</a>
-    <a href="cybertools.html">CyberTools</a>
-    <a href="profile.html" class="active">Mon Profil</a>
-    <a href="login.html" id="navLogin">Connexion</a>
-  </nav>
-</header>
-
-<main id="app"></main>
-
-<footer>© <span id="year"></span> HackerConnect</footer>
-
+<header><div class="top">
+<a class="logo" href="index.html">HACKER<span>CONNECT</span><b>_</b></a>
+<nav><a href="index.html">Accueil</a><a href="community.html">Communauté</a><a href="members.html">Membres</a><a href="chat.html">Chat</a><a href="cybertools.html">CyberTools</a><a class="active" href="profile.html">Profil</a></nav>
+</div></header>
+<main>
+<div class="eyebrow">Identité numérique</div>
+<h1 style="font-size:clamp(27px,5vw,36px);margin:4px 0 18px">Mon profil</h1>
+<section class="card" id="profileCard"><div class="muted">Chargement du profil…</div></section>
+<section class="card hidden" id="editCard">
+<h2 class="sectiontitle">Modifier mon profil</h2>
+<label for="pseudo">Pseudonyme</label><input id="pseudo" maxlength="30" autocomplete="nickname" placeholder="Ton pseudonyme">
+<label for="bio">Biographie</label><textarea id="bio" maxlength="500" placeholder="Présente-toi en quelques mots…"></textarea>
+<label for="skills">Compétences (séparées par des virgules)</label><input id="skills" maxlength="300" placeholder="Linux, Python, Réseaux…">
+<label for="avatar">URL de ton avatar (facultatif)</label><input id="avatar" type="url" placeholder="https://…">
+<div class="actions"><button class="btn primary" id="save">Enregistrer les modifications</button><button class="btn" id="cancel">Annuler</button></div>
+<div class="status" id="status" role="status"></div>
+</section>
+<section class="card" id="otherActions">
+<h2 class="sectiontitle">Explorer HackerConnect</h2>
+<p class="muted">Retrouve les discussions et les autres membres du réseau.</p>
+<div class="actions"><a class="btn" href="community.html">Communauté</a><a class="btn" href="members.html">Membres</a><a class="btn" href="chat.html">Ouvrir le chat</a></div>
+</section>
+</main>
 <script>
-document.getElementById('burger').onclick=()=>document.getElementById('menu').classList.toggle('open');
-document.getElementById('year').textContent=new Date().getFullYear();
-
-const el=(tag,cls,txt)=>{const x=document.createElement(tag);if(cls)x.className=cls;if(txt!==undefined)x.textContent=txt;return x;};
-const app=document.getElementById('app');
-
-// Session (mode test)
-let me=null;
-try{ me=JSON.parse(localStorage.getItem('hc_session')||'null'); }catch(e){}
-
-if(!me){
-  const c=el('div','card');
-  c.appendChild(el('p','','Tu n\'es pas connecté. '));
-  const a=el('a','','Connecte-toi pour voir ton profil.');a.href='login.html';a.style.color='var(--neon)';
-  c.firstChild.appendChild(a);
-  app.appendChild(c);
-}else{
-  document.getElementById('navLogin').textContent='👤 '+me.pseudo;
-
-  // Données du profil (gardées sur l'appareil pour le test)
-  const KEY='hc_profile_'+me.pseudo;
-  let prof={bio:'',skills:[],avatar:''};
-  try{ prof=Object.assign(prof,JSON.parse(localStorage.getItem(KEY)||'{}')); }catch(e){}
-  let follows=[];
-  try{ follows=JSON.parse(localStorage.getItem('hc_follows')||'[]'); }catch(e){}
-  const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(prof));}catch(e){}};
-
-  // En-tête du profil
-  const head=el('div','card');
-  const h=el('div','head');
-  const av=el('div','av');
-  const info=el('div');
-  const pseudoEl=el('div','pseudo','@'+me.pseudo);
-  const counts=el('div','counts');
-  info.append(pseudoEl,counts);
-  h.append(av,info);
-  const bio=el('div','bio');
-  const sk=el('div','skills');
-  head.append(h,bio,sk);
-  app.appendChild(head);
-
-  function paintHead(){
-    av.textContent=prof.avatar||me.pseudo[0].toUpperCase();
-    counts.innerHTML='';
-    counts.append(el('span','','0 abonnés'),el('span','',follows.length+' abonnements'));
-    bio.textContent=prof.bio||'Aucune biographie pour le moment.';
-    sk.innerHTML='';
-    prof.skills.forEach(s=>sk.appendChild(el('span','skill',s)));
-  }
-  paintHead();
-
-  // Onglets
-  const tabs=el('div','tabs');
-  const names=[['pubs','Publications'],['abonnes','Abonnés'],['abos','Abonnements'],['tutos','Tutoriels'],['params','Paramètres']];
-  const panels={};
-  names.forEach(([id,label],i)=>{
-    const t=el('button','tab'+(i===0?' on':''),label);
-    t.onclick=()=>{
-      tabs.querySelectorAll('.tab').forEach(x=>x.classList.remove('on'));
-      Object.values(panels).forEach(p=>p.classList.remove('on'));
-      t.classList.add('on');panels[id].classList.add('on');
-    };
-    tabs.appendChild(t);
-    panels[id]=el('div','card panel'+(i===0?' on':''));
-  });
-  app.appendChild(tabs);
-
-  panels.pubs.appendChild(el('p','empty','Tes publications apparaîtront ici. Elles seront enregistrées de façon permanente avec Supabase.'));
-  panels.abonnes.appendChild(el('p','empty','Personne ne te suit pour l\'instant.'));
-  panels.tutos.appendChild(el('p','empty','Tes tutoriels apparaîtront ici (bientôt).'));
-  if(!follows.length) panels.abos.appendChild(el('p','empty','Tu ne suis personne pour l\'instant. Va sur Members pour trouver des passionnés.'));
-  follows.forEach(f=>{
-    const it=el('div','item');
-    it.append(el('div','mini',f[0].toUpperCase()),el('span','','@'+f));
-    panels.abos.appendChild(it);
-  });
-
-  // Paramètres : biographie, avatar, compétences
-  const P=panels.params;
-  P.appendChild(el('label','','Biographie (200 caractères max)'));
-  const ta=el('textarea');ta.maxLength=200;ta.value=prof.bio;P.appendChild(ta);
-
-  P.appendChild(el('label','','Domaines de compétence (séparés par des virgules, 5 max)'));
-  const sin=el('input');sin.type='text';sin.maxLength=80;sin.value=prof.skills.join(', ');P.appendChild(sin);
-
-  P.appendChild(el('label','','Avatar'));
-  const eb=el('div','emojis');
-  let chosen=prof.avatar;
-  ['','🕶️','👾','🦊','🐺','🤖','👻','🔐','💻','⚡'].forEach(e=>{
-    const b=el('button','emo'+(e===chosen?' on':''),e||me.pseudo[0].toUpperCase());
-    b.type='button';
-    b.onclick=()=>{chosen=e;eb.querySelectorAll('.emo').forEach(x=>x.classList.remove('on'));b.classList.add('on');};
-    eb.appendChild(b);
-  });
-  P.appendChild(eb);
-  P.appendChild(el('div','note','L\'envoi d\'une vraie image d\'avatar sera ajouté avec Supabase Storage.'));
-
-  const saveBtn=el('button','btn','Enregistrer');
-  const ok=el('div','ok');
-  saveBtn.onclick=()=>{
-    prof.bio=ta.value.trim().slice(0,200);
-    prof.skills=sin.value.split(',').map(s=>s.trim().slice(0,24)).filter(Boolean).slice(0,5);
-    prof.avatar=chosen;
-    save();paintHead();
-    ok.textContent='Profil enregistré ✓';setTimeout(()=>ok.textContent='',2000);
-  };
-  P.append(saveBtn,ok);
-
-  // Compte : déconnexion + suppression
-  P.appendChild(el('hr'));P.lastChild.style.cssText='border:0;border-top:1px solid #12331f;margin:20px 0 4px';
-  P.appendChild(el('label','','Compte'));
-  const out=el('button','btn btn-alt','Se déconnecter');
-  out.onclick=()=>{try{localStorage.removeItem('hc_session');}catch(e){}location.href='login.html';};
-  const del=el('button','btn btn-danger','Demander la suppression du compte');
-  del.style.marginLeft='8px';
-  del.onclick=()=>{
-    if(confirm('Supprimer définitivement ton compte ? Cette action est irréversible.')){
-      try{localStorage.removeItem(KEY);localStorage.removeItem('hc_follows');localStorage.removeItem('hc_session');}catch(e){}
-      location.href='login.html';
-    }
-  };
-  P.append(out,del);
-  P.appendChild(el('div','note','Rappel : sans e-mail, un mot de passe oublié ne peut pas être récupéré.'));
-
-  Object.values(panels).forEach(p=>app.appendChild(p));
+const SUPABASE_URL='https://fxprwvmhloiabgvrmoqu.supabase.co';
+const SUPABASE_KEY='sb_publishable_z8ZvDDTvzNm4YSY_b7LucA_lWeZdnep';
+const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true}});
+const $=id=>document.getElementById(id);const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let user=null,profile=null,isOwner=false;
+function avatarHtml(url,pseudo){return url?`<img class="avatar" src="${esc(url)}" alt="Avatar">`:`<div class="avatar">${esc((pseudo||'H').trim().slice(0,1).toUpperCase())}</div>`}
+function render(){
+ const p=profile||{},pseudo=p.pseudo||'Membre';
+ const skills=Array.isArray(p.skills)?p.skills:(typeof p.skills==='string'?p.skills.split(',').map(x=>x.trim()).filter(Boolean):[]);
+ $('profileCard').innerHTML=`<div class="profilehead">${avatarHtml(p.avatar,pseudo)}<div><div class="eyebrow">${isOwner?'TON ESPACE':'PROFIL MEMBRE'}</div><div class="name">${esc(pseudo)}</div><div class="muted" style="font-size:12px">Membre HackerConnect</div></div></div><div class="bio">${esc(p.bio||'Aucune biographie pour le moment.')}</div><div class="skills">${skills.map(s=>`<span class="tag">${esc(s)}</span>`).join('')||'<span class="muted" style="font-size:12px">Aucune compétence renseignée</span>'}</div>${isOwner?'<div class="actions"><button class="btn primary" id="edit">✎ Modifier mon profil</button></div>':'<div class="actions"><a class="btn primary" href="chat.html">Accéder au chat</a><a class="btn" href="members.html">Retour aux membres</a></div>'}`;
+ if(isOwner){$('edit').addEventListener('click',showEditor)}
 }
+function showEditor(){
+ $('editCard').classList.remove('hidden');$('pseudo').value=profile?.pseudo||'';$('bio').value=profile?.bio||'';
+ $('skills').value=Array.isArray(profile?.skills)?profile.skills.join(', '):(profile?.skills||'');
+ $('avatar').value=profile?.avatar||'';$('status').textContent='';
+ $('editCard').scrollIntoView({behavior:'smooth',block:'start'});
+}
+$('cancel').addEventListener('click',()=>{$('editCard').classList.add('hidden')});
+$('save').addEventListener('click',async()=>{
+ const pseudo=$('pseudo').value.trim(),avatar=$('avatar').value.trim();
+ if(!pseudo){$('status').textContent='Le pseudonyme est obligatoire.';return}
+ if(avatar&&!/^https?:\/\//i.test(avatar)){$('status').textContent='L’URL de l’avatar doit commencer par https:// ou http://';return}
+ const skills=$('skills').value.split(',').map(x=>x.trim()).filter(Boolean);
+ $('save').disabled=true;$('status').textContent='Enregistrement…';
+ try{
+  const updated={id:user.id,pseudo,bio:$('bio').value.trim(),skills,avatar:avatar||null,updated_at:new Date().toISOString()};
+  const {error}=await sb.from('profiles').upsert(updated,{onConflict:'id'});
+  if(error)throw error;
+  profile={...profile,...updated};render();$('editCard').classList.add('hidden');$('status').textContent='Profil mis à jour.';
+ }catch(e){$('status').textContent='Erreur : '+e.message}
+ finally{$('save').disabled=false}
+});
+async function init(){
+ const {data:{session},error}=await sb.auth.getSession();
+ if(error||!session){location.href='login.html';return}
+ user=session.user;
+ const requested=new URLSearchParams(location.search).get('user');
+ const targetId=requested||user.id;isOwner=targetId===user.id;
+ const {data,error:profileError}=await sb.from('profiles').select('id,pseudo,bio,skills,avatar,created_at').eq('id',targetId).maybeSingle();
+ if(profileError){$('profileCard').textContent='Erreur : '+profileError.message;return}
+ if(!data){$('profileCard').innerHTML='<div class="muted">Ce profil est introuvable.</div>';return}
+ profile=data;render();
+ if(isOwner){$('editCard').classList.remove('hidden');$('editCard').classList.add('hidden')}
+}
+init();
 </script>
 </body>
 </html>
