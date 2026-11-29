@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Connexion · HackerConnect</title>
+<style>
+:root{--bg:#070B0A;--neon:#00FF88;--green:#0DBF72;--card:#111816;--text:#EAFBF1}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:system-ui,sans-serif;line-height:1.6;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+header{position:sticky;top:0;z-index:10;background:rgba(7,11,10,.95);border-bottom:1px solid #12331f;display:flex;align-items:center;justify-content:space-between;padding:14px 18px}
+.logo{font-weight:800;letter-spacing:1px;color:var(--neon);text-shadow:0 0 10px rgba(0,255,136,.5)}
+.logo span{color:var(--text)}
+#burger{background:none;border:1px solid var(--green);color:var(--neon);font-size:22px;padding:2px 10px;border-radius:8px;cursor:pointer}
+nav{display:none;position:absolute;top:100%;left:0;right:0;background:var(--card);flex-direction:column;border-bottom:1px solid var(--green)}
+nav.open{display:flex}
+nav a{padding:14px 18px;border-top:1px solid #12331f}
+nav a.active,nav a:hover{color:var(--neon)}
+.box{max-width:420px;margin:30px auto;padding:0 18px}
+.card{background:var(--card);border:1px solid #12331f;border-radius:14px;padding:22px;box-shadow:0 0 18px rgba(0,255,136,.08)}
+.tabs{display:flex;gap:8px;margin-bottom:18px}
+.tab{flex:1;padding:10px;border:1px solid #12331f;background:none;color:var(--text);border-radius:10px;font-weight:700;cursor:pointer}
+.tab.on{background:var(--neon);color:#000;border-color:var(--neon)}
+form{display:none}
+form.on{display:block}
+label{display:block;font-size:.85rem;margin:12px 0 4px;color:var(--green)}
+input{width:100%;padding:12px;background:#0b110f;border:1px solid #1d3a2a;border-radius:10px;color:var(--text);font-size:1rem}
+input:focus{outline:none;border-color:var(--neon);box-shadow:0 0 8px rgba(0,255,136,.3)}
+.pw{position:relative}
+.pw button{position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:0;font-size:18px;cursor:pointer}
+.btn{width:100%;margin-top:18px;padding:13px;border:0;border-radius:10px;background:var(--neon);color:#000;font-weight:800;font-size:1rem;cursor:pointer;box-shadow:0 0 14px rgba(0,255,136,.4)}
+.hint{font-size:.8rem;opacity:.7;margin-top:4px}
+.warn{margin-top:12px;padding:10px;border-radius:8px;background:#1d1a0a;color:#ffd866;font-size:.82rem}
+.msg{margin-top:14px;padding:10px;border-radius:8px;font-size:.9rem;display:none}
+.msg.err{display:block;background:#2a1212;color:#ff7b7b}
+.msg.ok{display:block;background:#0e2a1a;color:var(--neon)}
+footer{text-align:center;padding:28px;opacity:.6;font-size:.85rem}
+@media(min-width:760px){
+ #burger{display:none}
+ nav{display:flex;position:static;flex-direction:row;background:none;border:0}
+ nav a{border:0;padding:6px 14px}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <a href="index.html" class="logo">HACKER<span>CONNECT</span></a>
+  <button id="burger" aria-label="Menu">☰</button>
+  <nav id="menu">
+    <a href="index.html">Accueil</a>
+    <a href="community.html">Community</a>
+    <a href="members.html">Members</a>
+    <a href="cybertools.html">CyberTools</a>
+    <a href="profile.html">Mon Profil</a>
+    <a href="login.html" class="active">Connexion</a>
+  </nav>
+</header>
+
+<div class="box">
+  <div class="card">
+    <div class="tabs">
+      <button class="tab on" data-f="f-login">Connexion</button>
+      <button class="tab" data-f="f-signup">Inscription</button>
+    </div>
+
+    <form id="f-login" class="on" novalidate>
+      <label>Pseudonyme</label>
+      <input type="text" id="l-pseudo" autocomplete="username" maxlength="20" autocapitalize="none">
+      <label>Mot de passe</label>
+      <div class="pw"><input type="password" id="l-pass" autocomplete="current-password"><button type="button" data-t="l-pass">👁️</button></div>
+      <button class="btn" type="submit">Se connecter</button>
+      <div class="hint">Tu restes connecté sur cet appareil.</div>
+      <div class="msg" id="m-login"></div>
+    </form>
+
+    <form id="f-signup" novalidate>
+      <label>Pseudonyme (public)</label>
+      <input type="text" id="s-pseudo" autocomplete="username" maxlength="20" autocapitalize="none" placeholder="ex: ghost_01">
+      <div class="hint">3 à 20 caractères : lettres, chiffres, _ . Pas de nom réel.</div>
+      <label>Mot de passe</label>
+      <div class="pw"><input type="password" id="s-pass" autocomplete="new-password"><button type="button" data-t="s-pass">👁️</button></div>
+      <label>Confirmer le mot de passe</label>
+      <input type="password" id="s-pass2" autocomplete="new-password">
+      <div class="warn">⚠️ Aucun e-mail n'est demandé : si tu oublies ton mot de passe, ton compte ne pourra pas être récupéré. Note-le bien.</div>
+      <button class="btn" type="submit">Créer mon compte</button>
+      <div class="msg" id="m-signup"></div>
+    </form>
+  </div>
+</div>
+
+<footer>© <span id="year"></span> HackerConnect</footer>
+
+<script>
+document.getElementById('burger').onclick=()=>document.getElementById('menu').classList.toggle('open');
+document.getElementById('year').textContent=new Date().getFullYear();
+
+// Déjà connecté ? -> direction Community
+try{ if(JSON.parse(localStorage.getItem('hc_session')||'null')) location.replace('community.html'); }catch(e){}
+
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{
+  document.querySelectorAll('.tab').forEach(x=>x.classList.remove('on'));
+  document.querySelectorAll('form').forEach(x=>x.classList.remove('on'));
+  t.classList.add('on');
+  document.getElementById(t.dataset.f).classList.add('on');
+});
+document.querySelectorAll('.pw button').forEach(b=>b.onclick=()=>{
+  const i=document.getElementById(b.dataset.t);
+  i.type=i.type==='password'?'text':'password';
+});
+
+function show(id,text,ok){
+  const m=document.getElementById(id);
+  m.textContent=text;
+  m.className='msg '+(ok?'ok':'err');
+}
+const pseudoOk=p=>/^[A-Za-z0-9_.]{3,20}$/.test(p);
+
+// MODE TEST : on ne retient que le pseudo (jamais le mot de passe).
+// Supabase remplacera cette fonction à l'étape 5.
+function startSession(pseudo){
+  try{ localStorage.setItem('hc_session',JSON.stringify({pseudo:pseudo})); }catch(e){}
+  location.href='community.html';
+}
+
+document.getElementById('f-login').onsubmit=e=>{
+  e.preventDefault();
+  const pseudo=document.getElementById('l-pseudo').value.trim();
+  const pass=document.getElementById('l-pass').value;
+  if(!pseudoOk(pseudo)) return show('m-login','Pseudonyme invalide.');
+  if(pass.length<8) return show('m-login','Mot de passe : 8 caractères minimum.');
+  startSession(pseudo);
+};
+
+document.getElementById('f-signup').onsubmit=e=>{
+  e.preventDefault();
+  const pseudo=document.getElementById('s-pseudo').value.trim();
+  const p1=document.getElementById('s-pass').value;
+  const p2=document.getElementById('s-pass2').value;
+  if(!pseudoOk(pseudo)) return show('m-signup','Pseudonyme invalide (3 à 20 : lettres, chiffres, _ .).');
+  if(p1.length<8) return show('m-signup','Mot de passe : 8 caractères minimum.');
+  if(p1!==p2) return show('m-signup','Les mots de passe ne correspondent pas.');
+  startSession(pseudo);
+};
+</script>
+</body>
+</html>
