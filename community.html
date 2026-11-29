@@ -3,165 +3,113 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Community · HackerConnect</title>
+<title>Communauté · HackerConnect</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root{--bg:#070B0A;--neon:#00FF88;--green:#0DBF72;--card:#111816;--text:#EAFBF1}
-*{box-sizing:border-box;margin:0;padding:0}
-body{background:var(--bg);color:var(--text);font-family:system-ui,sans-serif;line-height:1.6;overflow-x:hidden}
-a{color:inherit;text-decoration:none}
-header{position:sticky;top:0;z-index:10;background:rgba(7,11,10,.95);border-bottom:1px solid #12331f;display:flex;align-items:center;justify-content:space-between;padding:14px 18px}
-.logo{font-weight:800;letter-spacing:1px;color:var(--neon);text-shadow:0 0 10px rgba(0,255,136,.5)}
-.logo span{color:var(--text)}
-#burger{background:none;border:1px solid var(--green);color:var(--neon);font-size:22px;padding:2px 10px;border-radius:8px;cursor:pointer}
-nav{display:none;position:absolute;top:100%;left:0;right:0;background:var(--card);flex-direction:column;border-bottom:1px solid var(--green)}
-nav.open{display:flex}
-nav a{padding:14px 18px;border-top:1px solid #12331f}
-nav a.active,nav a:hover{color:var(--neon)}
-main{max-width:700px;margin:auto;padding:18px}
-h1{color:var(--neon);font-size:1.4rem;margin-bottom:14px}
-.card{background:var(--card);border:1px solid #12331f;border-radius:14px;padding:16px;margin-bottom:14px}
-textarea,select,input[type=text]{width:100%;padding:11px;background:#0b110f;border:1px solid #1d3a2a;border-radius:10px;color:var(--text);font-size:1rem;font-family:inherit}
-textarea{min-height:90px;resize:vertical}
-textarea:focus,select:focus,input:focus{outline:none;border-color:var(--neon)}
-.row{display:flex;gap:8px;margin-top:8px}
-.btn{padding:10px 16px;border:0;border-radius:10px;background:var(--neon);color:#000;font-weight:800;cursor:pointer}
-.btn-alt{background:none;border:1px solid var(--green);color:var(--green)}
-.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:8px;margin:10px 0}
-.chip{white-space:nowrap;padding:6px 12px;border:1px solid #1d3a2a;border-radius:20px;background:none;color:var(--text);cursor:pointer}
-.chip.on{background:var(--neon);color:#000;border-color:var(--neon)}
-.meta{display:flex;justify-content:space-between;font-size:.8rem;opacity:.7;margin-bottom:6px}
-.tag{color:var(--neon)}
-.post p{white-space:pre-wrap;word-break:break-word}
-.acts{display:flex;gap:14px;margin-top:10px;font-size:.9rem}
-.acts button{background:none;border:0;color:var(--text);cursor:pointer;opacity:.85}
-.acts button.liked{color:var(--neon);opacity:1}
-.cm{margin-top:10px;padding-top:10px;border-top:1px solid #12331f;font-size:.9rem}
-.cm div{margin-bottom:6px}
-.cm b{color:var(--green)}
-.info{background:#0e2a1a;color:var(--neon);padding:12px;border-radius:10px;font-size:.9rem;margin-bottom:14px}
-footer{text-align:center;padding:28px;opacity:.6;font-size:.85rem}
-@media(min-width:760px){
- #burger{display:none}
- nav{display:flex;position:static;flex-direction:row;background:none;border:0}
- nav a{border:0;padding:6px 14px}
-}
+:root{--bg:#080d0b;--panel:#101a15;--line:#20352a;--green:#39ff88;--muted:#9bb2a4}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#eafff0;font:15px Arial,sans-serif}
+header{padding:15px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:10px;position:sticky;top:0;background:#080d0bf2}
+a{color:var(--green);text-decoration:none}.brand{font-weight:bold;letter-spacing:1px}
+main{max-width:850px;margin:auto;padding:16px}.panel,.post{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:15px;margin:14px 0}
+textarea,select{width:100%;background:#111c16;color:white;border:1px solid var(--line);border-radius:9px;padding:11px;font:inherit;margin:6px 0}
+textarea{min-height:95px;resize:vertical}button,.filebtn{background:#153a25;color:var(--green);border:1px solid #286b43;padding:10px 13px;border-radius:9px;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.5}.muted{color:var(--muted);font-size:12px}.posthead{display:flex;justify-content:space-between;gap:8px;color:var(--muted);font-size:13px;margin-bottom:10px}
+.content{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5}.attachment{display:block;margin-top:10px}.attachment img{max-width:100%;max-height:380px;border-radius:10px}.actions{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.comment{border-top:1px solid var(--line);padding:9px 0;font-size:14px}.commentform{display:flex;gap:7px;margin-top:8px}.commentform input{flex:1;min-width:0;background:#111c16;color:white;border:1px solid var(--line);border-radius:8px;padding:10px}
+#status{color:var(--muted);font-size:13px}.danger{color:#ff9a9a;border-color:#754040}
 </style>
 </head>
 <body>
-
-<header>
-  <a href="index.html" class="logo">HACKER<span>CONNECT</span></a>
-  <button id="burger" aria-label="Menu">☰</button>
-  <nav id="menu">
-    <a href="index.html">Accueil</a>
-    <a href="community.html" class="active">Community</a>
-   <a href="chat.html">Chat</a>
-    <a href="members.html">Members</a>
-    <a href="cybertools.html">CyberTools</a>
-    <a href="profile.html">Mon Profil</a>
-    <a href="login.html" id="navLogin">Connexion</a>
-  </nav>
-</header>
-
-<main>
-  <h1>🌐 Community</h1>
-
-  <div id="composer" class="card"></div>
-
-  <input type="text" id="search" placeholder="🔍 Rechercher une publication...">
-  <div class="chips" id="chips"></div>
-  <div id="feed"></div>
-</main>
-
-<footer>© <span id="year"></span> HackerConnect</footer>
-
+<header><a class="brand" href="community.html">HACKERCONNECT</a><nav><a href="chat.html">Chat</a> · <a href="members.html">Membres</a></nav></header>
+<main><h2>Communauté</h2><p class="muted">Partage tes idées, tes découvertes, tes photos et tes documents.</p>
+<section class="panel"><h3>Créer une publication</h3>
+<select id="category"><option>Cybersécurité</option><option>Programmation</option><option>Linux</option><option>Réseaux</option><option>IA</option><option>Dév web</option><option>Protection des données</option><option>Actualités</option></select>
+<textarea id="content" maxlength="1000" placeholder="Qu'as-tu envie de partager ?"></textarea>
+<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><label class="filebtn" for="file">＋ Photo ou document</label><input id="file" type="file" hidden accept="image/*,.pdf,.txt,.zip,.doc,.docx,.xls,.xlsx,.ppt,.pptx"><span id="filename" class="muted">Aucun fichier choisi</span><button id="publish">Publier</button></div>
+<p class="muted">10 Mo maximum · JPG, PNG, GIF, WEBP, PDF, TXT, ZIP, DOCX, XLSX, PPTX…</p></section>
+<div id="status">Chargement…</div><section id="posts"></section></main>
 <script>
-document.getElementById('burger').onclick=()=>document.getElementById('menu').classList.toggle('open');
-document.getElementById('year').textContent=new Date().getFullYear();
-
-// Session (mode test)
-let me=null;
-try{ me=JSON.parse(localStorage.getItem('hc_session')||'null'); }catch(e){}
-if(me) document.getElementById('navLogin').textContent='👤 '+me.pseudo;
-
-const CATS=['Cybersécurité','Programmation','Linux','Réseaux','IA','Dév web','Protection des données','Actualités'];
-let filter='Tout', q='';
-let posts=[
- {id:1,author:'ghost_01',cat:'Linux',text:'Astuce : utilise "ls -lah" pour voir les fichiers cachés avec leur taille lisible.',date:new Date(Date.now()-3600e3),likes:4,liked:false,comments:[{a:'neo_x',t:'Merci, très utile !'}]},
- {id:2,author:'neo_x',cat:'Cybersécurité',text:'Rappel : active toujours la double authentification sur tes comptes importants.',date:new Date(Date.now()-86400e3),likes:9,liked:false,comments:[]}
-];
-
-// Compositeur
-const comp=document.getElementById('composer');
-if(me){
-  const ta=document.createElement('textarea');ta.placeholder='Partage une astuce, un tutoriel, une question...';ta.maxLength=1000;
-  const sel=document.createElement('select');
-  CATS.forEach(c=>{const o=document.createElement('option');o.textContent=c;sel.appendChild(o);});
-  const row=document.createElement('div');row.className='row';
-  const pub=document.createElement('button');pub.className='btn';pub.textContent='Publier';
-  const img=document.createElement('button');img.className='btn btn-alt';img.textContent='📷 Image (bientôt)';img.disabled=true;
-  row.append(sel,pub,img);
-  comp.append(ta,row);
-  pub.onclick=()=>{
-    const t=ta.value.trim();
-    if(t.length<3) return;
-    posts.unshift({id:Date.now(),author:me.pseudo,cat:sel.value,text:t,date:new Date(),likes:0,liked:false,comments:[]});
-    ta.value='';render();
-  };
-}else{
-  const p=document.createElement('p');
-  p.textContent='Mode visiteur : tu peux lire les publications. ';
-  const a=document.createElement('a');a.href='login.html';a.textContent='Connecte-toi pour publier, aimer et commenter.';a.style.color='var(--neon)';
-  p.appendChild(a);comp.appendChild(p);
+const SUPABASE_URL='https://fxprwvmhloiabgvrmoqu.supabase.co';
+const SUPABASE_KEY='sb_publishable_z8ZvDDTvzNm4YSY_b7LucA_lWeZdnep';
+const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const $=id=>document.getElementById(id), MAX=10*1024*1024;
+let me=null, profiles={};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function status(s){$('status').textContent=s}
+async function attachmentUrl(value){
+ if(!value)return null;
+ if(/^https?:\/\//i.test(value))return value;
+ const {data,error}=await sb.storage.from('community-files').createSignedUrl(value,3600);
+ if(error){console.error(error);return null}return data.signedUrl;
 }
-
-// Filtres
-const chips=document.getElementById('chips');
-['Tout',...CATS].forEach(c=>{
-  const b=document.createElement('button');b.className='chip'+(c==='Tout'?' on':'');b.textContent=c;
-  b.onclick=()=>{filter=c;chips.querySelectorAll('.chip').forEach(x=>x.classList.remove('on'));b.classList.add('on');render();};
-  chips.appendChild(b);
-});
-document.getElementById('search').oninput=e=>{q=e.target.value.toLowerCase();render();};
-
-const el=(tag,cls,txt)=>{const x=document.createElement(tag);if(cls)x.className=cls;if(txt!==undefined)x.textContent=txt;return x;};
-
-function render(){
-  const feed=document.getElementById('feed');feed.innerHTML='';
-  const list=posts.filter(p=>(filter==='Tout'||p.cat===filter)&&(p.text+p.author).toLowerCase().includes(q));
-  if(!list.length){feed.appendChild(el('div','card','Aucune publication trouvée.'));return;}
-  list.forEach(p=>{
-    const c=el('div','card post');
-    const meta=el('div','meta');
-    meta.append(el('span','','@'+p.author+' · '+p.date.toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short'})),el('span','tag',p.cat));
-    c.append(meta,el('p','',p.text));
-    const acts=el('div','acts');
-    const like=el('button',p.liked?'liked':'',(p.liked?'💚 ':'🤍 ')+p.likes);
-    const com=el('button','','💬 '+p.comments.length);
-    const rep=el('button','','🚩 Signaler');
-    const need=()=>{if(!me){location.href='login.html';return true;}return false;};
-    like.onclick=()=>{if(need())return;p.liked=!p.liked;p.likes+=p.liked?1:-1;render();};
-    rep.onclick=()=>{if(need())return;alert('Signalement envoyé. Merci !');};
-    acts.append(like,com,rep);
-    if(me&&p.author===me.pseudo){
-      const del=el('button','','🗑️ Supprimer');
-      del.onclick=()=>{if(confirm('Supprimer cette publication ?')){posts=posts.filter(x=>x.id!==p.id);render();}};
-      acts.appendChild(del);
-    }
-    c.appendChild(acts);
-    const box=el('div','cm');box.style.display='none';
-    p.comments.forEach(k=>{const d=el('div');d.append(el('b','','@'+k.a+' '),document.createTextNode(k.t));box.appendChild(d);});
-    if(me){
-      const inp=el('input');inp.type='text';inp.placeholder='Ton commentaire...';inp.maxLength=300;
-      inp.onkeydown=ev=>{if(ev.key==='Enter'&&inp.value.trim()){p.comments.push({a:me.pseudo,t:inp.value.trim()});render();}};
-      box.appendChild(inp);
-    }
-    com.onclick=()=>{box.style.display=box.style.display==='none'?'block':'none';};
-    c.appendChild(box);
-    feed.appendChild(c);
-  });
+async function load(){
+ const {data:posts,error}=await sb.from('posts').select('id,author_id,category,content,image_url,created_at').order('created_at',{ascending:false}).limit(100);
+ if(error){status('Erreur : '+error.message);return}
+ const ids=[...new Set((posts||[]).map(p=>p.author_id))];
+ profiles={};
+ if(ids.length){const r=await sb.from('profiles').select('id,pseudo').in('id',ids);(r.data||[]).forEach(p=>profiles[p.id]=p.pseudo||'Membre')}
+ const postIds=(posts||[]).map(p=>p.id);
+ let likes=[],comments=[];
+ if(postIds.length){
+  const l=await sb.from('likes').select('post_id,user_id').in('post_id',postIds);if(!l.error)likes=l.data||[];
+  const c=await sb.from('comments').select('id,post_id,author_id,parent_id,content,created_at').in('post_id',postIds).order('created_at');if(!c.error)comments=c.data||[];
+ }
+ const html=[];
+ for(const p of posts||[]){
+  const mine=me&&p.author_id===me.id, count=likes.filter(x=>String(x.post_id)===String(p.id)).length, liked=likes.some(x=>String(x.post_id)===String(p.id)&&x.user_id===me?.id);
+  const url=await attachmentUrl(p.image_url);
+  const fileName=p.image_url?.split('/').pop()||'Fichier joint';
+  const isImage=/\.(png|jpe?g|gif|webp|bmp|svg)$/i.test(fileName)||(/^https?:/i.test(p.image_url||'')&&/\.(png|jpe?g|gif|webp)(\?|$)/i.test(p.image_url));
+  const media=url?(isImage?`<a class="attachment" href="${url}" target="_blank"><img src="${url}" alt="Pièce jointe"></a>`:`<a class="attachment" href="${url}" target="_blank" rel="noopener">📎 Ouvrir / télécharger ${esc(fileName)}</a>`):'';
+  const postComments=comments.filter(c=>String(c.post_id)===String(p.id));
+  const commentHtml=postComments.map(c=>`<div class="comment"><b>${esc(profiles[c.author_id]||'Membre')}</b> · ${new Date(c.created_at).toLocaleString('fr-FR')}<br>${esc(c.content)}</div>`).join('');
+  html.push(`<article class="post"><div class="posthead"><span>${esc(profiles[p.author_id]||'Membre')} · ${esc(p.category||'Communauté')}</span><span>${new Date(p.created_at).toLocaleString('fr-FR')}</span></div><div class="content">${esc(p.content)}</div>${media}<div class="actions"><button onclick="toggleLike('${p.id}',${liked})">${liked?'♥ Aimé':'♡ J’aime'} · ${count}</button>${mine?`<button class="danger" onclick="deletePost('${p.id}')">Supprimer</button>`:''}</div><div><b>Commentaires (${postComments.length})</b>${commentHtml}<div class="commentform"><input id="c-${p.id}" maxlength="300" placeholder="Écrire un commentaire…"><button onclick="addComment('${p.id}')">Envoyer</button></div></div></article>`);
+ }
+ $('posts').innerHTML=html.join('')||'<p class="muted">Aucune publication pour le moment.</p>';
+ status(`${(posts||[]).length} publication(s)`);
 }
-render();
+async function publish(){
+ if(!me){alert('Connecte-toi pour publier.');location.href='login.html';return}
+ const content=$('content').value.trim(),file=$('file').files[0],category=$('category').value;
+ if(!content&&!file){alert('Ajoute un texte ou un fichier.');return}
+ if(file&&file.size>MAX){alert('Fichier trop volumineux. Maximum : 10 Mo.');return}
+ $('publish').disabled=true;status('Publication en cours…');
+ try{
+  let image_url=null;
+  if(file){
+   const ext=(file.name.split('.').pop()||'file').toLowerCase().replace(/[^a-z0-9]/g,'');
+   image_url=`${me.id}/${Date.now()}_${crypto.randomUUID()}.${ext}`;
+   const {error}=await sb.storage.from('community-files').upload(image_url,file,{contentType:file.type||'application/octet-stream',upsert:false});
+   if(error)throw error;
+  }
+  const {error}=await sb.from('posts').insert({author_id:me.id,category,content,image_url});
+  if(error)throw error;
+  $('content').value='';$('file').value='';$('filename').textContent='Aucun fichier choisi';await load();status('Publication envoyée');
+ }catch(e){console.error(e);status('Échec : '+e.message);alert('Publication impossible : '+e.message)}
+ finally{$('publish').disabled=false}
+}
+window.toggleLike=async(id,liked)=>{
+ if(!me){alert('Connecte-toi pour aimer une publication.');return}
+ const q=liked?sb.from('likes').delete().eq('post_id',id).eq('user_id',me.id):sb.from('likes').insert({post_id:id,user_id:me.id});
+ const {error}=await q;if(error){alert('Action impossible : '+error.message);return}await load();
+};
+window.addComment=async id=>{
+ if(!me){alert('Connecte-toi pour commenter.');return}
+ const input=$('c-'+id),content=input.value.trim();if(!content)return;
+ const {error}=await sb.from('comments').insert({post_id:id,author_id:me.id,content});
+ if(error){alert('Commentaire impossible : '+error.message);return}await load();
+};
+window.deletePost=async id=>{
+ if(!me||!confirm('Supprimer cette publication ?'))return;
+ const {error}=await sb.from('posts').delete().eq('id',id).eq('author_id',me.id);
+ if(error){alert('Suppression impossible : '+error.message);return}await load();
+};
+$('publish').addEventListener('click',publish);
+$('file').addEventListener('change',()=>{$('filename').textContent=$('file').files[0]?.name||'Aucun fichier choisi'});
+async function init(){
+ const {data:{session}}=await sb.auth.getSession();me=session?.user||null;
+ await load();
+}
+init();
 </script>
-</body>
-</html>
+</body></html>
