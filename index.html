@@ -2,100 +2,108 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>HackerConnect</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#070b12">
+<title>HackerConnect · Communauté Cyber</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root{--bg:#070B0A;--neon:#00FF88;--green:#0DBF72;--card:#111816;--text:#EAFBF1}
-*{box-sizing:border-box;margin:0;padding:0}
-body{background:var(--bg);color:var(--text);font-family:system-ui,sans-serif;line-height:1.6;overflow-x:hidden}
-a{color:inherit;text-decoration:none}
-header{position:sticky;top:0;z-index:10;background:rgba(7,11,10,.95);border-bottom:1px solid #12331f;display:flex;align-items:center;justify-content:space-between;padding:14px 18px}
-.logo{font-weight:800;letter-spacing:1px;color:var(--neon);text-shadow:0 0 10px rgba(0,255,136,.5)}
-.logo span{color:var(--text)}
-#burger{background:none;border:1px solid var(--green);color:var(--neon);font-size:22px;padding:2px 10px;border-radius:8px;cursor:pointer}
-nav{display:none;position:absolute;top:100%;left:0;right:0;background:var(--card);flex-direction:column;border-bottom:1px solid var(--green)}
-nav.open{display:flex}
-nav a{padding:14px 18px;border-top:1px solid #12331f}
-nav a.active,nav a:hover{color:var(--neon)}
-.hero{text-align:center;padding:60px 20px 40px}
-.hero h1{font-size:2.2rem;color:var(--neon);text-shadow:0 0 18px rgba(0,255,136,.45)}
-.slogan{margin:10px 0 18px;color:var(--green);font-weight:600}
-.hero p{max-width:520px;margin:0 auto 26px;opacity:.85}
-.btn{display:inline-block;padding:12px 22px;border-radius:10px;font-weight:700;margin:6px}
-.btn-main{background:var(--neon);color:#000;box-shadow:0 0 14px rgba(0,255,136,.4)}
-.btn-alt{border:1px solid var(--neon);color:var(--neon)}
-section{padding:30px 18px;max-width:1000px;margin:auto}
-h2{color:var(--neon);margin-bottom:16px;font-size:1.3rem}
-.grid{display:grid;gap:14px;grid-template-columns:1fr}
-.card{background:var(--card);border:1px solid #12331f;border-radius:14px;padding:18px;transition:.25s}
-.card:hover{border-color:var(--neon);box-shadow:0 0 14px rgba(0,255,136,.2)}
-.card h3{margin-bottom:6px}
-.stats{display:flex;gap:12px;text-align:center}
-.stats .card{flex:1}
-.stats b{display:block;font-size:1.6rem;color:var(--neon)}
-footer{text-align:center;padding:28px;opacity:.6;font-size:.85rem;border-top:1px solid #12331f;margin-top:30px}
-@media(min-width:760px){
- #burger{display:none}
- nav{display:flex;position:static;flex-direction:row;background:none;border:0}
- nav a{border:0;padding:6px 14px}
- .grid{grid-template-columns:repeat(3,1fr)}
- .hero h1{font-size:3.2rem}
-}
+:root{--bg:#070b12;--panel:#0d1622;--panel2:#101d2b;--line:#1d3442;--text:#e8f4f4;--muted:#8ba3aa;--green:#00f5a0;--cyan:#38d9ff;--radius:20px}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at 12% 0%,#0b2930 0,transparent 36%),radial-gradient(ellipse at 95% 35%,#10243a 0,transparent 32%),var(--bg);color:var(--text);font:15px/1.6 Inter,system-ui,-apple-system,Segoe UI,sans-serif}
+a{color:inherit;text-decoration:none}header{position:sticky;top:0;z-index:20;background:#070b12eF;border-bottom:1px solid var(--line);backdrop-filter:blur(16px)}
+.top{max-width:1160px;margin:auto;padding:13px 20px;display:flex;align-items:center;justify-content:space-between;gap:15px}.brand{font-weight:950;letter-spacing:.5px;font-size:18px;line-height:1.2}.brand b{color:var(--green)}.brand small{display:block;color:var(--muted);font-size:9px;letter-spacing:2.3px;margin-top:4px}
+nav{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end}nav a{font-size:12px;font-weight:750;color:var(--muted);padding:8px 10px;border-radius:10px}nav a:hover,nav a.active{color:var(--green);background:#102b2b}.nav-cta{border:1px solid #1c6b59;color:var(--green);background:#0b211e}
+main{max-width:1160px;margin:auto;padding:0 20px}.hero{min-height:570px;display:grid;grid-template-columns:1.1fr .9fr;align-items:center;gap:45px;padding:68px 0 55px}.eyebrow{color:var(--green);font-size:11px;letter-spacing:2.5px;font-weight:900;display:flex;align-items:center;gap:9px}.dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 14px var(--green)}
+h1{font-size:clamp(42px,7vw,76px);line-height:1.01;letter-spacing:-3px;margin:18px 0}.gradient{background:linear-gradient(100deg,var(--green),var(--cyan));-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{font-size:17px;color:#9bb1b8;max-width:570px}.actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:27px}.btn{display:inline-flex;align-items:center;justify-content:center;padding:13px 19px;border-radius:12px;font-weight:900;font-size:13px;border:1px solid transparent}.btn.primary{background:linear-gradient(100deg,var(--green),#00c9ba);color:#04120f;box-shadow:0 8px 30px #00f5a022}.btn.secondary{border-color:#2a4653;background:#101d2b;color:var(--cyan)}
+.visual{position:relative;min-height:370px;display:grid;place-items:center}.orb{width:min(330px,75vw);aspect-ratio:1;border-radius:50%;border:1px solid #1e7663;background:radial-gradient(circle at 50% 45%,#0d3a34 0,#0b1d25 48%,#08111b 70%);box-shadow:0 0 70px #00f5a01b,inset 0 0 60px #00d9ff12;display:grid;place-items:center;position:relative}.orb:before,.orb:after{content:"";position:absolute;inset:17px;border:1px dashed #2a7167;border-radius:50%;animation:spin 35s linear infinite}.orb:after{inset:48px;border-style:solid;border-color:#214b5b;animation-direction:reverse;animation-duration:25s}.core{z-index:1;text-align:center}.core strong{display:block;font-size:65px;line-height:1;color:var(--green);text-shadow:0 0 30px #00f5a066}.core span{font-size:11px;letter-spacing:3px;color:#b3d4d5;font-weight:900}
+.float{position:absolute;padding:10px 13px;border:1px solid #245348;background:#0b191feF;border-radius:12px;color:#baf9e5;font:11px ui-monospace,monospace;box-shadow:0 12px 35px #0005}.f1{top:12%;left:0}.f2{right:0;top:30%}.f3{bottom:10%;left:9%}@keyframes spin{to{transform:rotate(360deg)}}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:10px 0 75px}.stat{border:1px solid var(--line);background:#0d1822c9;border-radius:16px;padding:19px}.stat strong{display:block;font-size:27px;color:var(--green)}.stat span{font-size:11px;color:var(--muted);font-weight:700;letter-spacing:1px}
+.section{padding:28px 0 65px}.section-head{display:flex;align-items:end;justify-content:space-between;gap:15px;margin-bottom:20px}.kicker{font-size:10px;color:var(--green);font-weight:900;letter-spacing:2px}.section h2{font-size:clamp(25px,4vw,36px);margin:4px 0 0;letter-spacing:-1px}.section-head p{color:var(--muted);font-size:12px;margin:0}
+.features{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}.feature{border:1px solid var(--line);border-radius:18px;padding:21px;background:linear-gradient(145deg,#101d2a,#0a121d)}.feature .symbol{font-size:23px;color:var(--green)}.feature h3{margin:10px 0 5px;font-size:16px}.feature p{color:var(--muted);font-size:13px;margin:0}
+.posts{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.post{border:1px solid var(--line);border-radius:16px;padding:18px;background:#0d1722;min-width:0}.post .cat{font-size:10px;color:var(--green);font-weight:900;letter-spacing:1.3px;text-transform:uppercase}.post h3{font-size:15px;line-height:1.4;margin:9px 0;overflow-wrap:anywhere}.post p{font-size:12px;color:var(--muted);margin:0;overflow-wrap:anywhere}.empty{grid-column:1/-1;color:var(--muted);padding:22px;border:1px dashed #29404b;border-radius:15px;text-align:center}
+.join{margin:10px 0 65px;border:1px solid #1d6554;border-radius:22px;padding:35px;background:radial-gradient(ellipse at right,#123a35,#0c1a22 62%)}.join h2{font-size:clamp(26px,4vw,39px);margin:0 0 8px}.join p{color:#9bb1b8;max-width:600px;margin:0}
+footer{border-top:1px solid var(--line);padding:25px 20px;color:#637981;text-align:center;font-size:11px}
+@media(max-width:800px){.hero{grid-template-columns:1fr;gap:12px;padding:55px 0 35px}.visual{min-height:320px}.orb{width:270px}.stats{margin-bottom:45px}.features,.posts{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.top{align-items:flex-start;flex-direction:column;padding:12px 15px}nav{justify-content:flex-start;margin-left:-5px;gap:2px}nav a{padding:7px 8px;font-size:11px}.hero{padding-top:43px}h1{letter-spacing:-2px}.lead{font-size:15px}.visual{min-height:290px}.orb{width:235px}.float{font-size:9px;padding:8px}.features,.posts{grid-template-columns:1fr}.section-head{align-items:flex-start;flex-direction:column}.stats{gap:7px}.stat{padding:13px}.stat strong{font-size:22px}.stat span{font-size:9px}.join{padding:25px 20px}}
 </style>
 </head>
 <body>
-
-<header>
-  <a href="index.html" class="logo">HACKER<span>CONNECT</span></a>
-  <button id="burger" aria-label="Menu">☰</button>
-  <nav id="menu">
-    <a href="index.html" class="active">Accueil</a>
-    <a href="community.html">Community</a>
-   <a href="chat.html">Chat</a>
-    <a href="members.html">Members</a>
-    <a href="cybertools.html">CyberTools</a>
-    <a href="profile.html">Mon Profil</a>
-    <a href="login.html">Connexion</a>
-  </nav>
-</header>
-
-<div class="hero">
-  <h1>HACKERCONNECT</h1>
-  <div class="slogan">Connect. Learn. Share. Secure.</div>
-  <p>La communauté des passionnés d'informatique, de programmation et de cybersécurité. Échange, apprends, partage, en restant anonyme.</p>
-  <a href="login.html" class="btn btn-main">Rejoindre la communauté</a>
-  <a href="cybertools.html" class="btn btn-alt">Découvrir CyberTools</a>
+<header><div class="top">
+<a class="brand" href="index.html">HACKER<b>CONNECT</b><small>THINK · BUILD · SECURE</small></a>
+<nav aria-label="Navigation principale">
+<a class="active" href="index.html">Accueil</a><a href="community.html">Communauté</a><a href="members.html">Membres</a><a href="chat.html">Chat</a><a href="cybertools.html">CyberTools</a><a href="profile.html">Profil</a><a class="nav-cta" href="login.html">Connexion</a>
+</nav></div></header>
+<main>
+<section class="hero">
+<div>
+<div class="eyebrow"><i class="dot"></i> ESPACE COMMUNAUTAIRE CYBER</div>
+<h1>La cybersécurité<br>se construit <span class="gradient">ensemble.</span></h1>
+<p class="lead">Un espace pour apprendre, partager tes connaissances, échanger avec d'autres passionnés et progresser dans l'univers de l'informatique et de la cybersécurité.</p>
+<div class="actions"><a class="btn primary" href="login.html">Rejoindre HackerConnect ↗</a><a class="btn secondary" href="community.html">Explorer la communauté</a></div>
 </div>
-
-<section>
-  <h2>Fonctionnalités</h2>
-  <div class="grid">
-    <div class="card"><h3>🌐 Community</h3><p>Publie, commente, suis des membres et discute en privé.</p></div>
-    <div class="card"><h3>📚 Tutoriels</h3><p>Partage et consulte des tutoriels et astuces par catégories.</p></div>
-    <div class="card"><h3>🛠️ CyberTools</h3><p>5 outils gratuits qui fonctionnent dans ton navigateur.</p></div>
-  </div>
+<div class="visual" aria-hidden="true">
+<div class="float f1">> ACCESS_GRANTED</div><div class="float f2">[ COMMUNITY_ONLINE ]</div><div class="float f3">01 · LEARN / 02 · SHARE / 03 · BUILD</div>
+<div class="orb"><div class="core"><strong>HC</strong><span>HACKERCONNECT</span></div></div>
+</div>
 </section>
-
-<section>
-  <h2>Publications récentes</h2>
-  <div class="card"><p>Les publications apparaîtront ici après la connexion à Supabase.</p></div>
+<section class="stats" aria-label="Statistiques de la communauté">
+<div class="stat"><strong id="memberCount">—</strong><span>MEMBRES INSCRITS</span></div>
+<div class="stat"><strong id="postCount">—</strong><span>PUBLICATIONS</span></div>
+<div class="stat"><strong>24/7</strong><span>ESPRIT D'APPRENTISSAGE</span></div>
 </section>
-
-<section>
-  <h2>La communauté</h2>
-  <div class="stats">
-    <div class="card"><b id="s-membres">0</b>Membres</div>
-    <div class="card"><b id="s-posts">0</b>Publications</div>
-    <div class="card"><b id="s-tuto">0</b>Tutoriels</div>
-  </div>
+<section class="section">
+<div class="section-head"><div><div class="kicker">TON ESPACE</div><h2>Tout pour progresser.</h2></div><p>Un seul endroit. Plusieurs façons d'apprendre.</p></div>
+<div class="features">
+<a class="feature" href="community.html"><div class="symbol">▦</div><h3>Communauté</h3><p>Publie tes idées, partage des ressources et découvre les contributions des autres membres.</p></a>
+<a class="feature" href="members.html"><div class="symbol">◎</div><h3>Réseau de membres</h3><p>Découvre les profils et les compétences des passionnés présents sur la plateforme.</p></a>
+<a class="feature" href="chat.html"><div class="symbol">⌁</div><h3>Chat en direct</h3><p>Échange en temps réel et partage des photos ou des documents avec la communauté.</p></a>
+<a class="feature" href="cybertools.html"><div class="symbol">⌘</div><h3>CyberTools</h3><p>Utilise des outils pratiques pour tes opérations courantes et tes apprentissages.</p></a>
+<a class="feature" href="profile.html"><div class="symbol">◉</div><h3>Profil personnel</h3><p>Présente ton pseudo, ta bio et tes domaines de compétence.</p></a>
+<a class="feature" href="login.html"><div class="symbol">⟶</div><h3>Accès membre</h3><p>Connecte-toi avec ton pseudo pour retrouver ton espace HackerConnect.</p></a>
+</div>
 </section>
-
-<footer>© <span id="year"></span> HackerConnect · Apprentissage, cybersécurité défensive et hacking éthique</footer>
-
+<section class="section">
+<div class="section-head"><div><div class="kicker">ACTIVITÉ RÉCENTE</div><h2>Dans la communauté.</h2></div><a class="btn secondary" href="community.html">Voir toutes les publications</a></div>
+<div class="posts" id="recentPosts"><div class="empty">Chargement des publications…</div></div>
+</section>
+<section class="join">
+<div class="kicker">PRÊT À PARTICIPER ?</div><h2>Ton prochain échange commence ici.</h2>
+<p>Crée ton espace, partage ce que tu apprends et construis des connexions autour de la technologie et de la cybersécurité.</p>
+<div class="actions"><a class="btn primary" href="login.html">Entrer dans la communauté ↗</a><a class="btn secondary" href="members.html">Découvrir les membres</a></div>
+</section>
+</main>
+<footer>HACKERCONNECT · Une communauté pour apprendre et partager de façon responsable.</footer>
 <script>
-document.getElementById('burger').onclick=()=>document.getElementById('menu').classList.toggle('open');
-document.getElementById('year').textContent=new Date().getFullYear();
-try{const s=JSON.parse(localStorage.getItem('hc_session')||'null');if(s)document.querySelector('nav a[href="login.html"]').textContent='👤 '+s.pseudo;}catch(e){}
+const SUPABASE_URL='https://fxprwvmhloiabgvrmoqu.supabase.co';
+const SUPABASE_KEY='sb_publishable_z8ZvDDTvzNm4YSY_b7LucA_lWeZdnep';
+const db=window.supabase?.createClient(SUPABASE_URL,SUPABASE_KEY);
+const safe=(value)=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+async function loadStats(){
+ if(!db)return;
+ try{
+  const [members,posts]=await Promise.all([
+   db.from('profiles').select('id',{count:'exact',head:true}),
+   db.from('posts').select('id',{count:'exact',head:true})
+  ]);
+  if(!members.error)document.getElementById('memberCount').textContent=(members.count??0).toLocaleString('fr-FR');
+  if(!posts.error)document.getElementById('postCount').textContent=(posts.count??0).toLocaleString('fr-FR');
+ }catch(e){console.warn('Stats indisponibles',e)}
+}
+async function loadRecentPosts(){
+ const root=document.getElementById('recentPosts');
+ if(!db){root.innerHTML='<div class="empty">Les publications seront affichées lorsque la connexion sera disponible.</div>';return}
+ try{
+  const {data,error}=await db.from('posts').select('id,category,content,created_at').order('created_at',{ascending:false}).limit(3);
+  if(error)throw error;
+  if(!data?.length){root.innerHTML='<div class="empty">Aucune publication pour le moment. Sois le premier à partager une idée !</div>';return}
+  root.innerHTML=data.map(post=>{
+   const content=String(post.content||'').trim();
+   const excerpt=content.length>145?content.slice(0,145)+'…':content;
+   const date=post.created_at?new Date(post.created_at).toLocaleDateString('fr-FR'):'';
+   return `<article class="post"><div class="cat">${safe(post.category||'Communauté')}</div><h3>${safe(excerpt||'Publication sans texte')}</h3><p>${safe(date)}</p></article>`;
+  }).join('');
+ }catch(e){console.warn('Publications indisponibles',e);root.innerHTML='<div class="empty">Impossible de charger les publications pour le moment.</div>'}
+}
+loadStats();loadRecentPosts();
 </script>
-</body>
-</html>
+</body></html>
