@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Members · HackerConnect</title>
+<style>
+:root{--bg:#070B0A;--neon:#00FF88;--green:#0DBF72;--card:#111816;--text:#EAFBF1}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:system-ui,sans-serif;line-height:1.6;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+header{position:sticky;top:0;z-index:10;background:rgba(7,11,10,.95);border-bottom:1px solid #12331f;display:flex;align-items:center;justify-content:space-between;padding:14px 18px}
+.logo{font-weight:800;letter-spacing:1px;color:var(--neon);text-shadow:0 0 10px rgba(0,255,136,.5)}
+.logo span{color:var(--text)}
+#burger{background:none;border:1px solid var(--green);color:var(--neon);font-size:22px;padding:2px 10px;border-radius:8px;cursor:pointer}
+nav{display:none;position:absolute;top:100%;left:0;right:0;background:var(--card);flex-direction:column;border-bottom:1px solid var(--green)}
+nav.open{display:flex}
+nav a{padding:14px 18px;border-top:1px solid #12331f}
+nav a.active,nav a:hover{color:var(--neon)}
+main{max-width:900px;margin:auto;padding:18px}
+h1{color:var(--neon);font-size:1.4rem;margin-bottom:14px}
+input[type=text]{width:100%;padding:12px;background:#0b110f;border:1px solid #1d3a2a;border-radius:10px;color:var(--text);font-size:1rem;margin-bottom:14px}
+input:focus{outline:none;border-color:var(--neon)}
+.grid{display:grid;gap:12px;grid-template-columns:1fr}
+.card{background:var(--card);border:1px solid #12331f;border-radius:14px;padding:16px;transition:.25s}
+.card:hover{border-color:var(--neon);box-shadow:0 0 14px rgba(0,255,136,.18)}
+.top{display:flex;align-items:center;gap:12px;cursor:pointer}
+.av{width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:1.2rem;color:#000;flex-shrink:0}
+.name{font-weight:700}
+.bio{font-size:.9rem;opacity:.85;margin:10px 0}
+.skills{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.skill{font-size:.75rem;padding:3px 9px;border:1px solid #1d3a2a;border-radius:20px;color:var(--green)}
+.btn{padding:9px 16px;border:0;border-radius:10px;background:var(--neon);color:#000;font-weight:800;cursor:pointer}
+.btn.on{background:none;border:1px solid var(--green);color:var(--green)}
+.since{font-size:.75rem;opacity:.6}
+.empty{padding:20px;text-align:center;opacity:.7}
+#modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:20;align-items:center;justify-content:center;padding:18px}
+#modal.open{display:flex}
+#mbox{background:var(--card);border:1px solid var(--neon);border-radius:16px;padding:22px;max-width:420px;width:100%;box-shadow:0 0 24px rgba(0,255,136,.25);position:relative}
+#mclose{position:absolute;top:10px;right:14px;background:none;border:0;color:var(--text);font-size:22px;cursor:pointer}
+footer{text-align:center;padding:28px;opacity:.6;font-size:.85rem}
+@media(min-width:760px){
+ #burger{display:none}
+ nav{display:flex;position:static;flex-direction:row;background:none;border:0}
+ nav a{border:0;padding:6px 14px}
+ .grid{grid-template-columns:1fr 1fr}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <a href="index.html" class="logo">HACKER<span>CONNECT</span></a>
+  <button id="burger" aria-label="Menu">☰</button>
+  <nav id="menu">
+    <a href="index.html">Accueil</a>
+    <a href="community.html">Community</a>
+    <a href="members.html" class="active">Members</a>
+    <a href="cybertools.html">CyberTools</a>
+    <a href="profile.html">Mon Profil</a>
+    <a href="login.html">Connexion</a>
+  </nav>
+</header>
+
+<main>
+  <h1>👥 Members</h1>
+  <input type="text" id="search" placeholder="🔍 Rechercher par pseudonyme...">
+  <div class="grid" id="list"></div>
+</main>
+
+<div id="modal"><div id="mbox"><button id="mclose" aria-label="Fermer">✕</button><div id="mcontent"></div></div></div>
+
+<footer>© <span id="year"></span> HackerConnect</footer>
+
+<script>
+document.getElementById('burger').onclick=()=>document.getElementById('menu').classList.toggle('open');
+document.getElementById('year').textContent=new Date().getFullYear();
+
+// Session (mode test)
+let me=null;
+try{ me=JSON.parse(localStorage.getItem('hc_session')||'null'); }catch(e){}
+if(me) document.querySelector('nav a[href="login.html"]').textContent='👤 '+me.pseudo;
+
+// Membres de démonstration (aucun e-mail, aucune donnée privée)
+const members=[
+ {pseudo:'ghost_01',bio:'Passionné de Linux et de scripts Bash.',skills:['Linux','Bash','Réseaux'],since:'2026-09-02'},
+ {pseudo:'neo_x',bio:'Je partage des conseils de cybersécurité défensive.',skills:['Cybersécurité','Protection des données'],since:'2026-09-15'},
+ {pseudo:'byte_lord',bio:'Développeur web, j\'apprends la sécurité des applications.',skills:['JavaScript','Dév web'],since:'2026-10-01'},
+ {pseudo:'cipher_ai',bio:'IA, cryptographie et curiosité.',skills:['IA','Python'],since:'2026-10-20'}
+];
+if(me && !members.some(m=>m.pseudo===me.pseudo)) members.unshift({pseudo:me.pseudo,bio:'Nouveau membre de HackerConnect.',skills:[],since:new Date().toISOString().slice(0,10)});
+
+// Abonnements (gardés sur l'appareil pour le test)
+let follows=[];
+try{ follows=JSON.parse(localStorage.getItem('hc_follows')||'[]'); }catch(e){}
+const saveF=()=>{try{localStorage.setItem('hc_follows',JSON.stringify(follows));}catch(e){}};
+
+const colors=['#00FF88','#0DBF72','#7CFFB8','#5EE6A8','#35D68F'];
+const colorOf=p=>colors[[...p].reduce((a,c)=>a+c.charCodeAt(0),0)%colors.length];
+const el=(tag,cls,txt)=>{const x=document.createElement(tag);if(cls)x.className=cls;if(txt!==undefined)x.textContent=txt;return x;};
+
+function avatar(m){
+  const a=el('div','av',m.pseudo[0].toUpperCase());
+  a.style.background=colorOf(m.pseudo);
+  return a;
+}
+function followBtn(m){
+  const b=el('button','btn');
+  const upd=()=>{const f=follows.includes(m.pseudo);b.textContent=f?'Abonné ✓':'Suivre';b.className='btn'+(f?' on':'');};
+  upd();
+  b.onclick=e=>{
+    e.stopPropagation();
+    if(!me){location.href='login.html';return;}
+    follows=follows.includes(m.pseudo)?follows.filter(x=>x!==m.pseudo):[...follows,m.pseudo];
+    saveF();upd();
+  };
+  return b;
+}
+function openProfile(m){
+  const c=document.getElementById('mcontent');c.innerHTML='';
+  const top=el('div','top');top.style.cursor='default';
+  top.append(avatar(m),el('div','name','@'+m.pseudo));
+  c.append(top,el('div','bio',m.bio));
+  const sk=el('div','skills');m.skills.forEach(s=>sk.appendChild(el('span','skill',s)));
+  c.appendChild(sk);
+  c.appendChild(el('div','since','Membre depuis le '+new Date(m.since).toLocaleDateString('fr-FR')));
+  if(!me||me.pseudo!==m.pseudo){const w=el('div');w.style.marginTop='14px';w.appendChild(followBtn(m));c.appendChild(w);}
+  document.getElementById('modal').classList.add('open');
+}
+document.getElementById('mclose').onclick=()=>document.getElementById('modal').classList.remove('open');
+document.getElementById('modal').onclick=e=>{if(e.target.id==='modal')e.target.classList.remove('open');};
+
+function render(q){
+  const list=document.getElementById('list');list.innerHTML='';
+  const r=members.filter(m=>m.pseudo.toLowerCase().includes(q));
+  if(!r.length){list.appendChild(el('div','empty','Aucun membre trouvé.'));return;}
+  r.forEach(m=>{
+    const c=el('div','card');
+    const top=el('div','top');
+    const info=el('div');
+    info.append(el('div','name','@'+m.pseudo),el('div','since','Depuis le '+new Date(m.since).toLocaleDateString('fr-FR')));
+    top.append(avatar(m),info);
+    top.onclick=()=>openProfile(m);
+    c.appendChild(top);
+    c.appendChild(el('div','bio',m.bio));
+    const sk=el('div','skills');m.skills.forEach(s=>sk.appendChild(el('span','skill',s)));
+    c.appendChild(sk);
+    if(!me||me.pseudo!==m.pseudo) c.appendChild(followBtn(m));
+    list.appendChild(c);
+  });
+}
+document.getElementById('search').oninput=e=>render(e.target.value.trim().toLowerCase());
+render('');
+</script>
+</body>
+</html>
