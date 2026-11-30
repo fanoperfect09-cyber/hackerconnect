@@ -2,6 +2,8 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
+ <link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#070B0A">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#070b12">
@@ -438,5 +440,15 @@ $('authForm').addEventListener('submit',async event=>{
 });
 </script>
 
+ <script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("/sw.js")
+      .catch(error => console.error(
+        "Erreur PWA :", error
+      ));
+  });
+}
+ </script>
 </body>
 </html>
