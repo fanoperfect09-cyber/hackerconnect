@@ -226,7 +226,7 @@ input:focus{
  <form id="authForm">
   <label for="pseudo">Pseudo</label>
   <input id="pseudo" name="pseudo" type="text"
-   minlength="3" maxlength="24"
+   minlength="1" maxlength="30"
    autocomplete="username"
    placeholder="Ton pseudo" required>
 
@@ -359,9 +359,9 @@ $('authForm').addEventListener('submit',async event=>{
  const pseudo=$('pseudo').value.trim();
  const password=$('password').value;
 
- if(!/^[\p{L}\p{N}_.-]{3,24}$/u.test(pseudo)){
+ if(/^[\p{L}\p{N}_.-]{1,30}$/u.test(pseudo)){
   showNotice(
-   'Le pseudo doit contenir 8 à 16 caractères : lettres, chiffres, point, tiret ou underscore.',
+   'Le pseudo peut contenir de 1 à 30 caractères : lettres, chiffres, point, tiret ou underscore.',
    'error'
   );
   return;
