@@ -356,16 +356,13 @@ $('authForm').addEventListener('submit',async event=>{
 
  event.preventDefault();
 
- const pseudo=$('pseudo').value.trim();
- const password=$('password').value;
+const pseudo = $('pseudo').value.trim();
+const password = $('password').value;
 
- if(/^[\p{L}\p{N}_.-]{1,4}$/u.test(pseudo)){
-  showNotice(
-   'Le pseudo peut contenir de 1 à 4 caractères : lettres, chiffres, point, tiret ou underscore.',
-   'error'
-  );
+if (!pseudo) {
+  showNotice('Entre ton pseudo.', 'error');
   return;
- }
+}
 
  if(password.length<6){
   showNotice(
