@@ -361,7 +361,7 @@ $('authForm').addEventListener('submit',async event=>{
 
  if(!/^[\p{L}\p{N}_.-]{3,24}$/u.test(pseudo)){
   showNotice(
-   'Le pseudo doit contenir 3 à 24 caractères : lettres, chiffres, point, tiret ou underscore.',
+   'Le pseudo doit contenir 8 à 16 caractères : lettres, chiffres, point, tiret ou underscore.',
    'error'
   );
   return;
