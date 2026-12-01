@@ -5,18 +5,17 @@
   const SUPABASE_URL = "https://fxprwvmhloiabgvrmoqu.supabase.co";
   const SUPABASE_KEY = "sb_publishable_z8ZvDDTvzNm4YSY_b7LucA_lWeZdnep";
 
+  const VAPID_PUBLIC_KEY =
+    "BMWQ2vXj86iblC9V_9RALiKEZ8CeAx-7f3BAKKto1ufxsexjHp_UeLPEBYKFOLlXo81fzC0A6IXJT-2nOAUFZb8";
+
   if (!window.supabase || document.getElementById("hc-notification-root")) return;
 
-  const db = window.supabase.createClient(
-    SUPABASE_URL,
-    SUPABASE_KEY,
-    {
-      auth: {
-        persistSession: true,
-        autoRefreshToken: true
-      }
+  const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+    auth: {
+      persistSession: true,
+      autoRefreshToken: true
     }
-  );
+  });
 
   const style = document.createElement("style");
   style.textContent = `
@@ -84,9 +83,26 @@
       cursor: pointer;
       font-size: 18px;
     }
+    #hc-push-enable {
+      display: block;
+      width: calc(100% - 24px);
+      margin: 12px;
+      padding: 11px;
+      border: 1px solid #00ff88;
+      border-radius: 9px;
+      background: #09251a;
+      color: #00ff88;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    #hc-push-status {
+      padding: 0 12px 10px;
+      color: #a6bdb0;
+      font-size: 12px;
+    }
     #hc-notification-list {
       overflow-y: auto;
-      max-height: 365px;
+      max-height: 300px;
     }
     .hc-notification-item {
       display: block;
@@ -99,7 +115,6 @@
       border-bottom: 1px solid #17291f;
       cursor: pointer;
     }
-    .hc-notification-item:hover { background: #10251a; }
     .hc-notification-item.unread { background: #10271b; }
     .hc-notification-item strong {
       display: block;
@@ -128,6 +143,7 @@
       #hc-notification-root { right: 13px; bottom: 16px; }
     }
   `;
+
   document.head.appendChild(style);
 
   const root = document.createElement("div");
@@ -138,6 +154,8 @@
         <strong>Mes notifications</strong>
         <button id="hc-notification-refresh" aria-label="Actualiser">↻</button>
       </div>
+      <button id="hc-push-enable">Activer les notifications Push</button>
+      <div id="hc-push-status" aria-live="polite"></div>
       <div id="hc-notification-list">
         <div class="hc-notification-empty">Chargement...</div>
       </div>
@@ -145,10 +163,11 @@
     <button id="hc-notification-bell"
       aria-label="Ouvrir les notifications"
       aria-expanded="false">
-      ♧
+      🔔
       <span id="hc-notification-count" hidden>0</span>
     </button>
   `;
+
   document.body.appendChild(root);
 
   const panel = document.getElementById("hc-notification-panel");
@@ -156,6 +175,8 @@
   const count = document.getElementById("hc-notification-count");
   const list = document.getElementById("hc-notification-list");
   const refresh = document.getElementById("hc-notification-refresh");
+  const pushButton = document.getElementById("hc-push-enable");
+  const pushStatus = document.getElementById("hc-push-status");
 
   let currentUser = null;
   let channel = null;
@@ -174,6 +195,7 @@
   function formatDate(value) {
     const date = new Date(value);
     if (Number.isNaN(date.getTime())) return "";
+
     return date.toLocaleString("fr-FR", {
       day: "2-digit",
       month: "short",
@@ -281,6 +303,122 @@
       .subscribe();
   }
 
+  function urlBase64ToUint8Array(base64String) {
+    const padding = "=".repeat((4 - base64String.length % 4) % 4);
+    const base64 = (base64String + padding)
+      .replace(/-/g, "+")
+      .replace(/_/g, "/");
+
+    const raw = atob(base64);
+    const output = new Uint8Array(raw.length);
+
+    for (let i = 0; i < raw.length; i++) {
+      output[i] = raw.charCodeAt(i);
+    }
+
+    return output;
+  }
+
+  async function savePushSubscription(subscription) {
+    const json = subscription.toJSON();
+
+    if (!json.keys || !json.keys.p256dh || !json.keys.auth) {
+      throw new Error("Les clés de l'abonnement Push sont manquantes.");
+    }
+
+    const { data: existing, error: findError } = await db
+      .from("push_subscriptions")
+      .select("id")
+      .eq("endpoint", subscription.endpoint)
+      .maybeSingle();
+
+    if (findError) throw findError;
+
+    const record = {
+      user_id: currentUser.id,
+      endpoint: subscription.endpoint,
+      p256dh: json.keys.p256dh,
+      auth: json.keys.auth,
+      user_agent: navigator.userAgent,
+      updated_at: new Date().toISOString()
+    };
+
+    let result;
+
+    if (existing) {
+      result = await db
+        .from("push_subscriptions")
+        .update(record)
+        .eq("id", existing.id)
+        .eq("user_id", currentUser.id);
+    } else {
+      result = await db
+        .from("push_subscriptions")
+        .insert(record);
+    }
+
+    if (result.error) throw result.error;
+  }
+
+  async function enablePush() {
+    if (!currentUser) {
+      pushStatus.textContent = "Connecte-toi pour activer les notifications.";
+      return;
+    }
+
+    if (!("serviceWorker" in navigator) ||
+        !("PushManager" in window) ||
+        !("Notification" in window)) {
+      pushStatus.textContent =
+        "Ton navigateur ne prend pas en charge les notifications Push.";
+      return;
+    }
+
+    pushButton.disabled = true;
+    pushButton.textContent = "Activation en cours...";
+    pushStatus.textContent = "";
+
+    try {
+      const permission = await Notification.requestPermission();
+
+      if (permission !== "granted") {
+        throw new Error(
+          permission === "denied"
+            ? "Autorisation refusée. Active les notifications dans les paramètres du navigateur."
+            : "Autorisation non accordée."
+        );
+      }
+
+      await navigator.serviceWorker.register("/sw.js", {
+        scope: "/"
+      });
+
+      const registration = await navigator.serviceWorker.ready;
+
+      let subscription = await registration.pushManager.getSubscription();
+
+      if (!subscription) {
+        subscription = await registration.pushManager.subscribe({
+          userVisibleOnly: true,
+          applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY)
+        });
+      }
+
+      await savePushSubscription(subscription);
+
+      pushButton.textContent = "Notifications activées ✓";
+      pushStatus.textContent =
+        "Ce téléphone est enregistré pour recevoir les notifications.";
+    } catch (error) {
+      console.error("Activation Push:", error);
+      pushStatus.textContent =
+        error.message || "Impossible d'activer les notifications.";
+      pushButton.textContent = "Réessayer l'activation";
+    } finally {
+      pushButton.disabled = false;
+    }
+  }
+
   bell.addEventListener("click", async () => {
     const opened = panel.classList.toggle("open");
     bell.setAttribute("aria-expanded", String(opened));
@@ -289,6 +427,7 @@
   });
 
   refresh.addEventListener("click", loadNotifications);
+  pushButton.addEventListener("click", enablePush);
 
   async function init() {
     const { data, error } = await db.auth.getSession();
@@ -299,6 +438,7 @@
     }
 
     currentUser = data.session.user;
+
     await loadNotifications();
     listenRealtime();
 
@@ -307,10 +447,14 @@
         root.remove();
       }
     });
+
+    if (Notification.permission === "granted") {
+      pushButton.textContent = "Activer / vérifier les notifications";
+    }
   }
 
   init().catch(error => {
     console.error("HackerConnect notifications:", error);
   });
 })();
-    
+  
