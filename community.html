@@ -39,9 +39,9 @@ textarea,input,select{width:100%;background:#080f0c;color:var(--white);border:1p
 <div class="heading"><div><div class="eyebrow">Réseau privé · partage de connaissances</div><h1>Communauté</h1><div class="muted">Publie tes idées, découvertes et ressources.</div></div></div>
 <section class="card" id="composer">
 <div class="row between"><strong>Créer une publication</strong><span class="eyebrow">NOUVEAU POST</span></div>
-<textarea id="content" maxlength="5000" placeholder="Qu'aimerais-tu partager avec la communauté ?"></textarea>
+<textarea id="content" maxlength="1000" placeholder="Qu'aimerais-tu partager avec la communauté ?"></textarea>
 <div class="actions">
-<select id="category" style="max-width:190px"><option value="Discussion">Discussion</option><option value="Cybersécurité">Cybersécurité</option><option value="Programmation">Programmation</option><option value="Ressource">Ressource</option><option value="Actualité">Actualité</option></select>
+<select id="category" style="max-width:190px"><option value="Cybersécurité">Cybersécurité</option><option value="Programmation">Programmation</option><option value="Linux">Linux</option><option value="Réseaux">Réseaux</option><option value="IA">IA</option><option value="Dév web">Dév web</option><option value="Protection des données">Protection des données</option><option value="Actualités">Actualités</option></select>
 <label class="filelabel">＋ Ajouter photo ou document<input id="attachment" type="file" accept="image/*,.pdf,.txt,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.zip"></label>
 <button class="btn primary" id="publish">Publier ↗</button>
 </div><div id="fileinfo" class="time" style="margin-top:8px"></div><div id="status" role="status"></div>
@@ -70,7 +70,7 @@ async function uploadFile(file){
 }
 $('publish').addEventListener('click',async()=>{
  const content=$('content').value.trim(),file=selectedFile;
- if(!content&&!file){say('Ajoute un texte ou un fichier.');return}
+ if(content.length<3){say('Écris au moins 3 caractères pour accompagner ta publication.');return}
  $('publish').disabled=true;say('Publication en cours…');
  try{
   if(!currentUser)await getSession();
@@ -104,10 +104,10 @@ async function loadFeed(){
  const likeMap={};(likes||[]).forEach(l=>(likeMap[l.post_id]??=[]).push(l.user_id));
  const cards=await Promise.all(posts.map(async p=>{
   const profile=byId[p.author_id]||{},name=profile.pseudo||'Membre',avatar=profile.avatar;
-  let avatarHtml=avatar?`<img class="avatar" src="${esc(avatar)}" alt="">`:`<div class="avatar">${esc(initials(name))}</div>`;
+  let avatarHtml=`<div class="avatar">${esc(avatar||initials(name))}</div>`;
   const attachment=await attachmentMarkup(p.image_url);
   const users=likeMap[p.id]||[],liked=users.includes(currentUser.id);
-  return `<article class="card"><div class="posthead">${avatarHtml}<div><div class="pseudo">${esc(name)}</div><div class="time">${esc(p.category||'Discussion')} · ${ago(p.created_at)}</div></div></div>
+  return `<article class="card"><div class="posthead">${avatarHtml}<div><div class="pseudo">${esc(name)}</div><div class="time">${esc(p.category||'Actualités')} · ${ago(p.created_at)}</div></div></div>
   ${p.content?`<div class="postcontent">${esc(p.content)}</div>`:''}${attachment}
   <div class="postfoot"><button class="smallbtn ${liked?'liked':''}" data-like="${esc(p.id)}">${liked?'♥':'♡'} ${users.length} J’aime</button></div></article>`;
  }));
