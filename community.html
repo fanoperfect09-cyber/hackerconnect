@@ -24,6 +24,7 @@ textarea,input,select{width:100%;background:#080f0c;color:var(--white);border:1p
 .filelabel{display:inline-flex;align-items:center;gap:7px;color:var(--cyan);font-size:13px;cursor:pointer}.filelabel input{display:none}
 .posthead{display:flex;align-items:center;gap:11px}.avatar{width:40px;height:40px;border-radius:50%;object-fit:cover;background:#173b29;border:1px solid #2c6647;display:grid;place-items:center;color:var(--green);font-weight:800;flex:none}.pseudo{font-weight:800}.time{font-size:12px;color:var(--muted)}.postcontent{white-space:pre-wrap;overflow-wrap:anywhere;margin:15px 0}.attachment{display:block;margin-top:12px;border:1px solid var(--line);border-radius:12px;overflow:hidden}.attachment img{display:block;width:100%;max-height:460px;object-fit:contain;background:#050806}.filebox{padding:13px;color:var(--cyan);background:#0a1510;overflow-wrap:anywhere}
 .postfoot{display:flex;gap:9px;margin-top:13px;padding-top:12px;border-top:1px solid var(--line)}.smallbtn{border:0;background:transparent;color:var(--muted);padding:7px 10px;border-radius:9px}.smallbtn:hover,.smallbtn.liked{background:#12251a;color:var(--green)}
+.comments{margin-top:10px;display:flex;flex-direction:column;gap:8px}.comment{background:#080f0c;border:1px solid var(--line);border-radius:11px;padding:8px 11px;overflow-wrap:anywhere}.comment .txt{white-space:pre-wrap}.cform{display:flex;gap:8px}.cform input{flex:1;min-width:0}
 #status{font-size:13px;color:var(--muted);min-height:20px}.empty{text-align:center;padding:30px;color:var(--muted)}.hidden{display:none!important}
 @media(max-width:600px){.top{align-items:flex-start;flex-direction:column}.top nav{width:100%}.wrap{margin:20px auto}.card{padding:14px}.heading{align-items:flex-start;flex-direction:column}}
 </style>
@@ -92,6 +93,14 @@ async function attachmentMarkup(path){
  const url=data.signedUrl,ext=path.split('.').pop().toLowerCase(),isImg=['png','jpg','jpeg','gif','webp','avif'].includes(ext);
  return isImg?`<a class="attachment" href="${esc(url)}" target="_blank" rel="noopener"><img src="${esc(url)}" alt="Image publiée"></a>`:`<a class="attachment filebox" href="${esc(url)}" target="_blank" rel="noopener" download>📎 Télécharger le document</a>`;
 }
+const openComments=new Set();
+function commentHtml(c){return `<div class="comment"><div class="row between"><span><span class="pseudo">${esc(c.profiles?.pseudo||'Membre')}</span> <span class="time">${ago(c.created_at)}</span></span>${c.author_id===currentUser.id?`<button class="smallbtn" data-delc="${esc(c.id)}" aria-label="Supprimer">🗑</button>`:''}</div><div class="txt">${esc(c.content)}</div></div>`}
+function bindComments(){
+ $('feed').querySelectorAll('[data-toggle]').forEach(b=>b.onclick=()=>{const id=b.dataset.toggle,hidden=$('c-'+id).classList.toggle('hidden');hidden?openComments.delete(id):openComments.add(id)});
+ $('feed').querySelectorAll('.cform').forEach(f=>f.onsubmit=async e=>{e.preventDefault();const input=f.querySelector('input'),btn=f.querySelector('button'),content=input.value.trim();if(!content)return;btn.disabled=true;
+  try{const {error}=await sb.from('comments').insert({post_id:f.dataset.post,author_id:currentUser.id,content});if(error)throw error;await loadFeed()}catch(err){alert('Commentaire non envoyé : '+err.message);btn.disabled=false}});
+ $('feed').querySelectorAll('[data-delc]').forEach(b=>b.onclick=async()=>{if(!confirm('Supprimer ce commentaire ?'))return;const {error}=await sb.from('comments').delete().eq('id',b.dataset.delc);if(error){alert('Suppression impossible : '+error.message);return}await loadFeed()});
+}
 async function loadFeed(){
  $('feed').innerHTML='<div class="empty">Chargement…</div>';
  const {data:posts,error}=await sb.from('posts').select('id,author_id,category,content,image_url,created_at').order('created_at',{ascending:false}).limit(50);
@@ -102,6 +111,9 @@ async function loadFeed(){
  const byId=Object.fromEntries((profiles||[]).map(p=>[p.id,p]));
  const {data:likes}=await sb.from('likes').select('post_id,user_id').in('post_id',posts.map(p=>p.id));
  const likeMap={};(likes||[]).forEach(l=>(likeMap[l.post_id]??=[]).push(l.user_id));
+ const {data:comments,error:cerr}=await sb.from('comments').select('id,post_id,author_id,content,created_at,profiles(pseudo)').in('post_id',posts.map(p=>p.id)).order('created_at',{ascending:true});
+ const comMap={};(comments||[]).forEach(c=>(comMap[c.post_id]??=[]).push(c));
+ if(cerr)say('Commentaires indisponibles : '+cerr.message);
  const cards=await Promise.all(posts.map(async p=>{
   const profile=byId[p.author_id]||{},name=profile.pseudo||'Membre',avatar=profile.avatar;
   let avatarHtml=`<div class="avatar">${esc(avatar||initials(name))}</div>`;
@@ -109,9 +121,11 @@ async function loadFeed(){
   const users=likeMap[p.id]||[],liked=users.includes(currentUser.id);
   return `<article class="card"><div class="posthead">${avatarHtml}<div><div class="pseudo">${esc(name)}</div><div class="time">${esc(p.category||'Actualités')} · ${ago(p.created_at)}</div></div></div>
   ${p.content?`<div class="postcontent">${esc(p.content)}</div>`:''}${attachment}
-  <div class="postfoot"><button class="smallbtn ${liked?'liked':''}" data-like="${esc(p.id)}">${liked?'♥':'♡'} ${users.length} J’aime</button></div></article>`;
+  <div class="postfoot"><button class="smallbtn ${liked?'liked':''}" data-like="${esc(p.id)}">${liked?'♥':'♡'} ${users.length} J’aime</button><button class="smallbtn" data-toggle="${esc(p.id)}">💬 ${(comMap[p.id]||[]).length} Commentaires</button></div>
+  <div class="comments ${openComments.has(p.id)?'':'hidden'}" id="c-${esc(p.id)}">${(comMap[p.id]||[]).map(commentHtml).join('')}<form class="cform" data-post="${esc(p.id)}"><input maxlength="300" placeholder="Écris un commentaire…" aria-label="Commentaire" required><button class="btn" type="submit">Envoyer</button></form></div></article>`;
  }));
  $('feed').innerHTML=cards.join('');
+ bindComments();
  $('feed').querySelectorAll('[data-like]').forEach(btn=>btn.addEventListener('click',()=>toggleLike(btn.dataset.like,btn)));
 }
 async function toggleLike(postId,btn){
