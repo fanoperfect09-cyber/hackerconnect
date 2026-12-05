@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0a07">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/fv-192.png">
+<title>Groupes et chaînes · FANOVERSE</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--bg:#0b0a07;--card:#1b1811;--line:#322c1c;--text:#fbf6e9;--muted:#a99f87;--gold:#e8bd4a;--g:linear-gradient(120deg,#ffe8a3,#d8a62c 60%,#a87c17)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 Inter,system-ui,sans-serif}[hidden]{display:none!important}a{color:inherit;text-decoration:none}
+main{max-width:640px;margin:auto;padding:14px 16px 110px}header{display:flex;gap:12px;align-items:center;margin-bottom:14px}header a{font-size:24px;color:var(--gold)}h1{font-size:21px;margin:0}
+.tabs{display:flex;gap:8px;margin-bottom:14px}.tabs a{flex:1;text-align:center;padding:10px 2px;border-radius:22px;background:var(--card);font-size:13px;font-weight:700}.tabs a.on,button.main{background:var(--g);color:#140f02}
+input,select,button{font:inherit;border-radius:13px;border:1px solid var(--line);padding:11px 13px;background:var(--card);color:var(--text);min-width:0}button{cursor:pointer;font-weight:800}
+form{display:grid;gap:8px;margin-bottom:16px}.row{display:flex;gap:13px;align-items:center;padding:11px 0}.row div{min-width:0;overflow-wrap:anywhere}.row small{display:block;color:var(--muted)}
+.av{width:50px;height:50px;border-radius:50%;border:2px solid var(--gold);display:grid;place-items:center;flex:none;font-size:20px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.msg{background:var(--card);border-radius:14px;padding:9px 13px;margin:8px 0;overflow-wrap:anywhere;white-space:pre-wrap}.msg b{display:block;color:var(--gold);font-size:12px}.msg button{padding:2px 8px;font-size:11px;margin-top:5px}
+#send{display:flex}#send input{flex:1}.note{color:var(--muted);text-align:center;padding:18px}#status{color:#ff9a8a}
+</style>
+</head>
+<body>
+<main>
+<header><a id="back" href="index.html" aria-label="Retour">←</a><h1 id="title">Groupes</h1></header>
+<p id="status" role="status"></p>
+<section id="listview"><nav class="tabs"><a href="groupes.html?type=group">Groupes</a><a href="groupes.html?type=community">Communautés</a><a href="groupes.html?type=channel">Chaînes</a></nav>
+<form id="create"><input id="name" required minlength="2" maxlength="60"><input id="desc" maxlength="200" placeholder="Description (facultative)"><button class="main">Créer</button></form>
+<div id="list"></div></section>
+<section id="detail" hidden><p id="about" class="note"></p><div class="actions" id="actions"></div><div id="inside"></div><div id="messages"></div>
+<form id="send"><input id="text" required maxlength="1000" placeholder="Écris un message…"><button class="main">➤</button></form></section>
+</main>
+<script>
+const sb=window.supabase.createClient('https://fxprwvmhloiabgvrmoqu.supabase.co','sb_publishable_z8ZvDDTvzNm4YSY_b7LucA_lWeZdnep');
+const $=id=>document.getElementById(id),q=new URLSearchParams(location.search),id=q.get('id');
+const K={group:['👥','Groupes','Nom du groupe','Aucun groupe pour le moment.'],community:['🏘️','Communautés','Nom de la communauté','Aucune communauté pour le moment.'],channel:['📢','Chaînes','Nom de la chaîne','Aucune chaîne pour le moment.']};
+let type=K[q.get('type')]?q.get('type'):'group',me;
+function el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e}
+function ok(r){if(r.error)throw r.error;return r.data}
+async function run(f){try{$('status').textContent='';await f()}catch(e){$('status').textContent='Erreur : '+e.message}}
+function row(s){const a=el('a','row');a.href='groupes.html?id='+encodeURIComponent(s.id);const d=el('div');d.append(el('b','',s.name),el('small','',s.description||K[s.kind][1].slice(0,-1)));a.append(el('span','av',K[s.kind][0]),d);return a}
+function fill(box,items,none){box.replaceChildren(...items.map(row));if(!items.length)box.append(el('p','note',none))}
+function btn(label,f,main){const b=el('button',main?'main':'',label);b.onclick=()=>run(async()=>{b.disabled=true;try{await f()}finally{b.disabled=false}});$('actions').append(b)}
+async function list(){$('title').textContent=K[type][1];$('name').placeholder=K[type][2];document.querySelectorAll('.tabs a').forEach(a=>a.classList.toggle('on',a.href.endsWith(type)));fill($('list'),ok(await sb.from('spaces').select('*').eq('kind',type).order('created_at',{ascending:false}).limit(100)),K[type][3])}
+$('create').onsubmit=e=>{e.preventDefault();run(async()=>{const s=ok(await sb.from('spaces').insert({kind:type,name:$('name').value.trim(),description:$('desc').value.trim(),owner_id:me}).select().single());location.href='groupes.html?id='+s.id})};
+let space,joined,canRead,shown='';
+async function messages(){if(!canRead)return;const m=ok(await sb.from('space_messages').select('id,author_id,content,created_at,profiles(pseudo)').eq('space_id',id).order('created_at',{ascending:false}).limit(100)).reverse();const key=m.map(x=>x.id).join();if(key===shown&&shown)return;shown=key;$('messages').replaceChildren(...m.map(x=>{const d=el('div','msg');d.append(el('b','',(x.profiles?.pseudo||'Membre')+' · '+new Date(x.created_at).toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short'})),document.createTextNode(x.content));if(x.author_id===me||space.owner_id===me){d.append(el('br'));const b=el('button','','Supprimer');b.onclick=()=>run(async()=>{if(!confirm('Supprimer ce message ?'))return;ok(await sb.from('space_messages').delete().eq('id',x.id));shown='';await messages()});d.append(b)}return d}));if(!m.length)$('messages').append(el('p','note','Aucun message pour le moment.'))}
+async function detail(){$('listview').hidden=true;$('detail').hidden=false;space=ok(await sb.from('spaces').select('*').eq('id',id).single());const owner=space.owner_id===me,k=space.kind;
+$('title').textContent=K[k][0]+' '+space.name;$('back').href='groupes.html?type='+k;
+const mem=ok(await sb.from('space_members').select('user_id').eq('space_id',id));joined=mem.some(x=>x.user_id===me);
+$('about').textContent=(space.description?space.description+' · ':'')+(k==='community'?'':mem.length+(k==='channel'?' abonné(s)':' membre(s) en plus du créateur'));
+$('actions').replaceChildren();
+if(!owner&&k!=='community')btn(joined?(k==='channel'?'Se désabonner':'Quitter'):(k==='channel'?'S’abonner':'Rejoindre'),async()=>{ok(joined?await sb.from('space_members').delete().eq('space_id',id).eq('user_id',me):await sb.from('space_members').insert({space_id:id,user_id:me}));shown='';await detail()},!joined);
+if(owner)btn('Supprimer',async()=>{if(!confirm('Supprimer définitivement ?'))return;ok(await sb.from('spaces').delete().eq('id',id));location.href='groupes.html?type='+k});
+$('inside').replaceChildren();
+if(k==='community'){const groups=ok(await sb.from('spaces').select('*').eq('parent_id',id).order('name'));const box=el('div');fill(box,groups,'Aucun groupe dans cette communauté.');$('inside').append(el('h3','','Groupes de la communauté'),box);
+if(owner){btn('＋ Nouveau groupe',async()=>{const n=prompt('Nom du nouveau groupe');if(!n||n.trim().length<2)return;ok(await sb.from('spaces').insert({kind:'group',name:n.trim().slice(0,60),parent_id:id,owner_id:me}));await detail()},true);
+const free=ok(await sb.from('spaces').select('id,name').eq('kind','group').eq('owner_id',me).is('parent_id',null));if(free.length){const s=el('select');s.append(new Option('Ajouter un de mes groupes…',''),...free.map(g=>new Option(g.name,g.id)));s.onchange=()=>run(async()=>{if(!s.value)return;ok(await sb.from('spaces').update({parent_id:id}).eq('id',s.value));await detail()});$('actions').append(s)}}}
+canRead=k==='channel'||(k==='group'&&(owner||joined));$('send').hidden=!(k==='group'?canRead:k==='channel'&&owner);$('messages').replaceChildren();shown='';
+if(k==='group'&&!canRead)$('messages').append(el('p','note','Rejoins le groupe pour lire et écrire.'));await messages()}
+$('send').onsubmit=e=>{e.preventDefault();run(async()=>{const t=$('text').value.trim();if(!t)return;ok(await sb.from('space_messages').insert({space_id:id,author_id:me,content:t}));$('text').value='';await messages()})};
+run(async()=>{const {data}=await sb.auth.getSession();if(!data.session){location.replace('login.html');return}me=data.session.user.id;if(id){await detail();setInterval(()=>run(messages),5000)}else await list()});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(console.error);
+</script>
+<script src="/mobile-nav.js" defer></script>
+</body></html>

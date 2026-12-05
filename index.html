@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b0a07">
 <link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/fv-192.png">
 <title>FANOVERSE</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
@@ -33,16 +34,20 @@ main{padding:4px 16px 150px}h2{font-size:17px;margin:18px 0 8px}
 <main class="in">
 <section id="discussions">
 <a class="row item" href="chat.html"><span class="av">💬</span><div><b>Discussion générale</b><small id="last">Ouvrir le salon de tous les membres</small></div><time id="lasttime"></time></a>
+<a class="row item" href="groupes.html?type=group"><span class="av">👥</span><div><b>Groupes</b><small>Créer ou rejoindre un groupe</small></div></a>
+<a class="row item" href="groupes.html?type=community"><span class="av">🏘️</span><div><b>Communautés</b><small>Rassembler plusieurs groupes</small></div></a>
+<a class="row item" href="groupes.html?type=channel"><span class="av">📢</span><div><b>Chaînes</b><small>Diffuser ou suivre des annonces</small></div></a>
 <h2>Membres</h2><div id="members"><div class="empty">Connecte-toi pour voir les membres.</div></div>
 </section>
 <section id="statut" hidden>
-<a class="row" href="community.html"><span class="av">＋</span><div><b>Publier</b><small>Partager avec la communauté</small></div></a>
+<a class="row" href="community.html"><span class="av">＋</span><div><b>Publier</b><small>Partager une publication</small></div></a>
 <h2>Publications récentes</h2><div id="posts"><div class="empty">Aucune publication à afficher.</div></div>
 </section>
 <section id="appels" hidden><div class="empty"><i>📞</i><h2>Appels</h2>Les appels vocaux et vidéo arriveront dans une prochaine mise à jour.</div></section>
 <section id="trio" hidden><div class="empty"><i>👥</i><h2>Trio du Jour</h2>Chaque jour à 18 h, un groupe de 3 personnes autour d'un sujet. Bientôt disponible.</div></section>
 <section id="outils" hidden><div class="grid">
-<a class="tile" href="members.html"><i>👥</i>Membres</a><a class="tile" href="community.html"><i>📰</i>Communauté</a>
+<a class="tile" href="members.html"><i>👥</i>Membres</a><a class="tile" href="community.html"><i>📰</i>Publications</a>
+<a class="tile" href="groupes.html?type=group"><i>👥</i>Groupes</a><a class="tile" href="groupes.html?type=community"><i>🏘️</i>Communautés</a><a class="tile" href="groupes.html?type=channel"><i>📢</i>Chaînes</a>
 <a class="tile" href="cybertools.html"><i>🧰</i>CyberTools</a><a class="tile" href="profile.html"><i>👤</i>Profil</a>
 <div class="tile"><i>🌍</i>Traducteur<small>Bientôt</small></div><div class="tile"><i>🛒</i>Marché<small>Bientôt</small></div>
 <div class="tile"><i>✨</i>Talent<small>Bientôt</small></div><div class="tile"><i>🤝</i>Besoin<small>Bientôt</small></div>

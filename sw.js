@@ -1,5 +1,5 @@
 
-const CACHE_NAME = "fanoverse-v2";
+const CACHE_NAME = "fanoverse-v3";
 const OFFLINE_PAGE = "/offline.html";
 
 self.addEventListener("install", event => {
@@ -77,8 +77,8 @@ self.addEventListener("push", event => {
 
   const options = {
     body: data.body || "Tu as une nouvelle notification.",
-    icon: "/icons/icon-192.png",
-    badge: "/icons/icon-192.png",
+    icon: "/fv-192.png",
+    badge: "/fv-192.png",
     tag: data.tag || "fanoverse-notification",
     data: {
       url: data.url || "/index.html"

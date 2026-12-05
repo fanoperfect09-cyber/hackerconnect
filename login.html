@@ -3,6 +3,7 @@
 <html lang="fr">
 <head>
  <link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/fv-192.png">
  <meta name="theme-color" content="#090807">
  <meta charset="UTF-8">
  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -154,7 +155,7 @@ input:focus{
   </a>
   <nav aria-label="Navigation principale">
    <a href="index.html">Accueil</a>
-   <a href="community.html">Communauté</a>
+   <a href="community.html">Statut</a>
    <a href="members.html">Membres</a>
    <a href="chat.html">Chat</a>
    <a href="cybertools.html">CyberTools</a>
@@ -333,7 +334,7 @@ async function finishAuth(user){
 
  showNotice('Connexion réussie ! Redirection vers la communauté…','ok');
  $('submitBtn').disabled=true;
- window.location.href='community.html';
+ window.location.href='index.html';
 }
 
 $('authForm').addEventListener('submit',async event=>{
