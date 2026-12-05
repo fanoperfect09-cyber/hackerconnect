@@ -2,36 +2,36 @@
 <html lang="fr">
 <head>
  <link rel="manifest" href="/manifest.webmanifest">
-<meta name="theme-color" content="#070B0A">
+<meta name="theme-color" content="#090807">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#070b0a">
-<title>Communauté · HackerConnect</title>
+<meta name="theme-color" content="#090807">
+<title>Communauté · FANOVERSE</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root{--bg:#070b0a;--panel:#0d1512;--panel2:#111d18;--line:#1d3529;--green:#00f58a;--cyan:#38dfff;--muted:#91a79b;--white:#eafff2;--danger:#ff657a}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 20% -10%,#123524 0,transparent 35%),var(--bg);color:var(--white);font:15px/1.5 Inter,system-ui,Arial,sans-serif;min-height:100vh}
+:root{--bg:#090807;--panel:#11100d;--panel2:#171612;--line:#292720;--green:#e4b125;--cyan:#e9c04e;--muted:#b5a883;--white:#f7f6f2;--danger:#ff657a}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 20% -10%,#24211c 0,transparent 35%),var(--bg);color:var(--white);font:15px/1.5 Inter,system-ui,Arial,sans-serif;min-height:100vh}
 a{color:inherit;text-decoration:none}button,input,textarea,select{font:inherit}button{cursor:pointer}
-header{position:sticky;top:0;z-index:5;background:#070b0aeF;backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}
+header{position:sticky;top:0;z-index:5;background:#090807eF;backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}
 .top{max-width:1100px;margin:auto;padding:13px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .logo{font-weight:900;letter-spacing:.5px;font-size:19px}.logo b{color:var(--green)}.logo span{color:var(--cyan)}
-nav{display:flex;gap:7px;overflow:auto;scrollbar-width:none}nav a{white-space:nowrap;padding:8px 11px;border:1px solid transparent;border-radius:10px;color:var(--muted);font-size:13px}nav a.active,nav a:hover{color:var(--green);border-color:#1e5339;background:#0d2117}
+nav{display:flex;gap:7px;overflow:auto;scrollbar-width:none}nav a{white-space:nowrap;padding:8px 11px;border:1px solid transparent;border-radius:10px;color:var(--muted);font-size:13px}nav a.active,nav a:hover{color:var(--green);border-color:#4e4223;background:#171612}
 .wrap{max-width:850px;margin:28px auto;padding:0 16px 90px}.heading{display:flex;justify-content:space-between;align-items:end;gap:12px;margin-bottom:20px}.eyebrow{color:var(--green);font-size:11px;letter-spacing:2px;text-transform:uppercase;font-weight:800}.heading h1{margin:3px 0;font-size:clamp(26px,5vw,36px)}.muted{color:var(--muted)}
-.card{background:linear-gradient(145deg,#101a15,#0a100d);border:1px solid var(--line);border-radius:18px;padding:17px;margin-bottom:16px;box-shadow:0 12px 40px #0003}
-textarea,input,select{width:100%;background:#080f0c;color:var(--white);border:1px solid #254332;border-radius:11px;padding:12px;outline:none}textarea:focus,input:focus,select:focus{border-color:var(--green);box-shadow:0 0 0 3px #00f58a16}textarea{resize:vertical;min-height:95px}
+.card{background:linear-gradient(145deg,#151411,#0d0c0a);border:1px solid var(--line);border-radius:18px;padding:17px;margin-bottom:16px;box-shadow:0 12px 40px #0003}
+textarea,input,select{width:100%;background:#0c0b09;color:var(--white);border:1px solid #483d20;border-radius:11px;padding:12px;outline:none}textarea:focus,input:focus,select:focus{border-color:var(--green);box-shadow:0 0 0 3px #e4b12516}textarea{resize:vertical;min-height:95px}
 .row{display:flex;gap:10px;align-items:center}.between{justify-content:space-between}.actions{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin-top:12px}
-.btn{border:1px solid #28533d;background:#10251a;color:var(--green);padding:10px 14px;border-radius:11px;font-weight:750}.btn.primary{background:var(--green);color:#041109;border-color:var(--green)}.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn{border:1px solid #554826;background:#1b1915;color:var(--green);padding:10px 14px;border-radius:11px;font-weight:750}.btn.primary{background:var(--green);color:#0b0a08;border-color:var(--green)}.btn:disabled{opacity:.5;cursor:not-allowed}
 .filelabel{display:inline-flex;align-items:center;gap:7px;color:var(--cyan);font-size:13px;cursor:pointer}.filelabel input{display:none}
-.posthead{display:flex;align-items:center;gap:11px}.avatar{width:40px;height:40px;border-radius:50%;object-fit:cover;background:#173b29;border:1px solid #2c6647;display:grid;place-items:center;color:var(--green);font-weight:800;flex:none}.pseudo{font-weight:800}.time{font-size:12px;color:var(--muted)}.postcontent{white-space:pre-wrap;overflow-wrap:anywhere;margin:15px 0}.attachment{display:block;margin-top:12px;border:1px solid var(--line);border-radius:12px;overflow:hidden}.attachment img{display:block;width:100%;max-height:460px;object-fit:contain;background:#050806}.filebox{padding:13px;color:var(--cyan);background:#0a1510;overflow-wrap:anywhere}
-.postfoot{display:flex;gap:9px;margin-top:13px;padding-top:12px;border-top:1px solid var(--line)}.smallbtn{border:0;background:transparent;color:var(--muted);padding:7px 10px;border-radius:9px}.smallbtn:hover,.smallbtn.liked{background:#12251a;color:var(--green)}
-.postfoot{flex-wrap:wrap}.comments{margin-top:10px;display:flex;flex-direction:column;gap:8px}.comment{background:#080f0c;border:1px solid var(--line);border-radius:11px;padding:8px 11px;overflow-wrap:anywhere}.comment .txt{white-space:pre-wrap}.cform{display:flex;gap:8px}.cform input{flex:1;min-width:0}
+.posthead{display:flex;align-items:center;gap:11px}.avatar{width:40px;height:40px;border-radius:50%;object-fit:cover;background:#292720;border:1px solid #65552d;display:grid;place-items:center;color:var(--green);font-weight:800;flex:none}.pseudo{font-weight:800}.time{font-size:12px;color:var(--muted)}.postcontent{white-space:pre-wrap;overflow-wrap:anywhere;margin:15px 0}.attachment{display:block;margin-top:12px;border:1px solid var(--line);border-radius:12px;overflow:hidden}.attachment img{display:block;width:100%;max-height:460px;object-fit:contain;background:#070605}.filebox{padding:13px;color:var(--cyan);background:#100f0c;overflow-wrap:anywhere}
+.postfoot{display:flex;gap:9px;margin-top:13px;padding-top:12px;border-top:1px solid var(--line)}.smallbtn{border:0;background:transparent;color:var(--muted);padding:7px 10px;border-radius:9px}.smallbtn:hover,.smallbtn.liked{background:#1c1a16;color:var(--green)}
+.postfoot{flex-wrap:wrap}.comments{margin-top:10px;display:flex;flex-direction:column;gap:8px}.comment{background:#0c0b09;border:1px solid var(--line);border-radius:11px;padding:8px 11px;overflow-wrap:anywhere}.comment .txt{white-space:pre-wrap}.cform{display:flex;gap:8px}.cform input{flex:1;min-width:0}
 #status{font-size:13px;color:var(--muted);min-height:20px}.empty{text-align:center;padding:30px;color:var(--muted)}.hidden{display:none!important}
 @media(max-width:600px){.top{align-items:flex-start;flex-direction:column}.top nav{width:100%}.wrap{margin:20px auto}.card{padding:14px}.heading{align-items:flex-start;flex-direction:column}}
 </style>
 </head>
 <body>
 <header><div class="top">
-<a class="logo" href="index.html">HACKER<span>CONNECT</span><b>_</b></a>
+<a class="logo" href="index.html"><svg width="30" height="30" viewBox="0 0 100 100" aria-hidden="true" style="vertical-align:middle;margin-right:8px"><rect width="100" height="100" rx="24" fill="#0b0a07" stroke="#d9ad3c" stroke-width="4"/><path d="M22 28L50 80L78 28L62 28L50 53L38 28Z" fill="#e8bd4a"/><path d="M50 12L61 24L50 36L39 24Z" fill="#ffe29a"/></svg>FANO<span>VERSE</span></a>
 <nav>
 <a href="index.html">Accueil</a><a class="active" href="community.html">Communauté</a><a href="members.html">Membres</a><a href="chat.html">Chat</a><a href="cybertools.html">CyberTools</a><a href="profile.html">Profil</a>
 </nav>

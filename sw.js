@@ -1,5 +1,5 @@
 
-const CACHE_NAME = "hackerconnect-v2";
+const CACHE_NAME = "fanoverse-v2";
 const OFFLINE_PAGE = "/offline.html";
 
 self.addEventListener("install", event => {
@@ -17,7 +17,7 @@ self.addEventListener("activate", event => {
     caches.keys().then(keys =>
       Promise.all(
         keys
-          .filter(key => key.startsWith("hackerconnect-") && key !== CACHE_NAME)
+          .filter(key => /^(hackerconnect|fanoverse)-/.test(key) && key !== CACHE_NAME)
           .map(key => caches.delete(key))
       )
     )
@@ -68,18 +68,18 @@ self.addEventListener("push", event => {
     data = event.data ? event.data.json() : {};
   } catch (error) {
     data = {
-      title: "HackerConnect",
+      title: "FANOVERSE",
       body: event.data ? event.data.text() : "Nouvelle notification"
     };
   }
 
-  const title = data.title || "HackerConnect";
+  const title = data.title || "FANOVERSE";
 
   const options = {
     body: data.body || "Tu as une nouvelle notification.",
     icon: "/icons/icon-192.png",
     badge: "/icons/icon-192.png",
-    tag: data.tag || "hackerconnect-notification",
+    tag: data.tag || "fanoverse-notification",
     data: {
       url: data.url || "/index.html"
     },

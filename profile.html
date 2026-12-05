@@ -2,29 +2,29 @@
 <html lang="fr">
 <head>
  <link rel="manifest" href="/manifest.webmanifest">
-<meta name="theme-color" content="#070B0A">
+<meta name="theme-color" content="#090807">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#070b0a">
-<title>Profil · HackerConnect</title>
+<meta name="theme-color" content="#090807">
+<title>Profil · FANOVERSE</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root{--bg:#070b0a;--panel:#101a15;--line:#1d3529;--green:#00f58a;--cyan:#38dfff;--muted:#91a79b;--white:#eafff2}
-*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 20% -10%,#123524 0,transparent 36%),var(--bg);color:var(--white);font:15px/1.5 Inter,system-ui,Arial,sans-serif}
+:root{--bg:#090807;--panel:#151411;--line:#292720;--green:#e4b125;--cyan:#e9c04e;--muted:#b5a883;--white:#f7f6f2}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 20% -10%,#24211c 0,transparent 36%),var(--bg);color:var(--white);font:15px/1.5 Inter,system-ui,Arial,sans-serif}
 a{text-decoration:none;color:inherit}button,input,textarea{font:inherit}
-header{position:sticky;top:0;z-index:5;background:#070b0aeF;backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}
+header{position:sticky;top:0;z-index:5;background:#090807eF;backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}
 .top{max-width:1100px;margin:auto;padding:13px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px}.logo{font-size:19px;font-weight:900;letter-spacing:.5px}.logo span{color:var(--cyan)}.logo b{color:var(--green)}
-nav{display:flex;gap:7px;overflow:auto;scrollbar-width:none}nav a{white-space:nowrap;padding:8px 11px;border:1px solid transparent;border-radius:10px;color:var(--muted);font-size:13px}nav a.active,nav a:hover{color:var(--green);border-color:#1e5339;background:#0d2117}
-main{max-width:780px;margin:28px auto;padding:0 16px 70px}.eyebrow{color:var(--green);font-size:11px;letter-spacing:2px;text-transform:uppercase;font-weight:800}.card{background:linear-gradient(145deg,#101a15,#0a100d);border:1px solid var(--line);border-radius:18px;padding:19px;margin-bottom:16px;box-shadow:0 12px 35px #0003}
-.profilehead{display:flex;align-items:center;gap:16px}.avatar{width:82px;height:82px;object-fit:cover;border-radius:50%;display:grid;place-items:center;background:#173b29;border:2px solid #2c6647;color:var(--green);font-size:30px;font-weight:900;flex:none}.name{font-size:25px;font-weight:900;overflow-wrap:anywhere}.muted{color:var(--muted)}.bio{white-space:pre-wrap;overflow-wrap:anywhere;margin-top:17px;color:#c1d6ca}
-label{display:block;font-size:13px;color:#b9d2c4;margin:13px 0 6px}input,textarea{width:100%;background:#080f0c;color:var(--white);border:1px solid #254332;border-radius:11px;padding:12px;outline:none}input:focus,textarea:focus{border-color:var(--green);box-shadow:0 0 0 3px #00f58a16}textarea{resize:vertical;min-height:95px}
-.btn{border:1px solid #28533d;background:#10251a;color:var(--green);padding:10px 14px;border-radius:10px;font-weight:750;cursor:pointer}.btn.primary{background:var(--green);color:#041109;border-color:var(--green)}.btn:disabled{opacity:.5;cursor:not-allowed}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:16px}.skills{display:flex;gap:7px;flex-wrap:wrap;margin-top:13px}.tag{font-size:12px;color:var(--cyan);border:1px solid #174b55;background:#0b1a1c;border-radius:20px;padding:5px 10px}.status{font-size:13px;color:var(--muted);margin-top:12px}.hidden{display:none!important}.sectiontitle{font-size:17px;margin:0 0 8px}
+nav{display:flex;gap:7px;overflow:auto;scrollbar-width:none}nav a{white-space:nowrap;padding:8px 11px;border:1px solid transparent;border-radius:10px;color:var(--muted);font-size:13px}nav a.active,nav a:hover{color:var(--green);border-color:#4e4223;background:#171612}
+main{max-width:780px;margin:28px auto;padding:0 16px 70px}.eyebrow{color:var(--green);font-size:11px;letter-spacing:2px;text-transform:uppercase;font-weight:800}.card{background:linear-gradient(145deg,#151411,#0d0c0a);border:1px solid var(--line);border-radius:18px;padding:19px;margin-bottom:16px;box-shadow:0 12px 35px #0003}
+.profilehead{display:flex;align-items:center;gap:16px}.avatar{width:82px;height:82px;object-fit:cover;border-radius:50%;display:grid;place-items:center;background:#292720;border:2px solid #65552d;color:var(--green);font-size:30px;font-weight:900;flex:none}.name{font-size:25px;font-weight:900;overflow-wrap:anywhere}.muted{color:var(--muted)}.bio{white-space:pre-wrap;overflow-wrap:anywhere;margin-top:17px;color:#d8d2bf}
+label{display:block;font-size:13px;color:#d4ccb7;margin:13px 0 6px}input,textarea{width:100%;background:#0c0b09;color:var(--white);border:1px solid #483d20;border-radius:11px;padding:12px;outline:none}input:focus,textarea:focus{border-color:var(--green);box-shadow:0 0 0 3px #e4b12516}textarea{resize:vertical;min-height:95px}
+.btn{border:1px solid #554826;background:#1b1915;color:var(--green);padding:10px 14px;border-radius:10px;font-weight:750;cursor:pointer}.btn.primary{background:var(--green);color:#0b0a08;border-color:var(--green)}.btn:disabled{opacity:.5;cursor:not-allowed}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:16px}.skills{display:flex;gap:7px;flex-wrap:wrap;margin-top:13px}.tag{font-size:12px;color:var(--cyan);border:1px solid #4b3f21;background:#14120f;border-radius:20px;padding:5px 10px}.status{font-size:13px;color:var(--muted);margin-top:12px}.hidden{display:none!important}.sectiontitle{font-size:17px;margin:0 0 8px}
 @media(max-width:600px){.top{align-items:flex-start;flex-direction:column}.top nav{width:100%}.profilehead{align-items:flex-start}.avatar{width:68px;height:68px}.name{font-size:22px}}
 </style>
 </head>
 <body>
 <header><div class="top">
-<a class="logo" href="index.html">HACKER<span>CONNECT</span><b>_</b></a>
+<a class="logo" href="index.html"><svg width="30" height="30" viewBox="0 0 100 100" aria-hidden="true" style="vertical-align:middle;margin-right:8px"><rect width="100" height="100" rx="24" fill="#0b0a07" stroke="#d9ad3c" stroke-width="4"/><path d="M22 28L50 80L78 28L62 28L50 53L38 28Z" fill="#e8bd4a"/><path d="M50 12L61 24L50 36L39 24Z" fill="#ffe29a"/></svg>FANO<span>VERSE</span></a>
 <nav><a href="index.html">Accueil</a><a href="community.html">Communauté</a><a href="members.html">Membres</a><a href="chat.html">Chat</a><a href="cybertools.html">CyberTools</a><a class="active" href="profile.html">Profil</a></nav>
 </div></header>
 <main>
@@ -41,7 +41,7 @@ label{display:block;font-size:13px;color:#b9d2c4;margin:13px 0 6px}input,textare
 <div class="status" id="status" role="status"></div>
 </section>
 <section class="card" id="otherActions">
-<h2 class="sectiontitle">Explorer HackerConnect</h2>
+<h2 class="sectiontitle">Explorer FANOVERSE</h2>
 <p class="muted">Retrouve les discussions et les autres membres du réseau.</p>
 <div class="actions"><a class="btn" href="community.html">Communauté</a><a class="btn" href="members.html">Membres</a><a class="btn" href="chat.html">Ouvrir le chat</a></div>
 </section>
@@ -56,7 +56,7 @@ function avatarHtml(emoji,pseudo){return `<div class="avatar">${esc(emoji||(pseu
 function render(){
  const p=profile||{},pseudo=p.pseudo||'Membre';
  const skills=Array.isArray(p.skills)?p.skills:(typeof p.skills==='string'?p.skills.split(',').map(x=>x.trim()).filter(Boolean):[]);
- $('profileCard').innerHTML=`<div class="profilehead">${avatarHtml(p.avatar,pseudo)}<div><div class="eyebrow">${isOwner?'TON ESPACE':'PROFIL MEMBRE'}</div><div class="name">${esc(pseudo)}</div><div class="muted" style="font-size:12px">Membre HackerConnect</div></div></div><div class="bio">${esc(p.bio||'Aucune biographie pour le moment.')}</div><div class="skills">${skills.map(s=>`<span class="tag">${esc(s)}</span>`).join('')||'<span class="muted" style="font-size:12px">Aucune compétence renseignée</span>'}</div>${isOwner?'<div class="actions"><button class="btn primary" id="edit">✎ Modifier mon profil</button></div>':'<div class="actions"><button class="btn primary" id="follow" disabled>…</button><a class="btn" href="chat.html">Accéder au chat</a><a class="btn" href="members.html">Retour aux membres</a></div>'}`;
+ $('profileCard').innerHTML=`<div class="profilehead">${avatarHtml(p.avatar,pseudo)}<div><div class="eyebrow">${isOwner?'TON ESPACE':'PROFIL MEMBRE'}</div><div class="name">${esc(pseudo)}</div><div class="muted" style="font-size:12px">Membre FANOVERSE</div></div></div><div class="bio">${esc(p.bio||'Aucune biographie pour le moment.')}</div><div class="skills">${skills.map(s=>`<span class="tag">${esc(s)}</span>`).join('')||'<span class="muted" style="font-size:12px">Aucune compétence renseignée</span>'}</div>${isOwner?'<div class="actions"><button class="btn primary" id="edit">✎ Modifier mon profil</button></div>':'<div class="actions"><button class="btn primary" id="follow" disabled>…</button><a class="btn" href="chat.html">Accéder au chat</a><a class="btn" href="members.html">Retour aux membres</a></div>'}`;
  $('profileCard').insertAdjacentHTML('beforeend','<div class="muted" id="followStats" style="margin-top:12px;font-size:13px"></div>');
  if(isOwner){$('edit').addEventListener('click',showEditor)}else{$('follow').addEventListener('click',toggleFollow)}
  loadFollows();
