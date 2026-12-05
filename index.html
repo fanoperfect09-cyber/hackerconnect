@@ -1,123 +1,74 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
- <link rel="manifest" href="/manifest.webmanifest">
-<meta name="theme-color" content="#070B0A">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#070b12">
-<title>HackerConnect · Communauté Cyber</title>
+<meta name="theme-color" content="#0b0a07">
+<link rel="manifest" href="/manifest.webmanifest">
+<title>FANOVERSE</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root{--bg:#070b12;--panel:#0d1622;--panel2:#101d2b;--line:#1d3442;--text:#e8f4f4;--muted:#8ba3aa;--green:#00f5a0;--cyan:#38d9ff;--radius:20px}
-*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at 12% 0%,#0b2930 0,transparent 36%),radial-gradient(ellipse at 95% 35%,#10243a 0,transparent 32%),var(--bg);color:var(--text);font:15px/1.6 Inter,system-ui,-apple-system,Segoe UI,sans-serif}
-a{color:inherit;text-decoration:none}header{position:sticky;top:0;z-index:20;background:#070b12eF;border-bottom:1px solid var(--line);backdrop-filter:blur(16px)}
-.top{max-width:1160px;margin:auto;padding:13px 20px;display:flex;align-items:center;justify-content:space-between;gap:15px}.brand{font-weight:950;letter-spacing:.5px;font-size:18px;line-height:1.2}.brand b{color:var(--green)}.brand small{display:block;color:var(--muted);font-size:9px;letter-spacing:2.3px;margin-top:4px}
-nav{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end}nav a{font-size:12px;font-weight:750;color:var(--muted);padding:8px 10px;border-radius:10px}nav a:hover,nav a.active{color:var(--green);background:#102b2b}.nav-cta{border:1px solid #1c6b59;color:var(--green);background:#0b211e}
-main{max-width:1160px;margin:auto;padding:0 20px}.hero{min-height:570px;display:grid;grid-template-columns:1.1fr .9fr;align-items:center;gap:45px;padding:68px 0 55px}.eyebrow{color:var(--green);font-size:11px;letter-spacing:2.5px;font-weight:900;display:flex;align-items:center;gap:9px}.dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 14px var(--green)}
-h1{font-size:clamp(42px,7vw,76px);line-height:1.01;letter-spacing:-3px;margin:18px 0}.gradient{background:linear-gradient(100deg,var(--green),var(--cyan));-webkit-background-clip:text;background-clip:text;color:transparent}
-.lead{font-size:17px;color:#9bb1b8;max-width:570px}.actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:27px}.btn{display:inline-flex;align-items:center;justify-content:center;padding:13px 19px;border-radius:12px;font-weight:900;font-size:13px;border:1px solid transparent}.btn.primary{background:linear-gradient(100deg,var(--green),#00c9ba);color:#04120f;box-shadow:0 8px 30px #00f5a022}.btn.secondary{border-color:#2a4653;background:#101d2b;color:var(--cyan)}
-.visual{position:relative;min-height:370px;display:grid;place-items:center}.orb{width:min(330px,75vw);aspect-ratio:1;border-radius:50%;border:1px solid #1e7663;background:radial-gradient(circle at 50% 45%,#0d3a34 0,#0b1d25 48%,#08111b 70%);box-shadow:0 0 70px #00f5a01b,inset 0 0 60px #00d9ff12;display:grid;place-items:center;position:relative}.orb:before,.orb:after{content:"";position:absolute;inset:17px;border:1px dashed #2a7167;border-radius:50%;animation:spin 35s linear infinite}.orb:after{inset:48px;border-style:solid;border-color:#214b5b;animation-direction:reverse;animation-duration:25s}.core{z-index:1;text-align:center}.core strong{display:block;font-size:65px;line-height:1;color:var(--green);text-shadow:0 0 30px #00f5a066}.core span{font-size:11px;letter-spacing:3px;color:#b3d4d5;font-weight:900}
-.float{position:absolute;padding:10px 13px;border:1px solid #245348;background:#0b191feF;border-radius:12px;color:#baf9e5;font:11px ui-monospace,monospace;box-shadow:0 12px 35px #0005}.f1{top:12%;left:0}.f2{right:0;top:30%}.f3{bottom:10%;left:9%}@keyframes spin{to{transform:rotate(360deg)}}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:10px 0 75px}.stat{border:1px solid var(--line);background:#0d1822c9;border-radius:16px;padding:19px}.stat strong{display:block;font-size:27px;color:var(--green)}.stat span{font-size:11px;color:var(--muted);font-weight:700;letter-spacing:1px}
-.section{padding:28px 0 65px}.section-head{display:flex;align-items:end;justify-content:space-between;gap:15px;margin-bottom:20px}.kicker{font-size:10px;color:var(--green);font-weight:900;letter-spacing:2px}.section h2{font-size:clamp(25px,4vw,36px);margin:4px 0 0;letter-spacing:-1px}.section-head p{color:var(--muted);font-size:12px;margin:0}
-.features{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}.feature{border:1px solid var(--line);border-radius:18px;padding:21px;background:linear-gradient(145deg,#101d2a,#0a121d)}.feature .symbol{font-size:23px;color:var(--green)}.feature h3{margin:10px 0 5px;font-size:16px}.feature p{color:var(--muted);font-size:13px;margin:0}
-.posts{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.post{border:1px solid var(--line);border-radius:16px;padding:18px;background:#0d1722;min-width:0}.post .cat{font-size:10px;color:var(--green);font-weight:900;letter-spacing:1.3px;text-transform:uppercase}.post h3{font-size:15px;line-height:1.4;margin:9px 0;overflow-wrap:anywhere}.post p{font-size:12px;color:var(--muted);margin:0;overflow-wrap:anywhere}.empty{grid-column:1/-1;color:var(--muted);padding:22px;border:1px dashed #29404b;border-radius:15px;text-align:center}
-.join{margin:10px 0 65px;border:1px solid #1d6554;border-radius:22px;padding:35px;background:radial-gradient(ellipse at right,#123a35,#0c1a22 62%)}.join h2{font-size:clamp(26px,4vw,39px);margin:0 0 8px}.join p{color:#9bb1b8;max-width:600px;margin:0}
-footer{border-top:1px solid var(--line);padding:25px 20px;color:#637981;text-align:center;font-size:11px}
-@media(max-width:800px){.hero{grid-template-columns:1fr;gap:12px;padding:55px 0 35px}.visual{min-height:320px}.orb{width:270px}.stats{margin-bottom:45px}.features,.posts{grid-template-columns:1fr 1fr}}
-@media(max-width:560px){.top{align-items:flex-start;flex-direction:column;padding:12px 15px}nav{justify-content:flex-start;margin-left:-5px;gap:2px}nav a{padding:7px 8px;font-size:11px}.hero{padding-top:43px}h1{letter-spacing:-2px}.lead{font-size:15px}.visual{min-height:290px}.orb{width:235px}.float{font-size:9px;padding:8px}.features,.posts{grid-template-columns:1fr}.section-head{align-items:flex-start;flex-direction:column}.stats{gap:7px}.stat{padding:13px}.stat strong{font-size:22px}.stat span{font-size:9px}.join{padding:25px 20px}}
+:root{--bg:#0b0a07;--card:#1b1811;--line:#322c1c;--text:#fbf6e9;--muted:#a99f87;--gold:#e8bd4a;--g:linear-gradient(120deg,#ffe8a3,#d8a62c 60%,#a87c17)}
+:root[data-theme=light]{--bg:#fffdf7;--card:#f6efdc;--line:#e8ddbd;--text:#17130a;--muted:#6b6247;--gold:#8a6508}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 Inter,system-ui,-apple-system,Segoe UI,sans-serif}a{color:inherit;text-decoration:none}[hidden]{display:none!important}section{scroll-margin-top:200px}
+.in{max-width:640px;margin:auto}header{position:sticky;top:0;background:var(--bg);z-index:3;padding:14px 16px 10px}
+.top{display:flex;align-items:center;gap:10px}.brand{font-size:22px;font-weight:900;margin-right:auto}.brand em{font-style:normal;color:var(--gold)}
+button{font:inherit;cursor:pointer;color:var(--text)}#theme{background:none;border:0;font-size:20px}
+.login{background:var(--g);color:#140f02;font-weight:800;border-radius:20px;padding:7px 14px;font-size:13px}
+#search{width:100%;margin-top:12px;padding:13px 18px;border-radius:28px;border:0;background:var(--card);color:var(--text);font:inherit}
+main{padding:4px 16px 150px}h2{font-size:17px;margin:18px 0 8px}
+.row{display:flex;align-items:center;gap:14px;padding:11px 0}.row div{min-width:0;flex:1}.row b,.row small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.row small{color:var(--muted)}.row time{font-size:12px;color:var(--gold)}
+.av{width:52px;height:52px;border-radius:50%;flex:none;display:grid;place-items:center;background:var(--card);border:2px solid var(--gold);font-weight:900;font-size:20px;color:var(--gold)}
+.empty{text-align:center;color:var(--muted);background:var(--card);border-radius:18px;padding:26px 18px;margin-top:12px}.empty i{display:block;font-size:36px;font-style:normal}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}.tile{border-radius:20px;padding:24px 10px;text-align:center;font-weight:800;background:var(--card);border:1px solid var(--line)}.tile i{display:block;font-size:34px;font-style:normal}.tile:nth-child(odd){background:var(--g);color:#140f02;border:0}.tile small{display:block;font-weight:600;font-size:11px;opacity:.75}
+.fab{position:fixed;right:max(18px,calc(50% - 300px));bottom:calc(92px + env(safe-area-inset-bottom,0px));width:58px;height:58px;border-radius:19px;background:var(--g);color:#140f02;display:grid;place-items:center;font-size:30px;font-weight:700;z-index:4}
+#tabs{position:fixed;bottom:0;left:0;right:0;background:var(--bg);border-top:1px solid var(--line);display:flex;justify-content:center;padding:8px 2px calc(8px + env(safe-area-inset-bottom,0px));z-index:5}
+#tabs a{flex:1;max-width:125px;text-align:center;font-size:11px;color:var(--muted)}#tabs a i{display:block;font-style:normal;font-size:20px;margin:0 auto 3px;width:52px;border-radius:18px;padding:2px 0}#tabs a[aria-current]{color:var(--text);font-weight:800}#tabs a[aria-current] i{background:var(--g)}
+#hc-notification-root{bottom:calc(165px + env(safe-area-inset-bottom,0px))!important}
 </style>
 </head>
 <body>
-<header><div class="top">
-<a class="brand" href="index.html">HACKER<b>CONNECT</b><small>THINK · BUILD · SECURE</small></a>
-<nav aria-label="Navigation principale">
-<a class="active" href="index.html">Accueil</a><a href="community.html">Communauté</a><a href="members.html">Membres</a><a href="chat.html">Chat</a><a href="cybertools.html">CyberTools</a><a href="profile.html">Profil</a><a class="nav-cta" href="login.html">Connexion</a>
-</nav></div></header>
-<main>
-<section class="hero">
-<div>
-<div class="eyebrow"><i class="dot"></i> ESPACE COMMUNAUTAIRE CYBER</div>
-<h1>La cybersécurité<br>se construit <span class="gradient">ensemble.</span></h1>
-<p class="lead">Un espace pour apprendre, partager tes connaissances, échanger avec d'autres passionnés et progresser dans l'univers de l'informatique et de la cybersécurité.</p>
-<div class="actions"><a class="btn primary" href="login.html">Rejoindre HackerConnect ↗</a><a class="btn secondary" href="community.html">Explorer la communauté</a></div>
-</div>
-<div class="visual" aria-hidden="true">
-<div class="float f1">> ACCESS_GRANTED</div><div class="float f2">[ COMMUNITY_ONLINE ]</div><div class="float f3">01 · LEARN / 02 · SHARE / 03 · BUILD</div>
-<div class="orb"><div class="core"><strong>HC</strong><span>HACKERCONNECT</span></div></div>
-</div>
+<header><div class="in"><div class="top"><span class="brand"><svg width="30" height="30" viewBox="0 0 100 100" aria-hidden="true" style="vertical-align:middle;margin-right:8px"><rect width="100" height="100" rx="24" fill="#0b0a07" stroke="#d9ad3c" stroke-width="4"/><path d="M22 28L50 80L78 28L62 28L50 53L38 28Z" fill="#e8bd4a"/><path d="M50 12L61 24L50 36L39 24Z" fill="#ffe29a"/></svg><span>FANO<em>VERSE</em></span></span><button id="theme" aria-label="Changer de mode">☀️</button><a class="login" id="login" href="login.html">Connexion</a></div>
+<input id="search" type="search" placeholder="Rechercher…" aria-label="Rechercher"></div></header>
+<main class="in">
+<section id="discussions">
+<a class="row item" href="chat.html"><span class="av">💬</span><div><b>Discussion générale</b><small id="last">Ouvrir le salon de tous les membres</small></div><time id="lasttime"></time></a>
+<h2>Membres</h2><div id="members"><div class="empty">Connecte-toi pour voir les membres.</div></div>
 </section>
-<section class="stats" aria-label="Statistiques de la communauté">
-<div class="stat"><strong id="memberCount">—</strong><span>MEMBRES INSCRITS</span></div>
-<div class="stat"><strong id="postCount">—</strong><span>PUBLICATIONS</span></div>
-<div class="stat"><strong>24/7</strong><span>ESPRIT D'APPRENTISSAGE</span></div>
+<section id="statut" hidden>
+<a class="row" href="community.html"><span class="av">＋</span><div><b>Publier</b><small>Partager avec la communauté</small></div></a>
+<h2>Publications récentes</h2><div id="posts"><div class="empty">Aucune publication à afficher.</div></div>
 </section>
-<section class="section">
-<div class="section-head"><div><div class="kicker">TON ESPACE</div><h2>Tout pour progresser.</h2></div><p>Un seul endroit. Plusieurs façons d'apprendre.</p></div>
-<div class="features">
-<a class="feature" href="community.html"><div class="symbol">▦</div><h3>Communauté</h3><p>Publie tes idées, partage des ressources et découvre les contributions des autres membres.</p></a>
-<a class="feature" href="members.html"><div class="symbol">◎</div><h3>Réseau de membres</h3><p>Découvre les profils et les compétences des passionnés présents sur la plateforme.</p></a>
-<a class="feature" href="chat.html"><div class="symbol">⌁</div><h3>Chat en direct</h3><p>Échange en temps réel et partage des photos ou des documents avec la communauté.</p></a>
-<a class="feature" href="cybertools.html"><div class="symbol">⌘</div><h3>CyberTools</h3><p>Utilise des outils pratiques pour tes opérations courantes et tes apprentissages.</p></a>
-<a class="feature" href="profile.html"><div class="symbol">◉</div><h3>Profil personnel</h3><p>Présente ton pseudo, ta bio et tes domaines de compétence.</p></a>
-<a class="feature" href="login.html"><div class="symbol">⟶</div><h3>Accès membre</h3><p>Connecte-toi avec ton pseudo pour retrouver ton espace HackerConnect.</p></a>
-</div>
-</section>
-<section class="section">
-<div class="section-head"><div><div class="kicker">ACTIVITÉ RÉCENTE</div><h2>Dans la communauté.</h2></div><a class="btn secondary" href="community.html">Voir toutes les publications</a></div>
-<div class="posts" id="recentPosts"><div class="empty">Chargement des publications…</div></div>
-</section>
-<section class="join">
-<div class="kicker">PRÊT À PARTICIPER ?</div><h2>Ton prochain échange commence ici.</h2>
-<p>Crée ton espace, partage ce que tu apprends et construis des connexions autour de la technologie et de la cybersécurité.</p>
-<div class="actions"><a class="btn primary" href="login.html">Entrer dans la communauté ↗</a><a class="btn secondary" href="members.html">Découvrir les membres</a></div>
-</section>
+<section id="appels" hidden><div class="empty"><i>📞</i><h2>Appels</h2>Les appels vocaux et vidéo arriveront dans une prochaine mise à jour.</div></section>
+<section id="trio" hidden><div class="empty"><i>👥</i><h2>Trio du Jour</h2>Chaque jour à 18 h, un groupe de 3 personnes autour d'un sujet. Bientôt disponible.</div></section>
+<section id="outils" hidden><div class="grid">
+<a class="tile" href="members.html"><i>👥</i>Membres</a><a class="tile" href="community.html"><i>📰</i>Communauté</a>
+<a class="tile" href="cybertools.html"><i>🧰</i>CyberTools</a><a class="tile" href="profile.html"><i>👤</i>Profil</a>
+<div class="tile"><i>🌍</i>Traducteur<small>Bientôt</small></div><div class="tile"><i>🛒</i>Marché<small>Bientôt</small></div>
+<div class="tile"><i>✨</i>Talent<small>Bientôt</small></div><div class="tile"><i>🤝</i>Besoin<small>Bientôt</small></div>
+</div></section>
 </main>
-<footer>HACKERCONNECT · Une communauté pour apprendre et partager de façon responsable.</footer>
+<a class="fab" id="fab" href="chat.html" aria-label="Nouveau message">＋</a>
+<nav id="tabs"><a href="#discussions"><i>💬</i>Discussions</a><a href="#statut"><i>⭕</i>Statut</a><a href="#appels"><i>📞</i>Appels</a><a href="#trio"><i>👥</i>Trio</a><a href="#outils"><i>🧰</i>Outils</a></nav>
 <script>
-const SUPABASE_URL='https://fxprwvmhloiabgvrmoqu.supabase.co';
-const SUPABASE_KEY='sb_publishable_z8ZvDDTvzNm4YSY_b7LucA_lWeZdnep';
-const db=window.supabase?.createClient(SUPABASE_URL,SUPABASE_KEY);
-const safe=(value)=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-async function loadStats(){
- if(!db)return;
- try{
-  const [members,posts]=await Promise.all([
-   db.from('profiles').select('id',{count:'exact',head:true}),
-   db.from('posts').select('id',{count:'exact',head:true})
-  ]);
-  if(!members.error)document.getElementById('memberCount').textContent=(members.count??0).toLocaleString('fr-FR');
-  if(!posts.error)document.getElementById('postCount').textContent=(posts.count??0).toLocaleString('fr-FR');
- }catch(e){console.warn('Stats indisponibles',e)}
-}
-async function loadRecentPosts(){
- const root=document.getElementById('recentPosts');
- if(!db){root.innerHTML='<div class="empty">Les publications seront affichées lorsque la connexion sera disponible.</div>';return}
- try{
-  const {data,error}=await db.from('posts').select('id,category,content,created_at').order('created_at',{ascending:false}).limit(3);
-  if(error)throw error;
-  if(!data?.length){root.innerHTML='<div class="empty">Aucune publication pour le moment. Sois le premier à partager une idée !</div>';return}
-  root.innerHTML=data.map(post=>{
-   const content=String(post.content||'').trim();
-   const excerpt=content.length>145?content.slice(0,145)+'…':content;
-   const date=post.created_at?new Date(post.created_at).toLocaleDateString('fr-FR'):'';
-   return `<article class="post"><div class="cat">${safe(post.category||'Communauté')}</div><h3>${safe(excerpt||'Publication sans texte')}</h3><p>${safe(date)}</p></article>`;
-  }).join('');
- }catch(e){console.warn('Publications indisponibles',e);root.innerHTML='<div class="empty">Impossible de charger les publications pour le moment.</div>'}
-}
-loadStats();loadRecentPosts();
+const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)];
+function route(){let id=location.hash.slice(1);if(!all('main section').some(s=>s.id===id))id='discussions';all('main section').forEach(s=>s.hidden=s.id!==id);all('#tabs a').forEach(a=>a.hash==='#'+id?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));$('#fab').hidden=id!=='discussions';filter()}
+function filter(){const q=$('#search').value.toLowerCase();all('.item').forEach(e=>e.hidden=!e.textContent.toLowerCase().includes(q))}
+addEventListener('hashchange',route);$('#search').oninput=filter;
+let dark=true;try{dark=localStorage.getItem('fv-theme')!=='light'}catch(e){}
+function theme(){document.documentElement.dataset.theme=dark?'dark':'light';$('#theme').textContent=dark?'☀️':'🌙'}theme();
+$('#theme').onclick=()=>{dark=!dark;theme();try{localStorage.setItem('fv-theme',dark?'dark':'light')}catch(e){}};
+function row(title,text,href,time){const a=document.createElement('a');a.className='row item';a.href=href;const v=document.createElement('span');v.className='av';v.textContent=(title||'?').slice(0,1).toUpperCase();const d=document.createElement('div'),b=document.createElement('b'),s=document.createElement('small'),t=document.createElement('time');b.textContent=title;s.textContent=text;t.textContent=time||'';d.append(b,s);a.append(v,d,t);return a}
+function fill(sel,rows,none){const r=$(sel);r.replaceChildren(...rows);if(!rows.length){const e=document.createElement('div');e.className='empty';e.textContent=none;r.append(e)}}
+(async()=>{const db=window.supabase?.createClient('https://fxprwvmhloiabgvrmoqu.supabase.co','sb_publishable_z8ZvDDTvzNm4YSY_b7LucA_lWeZdnep');if(!db)return;
+const {data:s}=await db.auth.getSession();if(s.session)$('#login').hidden=true;
+const [m,p,c]=await Promise.all([db.from('profiles').select('id,pseudo,bio').limit(50),db.from('posts').select('content,category,created_at').order('created_at',{ascending:false}).limit(20),db.from('chat_messages').select('content,created_at').order('created_at',{ascending:false}).limit(1)]);
+if(m.data?.length)fill('#members',m.data.map(x=>row(x.pseudo||'Membre',x.bio||'Voir le profil','profile.html?user='+encodeURIComponent(x.id))),'');
+if(p.data?.length)fill('#posts',p.data.map(x=>row(x.category||'Publication',x.content||'Pièce jointe','community.html',new Date(x.created_at).toLocaleDateString('fr-FR'))),'');
+if(c.data?.[0]){$('#last').textContent=c.data[0].content||'Pièce jointe';$('#lasttime').textContent=new Date(c.data[0].created_at).toLocaleDateString('fr-FR')}
+filter()})();
+route();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(console.error);
 </script>
- <script>
-if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => {
-    navigator.serviceWorker.register("/sw.js")
-      .catch(error => console.error(
-        "Erreur PWA :", error
-      ));
-  });
-}
- </script>
- <script src="/notifications.js" defer></script>
- <script src="/mobile-nav.js" defer></script>
+<script src="/notifications.js" defer></script>
 </body></html>

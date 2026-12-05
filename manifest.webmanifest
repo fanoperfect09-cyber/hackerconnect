@@ -1,17 +1,20 @@
-
 {
   "id": "/",
-  "name": "HackerConnect",
-  "short_name": "HackerConnect",
-  "description": "Réseau privé de partage de connaissances et de cybersécurité.",
+  "name": "FANOVERSE",
+  "short_name": "FANOVERSE",
+  "description": "Trouve ce dont tu as besoin, pas juste des gens à suivre.",
   "lang": "fr",
   "start_url": "/index.html",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#070B0A",
-  "theme_color": "#070B0A",
-  "categories": ["social", "education", "technology"],
+  "background_color": "#0b0a07",
+  "theme_color": "#0b0a07",
+  "categories": [
+    "social",
+    "education",
+    "technology"
+  ],
   "icons": [
     {
       "src": "/icons/icon-192.png",

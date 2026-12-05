@@ -1,38 +1,38 @@
-s<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="fr">
 <head>
  <link rel="manifest" href="/manifest.webmanifest">
-<meta name="theme-color" content="#070B0A">
+<meta name="theme-color" content="#090807">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#070b12">
-<title>CyberTools · HackerConnect</title>
+<meta name="theme-color" content="#0d0c0a">
+<title>CyberTools · FANOVERSE</title>
 <style>
-:root{--bg:#070b12;--panel:#0d1622;--panel2:#101d2b;--line:#1d3442;--text:#e8f4f4;--muted:#8ba3aa;--green:#00f5a0;--cyan:#38d9ff;--danger:#ff647c;--radius:18px}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 10% 0%,#0b2630 0,transparent 38%),var(--bg);color:var(--text);font:15px/1.55 Inter,system-ui,-apple-system,Segoe UI,sans-serif}
+:root{--bg:#0d0c0a;--panel:#181613;--panel2:#1e1c17;--line:#302d26;--text:#f2f0ea;--muted:#b4a681;--green:#e4b125;--cyan:#e9c04e;--danger:#ff647c;--radius:18px}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 10% 0%,#1e1c17 0,transparent 38%),var(--bg);color:var(--text);font:15px/1.55 Inter,system-ui,-apple-system,Segoe UI,sans-serif}
 a{color:inherit;text-decoration:none}button,input,textarea,select{font:inherit}
-header{position:sticky;top:0;z-index:10;background:#070b12eF;border-bottom:1px solid var(--line);backdrop-filter:blur(16px)}
+header{position:sticky;top:0;z-index:10;background:#0d0c0aeF;border-bottom:1px solid var(--line);backdrop-filter:blur(16px)}
 .top{max-width:1100px;margin:auto;padding:13px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .brand{font-weight:900;letter-spacing:.4px;font-size:18px}.brand b{color:var(--green)}.brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:2px;font-weight:700}
-nav{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end}nav a{padding:8px 10px;border-radius:10px;color:var(--muted);font-size:12px;font-weight:700}nav a:hover,nav a.active{background:#102b2b;color:var(--green)}
+nav{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end}nav a{padding:8px 10px;border-radius:10px;color:var(--muted);font-size:12px;font-weight:700}nav a:hover,nav a.active{background:#1e1c17;color:var(--green)}
 main{max-width:1100px;margin:auto;padding:34px 18px 60px}.eyebrow{color:var(--green);font-size:11px;letter-spacing:2px;font-weight:900}
 h1{font-size:clamp(30px,6vw,48px);line-height:1.08;margin:9px 0 12px;letter-spacing:-1.5px}h1 span{color:var(--green)}.intro{color:var(--muted);max-width:650px;margin:0 0 26px}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.tool{background:linear-gradient(145deg,#101d2b,#0a121d);border:1px solid var(--line);border-radius:var(--radius);padding:20px;min-width:0;box-shadow:0 12px 35px #0003}.tool.wide{grid-column:1/-1}
-.toolhead{display:flex;align-items:center;gap:12px;margin-bottom:15px}.ico{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;background:#07352e;color:var(--green);font-size:20px}.tool h2{font-size:17px;margin:0}.tool p.sub{color:var(--muted);font-size:12px;margin:2px 0 0}
-label{display:block;color:#b8cacc;font-size:12px;font-weight:700;margin:12px 0 6px}
-input,textarea,select{width:100%;background:#070e17;border:1px solid #29404b;color:var(--text);border-radius:11px;padding:12px;outline:none}textarea{min-height:105px;resize:vertical}input:focus,textarea:focus,select:focus{border-color:var(--green);box-shadow:0 0 0 3px #00f5a018}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.tool{background:linear-gradient(145deg,#1e1c17,#14120f);border:1px solid var(--line);border-radius:var(--radius);padding:20px;min-width:0;box-shadow:0 12px 35px #0003}.tool.wide{grid-column:1/-1}
+.toolhead{display:flex;align-items:center;gap:12px;margin-bottom:15px}.ico{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;background:#1e1c18;color:var(--green);font-size:20px}.tool h2{font-size:17px;margin:0}.tool p.sub{color:var(--muted);font-size:12px;margin:2px 0 0}
+label{display:block;color:#d1c9b3;font-size:12px;font-weight:700;margin:12px 0 6px}
+input,textarea,select{width:100%;background:#0f0e0c;border:1px solid #504424;color:var(--text);border-radius:11px;padding:12px;outline:none}textarea{min-height:105px;resize:vertical}input:focus,textarea:focus,select:focus{border-color:var(--green);box-shadow:0 0 0 3px #e4b12518}
 .row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.row>*{flex:1}
-button{border:0;border-radius:11px;padding:11px 15px;background:linear-gradient(100deg,var(--green),#00c9ba);color:#04120f;font-weight:900;cursor:pointer;margin-top:12px}button.secondary{background:#142632;color:var(--cyan);border:1px solid #28505a}button:hover{filter:brightness(1.08)}
-.result{margin-top:12px;padding:12px;border:1px solid #23443e;background:#081b19;border-radius:11px;min-height:44px;overflow-wrap:anywhere;color:#bdfce4;font-family:ui-monospace,monospace;font-size:13px}
-.meter{height:8px;background:#1b2b35;border-radius:20px;overflow:hidden;margin-top:10px}.meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--danger),#ffd166,var(--green));transition:width .2s}
+button{border:0;border-radius:11px;padding:11px 15px;background:linear-gradient(100deg,var(--green),#8b753e);color:#0b0a09;font-weight:900;cursor:pointer;margin-top:12px}button.secondary{background:#23211c;color:var(--cyan);border:1px solid #5a4c28}button:hover{filter:brightness(1.08)}
+.result{margin-top:12px;padding:12px;border:1px solid #473c20;background:#12110e;border-radius:11px;min-height:44px;overflow-wrap:anywhere;color:#e5e1d4;font-family:ui-monospace,monospace;font-size:13px}
+.meter{height:8px;background:#282620;border-radius:20px;overflow:hidden;margin-top:10px}.meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--danger),#ffd166,var(--green));transition:width .2s}
 .muted{color:var(--muted);font-size:12px}.checks{display:flex;gap:12px;flex-wrap:wrap;margin-top:9px}.checks label{display:flex;gap:6px;align-items:center;margin:0;font-weight:500}.checks input{width:auto;accent-color:var(--green)}
-footer{text-align:center;color:#62777e;padding:20px;font-size:11px}
+footer{text-align:center;color:#8c7d54;padding:20px;font-size:11px}
 @media(max-width:720px){.top{align-items:flex-start;flex-direction:column}nav{justify-content:flex-start;margin-left:-5px}nav a{padding:7px 8px}.grid{grid-template-columns:1fr}.tool.wide{grid-column:auto}main{padding-top:25px}}
 </style>
 </head>
 <body>
 <header><div class="top">
-<a class="brand" href="index.html">HACKER<b>CONNECT</b><small>CYBERTOOLS / LAB</small></a>
+<a class="brand" href="index.html"><svg width="30" height="30" viewBox="0 0 100 100" aria-hidden="true" style="vertical-align:middle;margin-right:8px"><rect width="100" height="100" rx="24" fill="#0b0a07" stroke="#d9ad3c" stroke-width="4"/><path d="M22 28L50 80L78 28L62 28L50 53L38 28Z" fill="#e8bd4a"/><path d="M50 12L61 24L50 36L39 24Z" fill="#ffe29a"/></svg>FANO<b>VERSE</b><small>CYBERTOOLS / LAB</small></a>
 <nav aria-label="Navigation principale">
 <a href="index.html">Accueil</a><a href="community.html">Communauté</a><a href="members.html">Membres</a><a href="chat.html">Chat</a><a class="active" href="cybertools.html">CyberTools</a><a href="profile.html">Profil</a><a href="login.html">Connexion</a>
 </nav></div></header>
@@ -71,7 +71,7 @@ footer{text-align:center;color:#62777e;padding:20px;font-size:11px}
 </section>
 </div>
 </main>
-<footer>HACKERCONNECT · CYBERTOOLS · Utilisation éducative et responsable</footer>
+<footer>FANOVERSE · CYBERTOOLS · Utilisation éducative et responsable</footer>
 <script>
 function generatePassword(){
  const chars=(document.getElementById('pwu').checked?'ABCDEFGHIJKLMNOPQRSTUVWXYZ':'')+

@@ -2,32 +2,32 @@
 <html lang="fr">
 <head>
  <link rel="manifest" href="/manifest.webmanifest">
-<meta name="theme-color" content="#070B0A">
+<meta name="theme-color" content="#090807">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#070b0a">
-<title>Membres · HackerConnect</title>
+<meta name="theme-color" content="#090807">
+<title>Membres · FANOVERSE</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root{--bg:#070b0a;--panel:#101a15;--line:#1d3529;--green:#00f58a;--cyan:#38dfff;--muted:#91a79b;--white:#eafff2}
-*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 20% -10%,#123524 0,transparent 36%),var(--bg);color:var(--white);font:15px/1.5 Inter,system-ui,Arial,sans-serif}
+:root{--bg:#090807;--panel:#151411;--line:#292720;--green:#e4b125;--cyan:#e9c04e;--muted:#b5a883;--white:#f7f6f2}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 20% -10%,#24211c 0,transparent 36%),var(--bg);color:var(--white);font:15px/1.5 Inter,system-ui,Arial,sans-serif}
 a{text-decoration:none;color:inherit}button,input{font:inherit}
-header{position:sticky;top:0;z-index:5;background:#070b0aeF;backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}
+header{position:sticky;top:0;z-index:5;background:#090807eF;backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}
 .top{max-width:1100px;margin:auto;padding:13px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px}.logo{font-size:19px;font-weight:900;letter-spacing:.5px}.logo span{color:var(--cyan)}.logo b{color:var(--green)}
-nav{display:flex;gap:7px;overflow:auto;scrollbar-width:none}nav a{white-space:nowrap;padding:8px 11px;border:1px solid transparent;border-radius:10px;color:var(--muted);font-size:13px}nav a.active,nav a:hover{color:var(--green);border-color:#1e5339;background:#0d2117}
+nav{display:flex;gap:7px;overflow:auto;scrollbar-width:none}nav a{white-space:nowrap;padding:8px 11px;border:1px solid transparent;border-radius:10px;color:var(--muted);font-size:13px}nav a.active,nav a:hover{color:var(--green);border-color:#4e4223;background:#171612}
 main{max-width:1000px;margin:28px auto;padding:0 16px 70px}.eyebrow{color:var(--green);font-size:11px;letter-spacing:2px;text-transform:uppercase;font-weight:800}h1{font-size:clamp(27px,5vw,36px);margin:4px 0}.muted{color:var(--muted)}
-.toolbar{display:flex;gap:10px;margin:20px 0;flex-wrap:wrap}.toolbar input{flex:1;min-width:200px;background:#080f0c;border:1px solid #254332;border-radius:11px;padding:12px;color:var(--white);outline:none}.toolbar input:focus{border-color:var(--green)}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(235px,1fr));gap:14px}.card{background:linear-gradient(145deg,#101a15,#0a100d);border:1px solid var(--line);border-radius:17px;padding:17px;box-shadow:0 12px 35px #0003;min-width:0}.membertop{display:flex;align-items:center;gap:12px}.avatar{width:48px;height:48px;border-radius:50%;object-fit:cover;display:grid;place-items:center;flex:none;background:#173b29;border:1px solid #2c6647;color:var(--green);font-weight:900;font-size:18px}.pseudo{font-weight:850;overflow-wrap:anywhere}.memberbio{font-size:13px;color:#a8beb2;min-height:42px;margin:14px 0;white-space:pre-wrap;overflow-wrap:anywhere}.skills{display:flex;gap:6px;flex-wrap:wrap;min-height:25px}.tag{font-size:11px;color:var(--cyan);border:1px solid #174b55;background:#0b1a1c;border-radius:20px;padding:4px 8px}.actions{display:flex;gap:8px;margin-top:15px}.btn{flex:1;text-align:center;border:1px solid #28533d;background:#10251a;color:var(--green);padding:9px 10px;border-radius:10px;font-size:13px;font-weight:750}.btn.primary{background:var(--green);color:#041109;border-color:var(--green)}.empty{padding:35px;text-align:center;border:1px dashed #28513e;border-radius:15px;color:var(--muted);grid-column:1/-1}.status{color:var(--muted);font-size:13px;margin:12px 0}
+.toolbar{display:flex;gap:10px;margin:20px 0;flex-wrap:wrap}.toolbar input{flex:1;min-width:200px;background:#0c0b09;border:1px solid #483d20;border-radius:11px;padding:12px;color:var(--white);outline:none}.toolbar input:focus{border-color:var(--green)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(235px,1fr));gap:14px}.card{background:linear-gradient(145deg,#151411,#0d0c0a);border:1px solid var(--line);border-radius:17px;padding:17px;box-shadow:0 12px 35px #0003;min-width:0}.membertop{display:flex;align-items:center;gap:12px}.avatar{width:48px;height:48px;border-radius:50%;object-fit:cover;display:grid;place-items:center;flex:none;background:#292720;border:1px solid #65552d;color:var(--green);font-weight:900;font-size:18px}.pseudo{font-weight:850;overflow-wrap:anywhere}.memberbio{font-size:13px;color:#c6bca0;min-height:42px;margin:14px 0;white-space:pre-wrap;overflow-wrap:anywhere}.skills{display:flex;gap:6px;flex-wrap:wrap;min-height:25px}.tag{font-size:11px;color:var(--cyan);border:1px solid #4b3f21;background:#14120f;border-radius:20px;padding:4px 8px}.actions{display:flex;gap:8px;margin-top:15px}.btn{flex:1;text-align:center;border:1px solid #554826;background:#1b1915;color:var(--green);padding:9px 10px;border-radius:10px;font-size:13px;font-weight:750}.btn.primary{background:var(--green);color:#0b0a08;border-color:var(--green)}.empty{padding:35px;text-align:center;border:1px dashed #534626;border-radius:15px;color:var(--muted);grid-column:1/-1}.status{color:var(--muted);font-size:13px;margin:12px 0}
 @media(max-width:600px){.top{align-items:flex-start;flex-direction:column}.top nav{width:100%}main{margin-top:20px}.grid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
 <header><div class="top">
-<a class="logo" href="index.html">HACKER<span>CONNECT</span><b>_</b></a>
+<a class="logo" href="index.html"><svg width="30" height="30" viewBox="0 0 100 100" aria-hidden="true" style="vertical-align:middle;margin-right:8px"><rect width="100" height="100" rx="24" fill="#0b0a07" stroke="#d9ad3c" stroke-width="4"/><path d="M22 28L50 80L78 28L62 28L50 53L38 28Z" fill="#e8bd4a"/><path d="M50 12L61 24L50 36L39 24Z" fill="#ffe29a"/></svg>FANO<span>VERSE</span></a>
 <nav><a href="index.html">Accueil</a><a href="community.html">Communauté</a><a class="active" href="members.html">Membres</a><a href="chat.html">Chat</a><a href="cybertools.html">CyberTools</a><a href="profile.html">Profil</a></nav>
 </div></header>
 <main>
-<div class="eyebrow">Le réseau HackerConnect</div><h1>Explorer les membres</h1>
+<div class="eyebrow">Le réseau FANOVERSE</div><h1>Explorer les membres</h1>
 <p class="muted">Découvre les profils et les compétences de la communauté.</p>
 <div class="toolbar"><input id="search" type="search" placeholder="Rechercher un pseudo ou une compétence…"><button class="btn" id="reload" style="flex:0 0 auto">↻ Actualiser</button></div>
 <div id="status" class="status">Chargement des membres…</div>
@@ -44,7 +44,7 @@ function draw(list){
  $('members').innerHTML=list.map(m=>{
   const pseudo=m.pseudo||'Membre';
   let skills=Array.isArray(m.skills)?m.skills:(typeof m.skills==='string'?m.skills.split(',').map(x=>x.trim()).filter(Boolean):[]);
-  return `<article class="card"><div class="membertop"><div class="avatar">${esc(m.avatar||pseudo.trim().slice(0,1).toUpperCase())}</div><div><div class="pseudo">${esc(pseudo)}</div><div class="muted" style="font-size:11px">Membre HackerConnect</div></div></div><div class="memberbio">${esc(m.bio||'Ce membre n’a pas encore ajouté de biographie.')}</div><div class="skills">${skills.slice(0,5).map(s=>`<span class="tag">${esc(s)}</span>`).join('')||'<span class="muted" style="font-size:12px">Compétences non renseignées</span>'}</div><div class="actions"><a class="btn primary" href="profile.html?user=${encodeURIComponent(m.id)}">Voir le profil</a><a class="btn" href="chat.html">Ouvrir le chat</a></div></article>`;
+  return `<article class="card"><div class="membertop"><div class="avatar">${esc(m.avatar||pseudo.trim().slice(0,1).toUpperCase())}</div><div><div class="pseudo">${esc(pseudo)}</div><div class="muted" style="font-size:11px">Membre FANOVERSE</div></div></div><div class="memberbio">${esc(m.bio||'Ce membre n’a pas encore ajouté de biographie.')}</div><div class="skills">${skills.slice(0,5).map(s=>`<span class="tag">${esc(s)}</span>`).join('')||'<span class="muted" style="font-size:12px">Compétences non renseignées</span>'}</div><div class="actions"><a class="btn primary" href="profile.html?user=${encodeURIComponent(m.id)}">Voir le profil</a><a class="btn" href="chat.html">Ouvrir le chat</a></div></article>`;
  }).join('');
 }
 function filter(){const q=$('search').value.trim().toLocaleLowerCase('fr');draw(allMembers.filter(m=>[m.pseudo,m.bio,Array.isArray(m.skills)?m.skills.join(' '):m.skills].join(' ').toLocaleLowerCase('fr').includes(q)))}

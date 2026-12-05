@@ -30,9 +30,9 @@
       width: 56px;
       height: 56px;
       border-radius: 50%;
-      border: 1px solid #16764d;
-      background: #09251a;
-      color: #00ff88;
+      border: 1px solid #61522b;
+      background: #171612;
+      color: #e4b125;
       font-size: 23px;
       cursor: pointer;
       box-shadow: 0 5px 25px #0009;
@@ -61,11 +61,11 @@
       width: min(350px, calc(100vw - 28px));
       max-height: 440px;
       overflow: hidden;
-      background: #0b1510;
-      border: 1px solid #24533a;
+      background: #100f0d;
+      border: 1px solid #524525;
       border-radius: 16px;
       box-shadow: 0 15px 45px #000b;
-      color: #eafff2;
+      color: #f7f6f2;
     }
     #hc-notification-panel.open { display: block; }
     .hc-notification-head {
@@ -73,13 +73,13 @@
       justify-content: space-between;
       align-items: center;
       padding: 14px;
-      border-bottom: 1px solid #1d3529;
+      border-bottom: 1px solid #292720;
     }
-    .hc-notification-head strong { color: #00ff88; }
+    .hc-notification-head strong { color: #e4b125; }
     #hc-notification-refresh {
       background: none;
       border: 0;
-      color: #00ff88;
+      color: #e4b125;
       cursor: pointer;
       font-size: 18px;
     }
@@ -88,16 +88,16 @@
       width: calc(100% - 24px);
       margin: 12px;
       padding: 11px;
-      border: 1px solid #00ff88;
+      border: 1px solid #e4b125;
       border-radius: 9px;
-      background: #09251a;
-      color: #00ff88;
+      background: #171612;
+      color: #e4b125;
       font-weight: bold;
       cursor: pointer;
     }
     #hc-push-status {
       padding: 0 12px 10px;
-      color: #a6bdb0;
+      color: #c5bb9e;
       font-size: 12px;
     }
     #hc-notification-list {
@@ -109,13 +109,13 @@
       width: 100%;
       padding: 13px;
       text-align: left;
-      color: #eafff2;
+      color: #f7f6f2;
       background: transparent;
       border: 0;
-      border-bottom: 1px solid #17291f;
+      border-bottom: 1px solid #201e19;
       cursor: pointer;
     }
-    .hc-notification-item.unread { background: #10271b; }
+    .hc-notification-item.unread { background: #1c1a16; }
     .hc-notification-item strong {
       display: block;
       font-size: 13px;
@@ -124,19 +124,19 @@
     .hc-notification-item span {
       display: block;
       font-size: 12px;
-      color: #a6bdb0;
+      color: #c5bb9e;
       overflow-wrap: anywhere;
     }
     .hc-notification-item small {
       display: block;
       margin-top: 6px;
-      color: #00d982;
+      color: #e4b125;
       font-size: 10px;
     }
     .hc-notification-empty {
       padding: 25px 12px;
       text-align: center;
-      color: #91a79b;
+      color: #b5a883;
       font-size: 13px;
     }
     @media(max-width:480px) {
@@ -228,7 +228,7 @@
         "hc-notification-item" + (!notification.read_at ? " unread" : "");
 
       const title = document.createElement("strong");
-      title.textContent = notification.title || "HackerConnect";
+      title.textContent = notification.title || "FANOVERSE";
 
       const body = document.createElement("span");
       body.textContent = notification.body || "Nouvelle activité.";
@@ -454,7 +454,7 @@
   }
 
   init().catch(error => {
-    console.error("HackerConnect notifications:", error);
+    console.error("FANOVERSE notifications:", error);
   });
 })();
   
