@@ -24,7 +24,7 @@ textarea,input,select{width:100%;background:#080f0c;color:var(--white);border:1p
 .filelabel{display:inline-flex;align-items:center;gap:7px;color:var(--cyan);font-size:13px;cursor:pointer}.filelabel input{display:none}
 .posthead{display:flex;align-items:center;gap:11px}.avatar{width:40px;height:40px;border-radius:50%;object-fit:cover;background:#173b29;border:1px solid #2c6647;display:grid;place-items:center;color:var(--green);font-weight:800;flex:none}.pseudo{font-weight:800}.time{font-size:12px;color:var(--muted)}.postcontent{white-space:pre-wrap;overflow-wrap:anywhere;margin:15px 0}.attachment{display:block;margin-top:12px;border:1px solid var(--line);border-radius:12px;overflow:hidden}.attachment img{display:block;width:100%;max-height:460px;object-fit:contain;background:#050806}.filebox{padding:13px;color:var(--cyan);background:#0a1510;overflow-wrap:anywhere}
 .postfoot{display:flex;gap:9px;margin-top:13px;padding-top:12px;border-top:1px solid var(--line)}.smallbtn{border:0;background:transparent;color:var(--muted);padding:7px 10px;border-radius:9px}.smallbtn:hover,.smallbtn.liked{background:#12251a;color:var(--green)}
-.comments{margin-top:10px;display:flex;flex-direction:column;gap:8px}.comment{background:#080f0c;border:1px solid var(--line);border-radius:11px;padding:8px 11px;overflow-wrap:anywhere}.comment .txt{white-space:pre-wrap}.cform{display:flex;gap:8px}.cform input{flex:1;min-width:0}
+.postfoot{flex-wrap:wrap}.comments{margin-top:10px;display:flex;flex-direction:column;gap:8px}.comment{background:#080f0c;border:1px solid var(--line);border-radius:11px;padding:8px 11px;overflow-wrap:anywhere}.comment .txt{white-space:pre-wrap}.cform{display:flex;gap:8px}.cform input{flex:1;min-width:0}
 #status{font-size:13px;color:var(--muted);min-height:20px}.empty{text-align:center;padding:30px;color:var(--muted)}.hidden{display:none!important}
 @media(max-width:600px){.top{align-items:flex-start;flex-direction:column}.top nav{width:100%}.wrap{margin:20px auto}.card{padding:14px}.heading{align-items:flex-start;flex-direction:column}}
 </style>
@@ -95,6 +95,25 @@ async function attachmentMarkup(path){
 }
 const openComments=new Set();
 function commentHtml(c){return `<div class="comment"><div class="row between"><span><span class="pseudo">${esc(c.profiles?.pseudo||'Membre')}</span> <span class="time">${ago(c.created_at)}</span></span>${c.author_id===currentUser.id?`<button class="smallbtn" data-delc="${esc(c.id)}" aria-label="Supprimer">🗑</button>`:''}</div><div class="txt">${esc(c.content)}</div></div>`}
+function bindModeration(posts){
+ $('feed').querySelectorAll('[data-delp]').forEach(b=>b.onclick=async()=>{
+  if(!confirm('Supprimer définitivement cette publication et ses commentaires ?'))return;b.disabled=true;
+  const path=posts.find(p=>p.id===b.dataset.delp)?.image_url;
+  const {error}=await sb.from('posts').delete().eq('id',b.dataset.delp).select('id').single();
+  if(error){alert('Suppression impossible : '+error.message);b.disabled=false;return}
+  if(path&&!/^https?:/i.test(path))await sb.storage.from('community-files').remove([path]);
+  await loadFeed();
+ });
+ $('feed').querySelectorAll('[data-report]').forEach(b=>b.onclick=async()=>{
+  const reason=prompt('Pourquoi signales-tu cette publication ?');
+  if(reason===null)return;
+  if(!reason.trim()){alert('Indique une raison.');return}
+  b.disabled=true;
+  const {error}=await sb.from('reports').insert({post_id:b.dataset.report,reporter_id:currentUser.id,reason:reason.trim().slice(0,300)});
+  if(error){alert('Signalement non envoyé : '+error.message);b.disabled=false;return}
+  b.textContent='✓ Signalé';
+ });
+}
 function bindComments(){
  $('feed').querySelectorAll('[data-toggle]').forEach(b=>b.onclick=()=>{const id=b.dataset.toggle,hidden=$('c-'+id).classList.toggle('hidden');hidden?openComments.delete(id):openComments.add(id)});
  $('feed').querySelectorAll('.cform').forEach(f=>f.onsubmit=async e=>{e.preventDefault();const input=f.querySelector('input'),btn=f.querySelector('button'),content=input.value.trim();if(!content)return;btn.disabled=true;
@@ -121,11 +140,12 @@ async function loadFeed(){
   const users=likeMap[p.id]||[],liked=users.includes(currentUser.id);
   return `<article class="card"><div class="posthead">${avatarHtml}<div><div class="pseudo">${esc(name)}</div><div class="time">${esc(p.category||'Actualités')} · ${ago(p.created_at)}</div></div></div>
   ${p.content?`<div class="postcontent">${esc(p.content)}</div>`:''}${attachment}
-  <div class="postfoot"><button class="smallbtn ${liked?'liked':''}" data-like="${esc(p.id)}">${liked?'♥':'♡'} ${users.length} J’aime</button><button class="smallbtn" data-toggle="${esc(p.id)}">💬 ${(comMap[p.id]||[]).length} Commentaires</button></div>
+  <div class="postfoot"><button class="smallbtn ${liked?'liked':''}" data-like="${esc(p.id)}">${liked?'♥':'♡'} ${users.length} J’aime</button><button class="smallbtn" data-toggle="${esc(p.id)}">💬 ${(comMap[p.id]||[]).length} Commentaires</button>${p.author_id===currentUser.id?`<button class="smallbtn" data-delp="${esc(p.id)}">🗑 Supprimer</button>`:`<button class="smallbtn" data-report="${esc(p.id)}">⚑ Signaler</button>`}</div>
   <div class="comments ${openComments.has(p.id)?'':'hidden'}" id="c-${esc(p.id)}">${(comMap[p.id]||[]).map(commentHtml).join('')}<form class="cform" data-post="${esc(p.id)}"><input maxlength="300" placeholder="Écris un commentaire…" aria-label="Commentaire" required><button class="btn" type="submit">Envoyer</button></form></div></article>`;
  }));
  $('feed').innerHTML=cards.join('');
  bindComments();
+ bindModeration(posts);
  $('feed').querySelectorAll('[data-like]').forEach(btn=>btn.addEventListener('click',()=>toggleLike(btn.dataset.like,btn)));
 }
 async function toggleLike(postId,btn){
