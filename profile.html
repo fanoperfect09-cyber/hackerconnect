@@ -34,9 +34,9 @@ label{display:block;font-size:13px;color:#b9d2c4;margin:13px 0 6px}input,textare
 <section class="card hidden" id="editCard">
 <h2 class="sectiontitle">Modifier mon profil</h2>
 <label for="pseudo">Pseudonyme</label><input id="pseudo" maxlength="30" autocomplete="nickname" placeholder="Ton pseudonyme">
-<label for="bio">Biographie</label><textarea id="bio" maxlength="500" placeholder="Présente-toi en quelques mots…"></textarea>
+<label for="bio">Biographie</label><textarea id="bio" maxlength="200" placeholder="Présente-toi en quelques mots…"></textarea>
 <label for="skills">Compétences (séparées par des virgules)</label><input id="skills" maxlength="300" placeholder="Linux, Python, Réseaux…">
-<label for="avatar">URL de ton avatar (facultatif)</label><input id="avatar" type="url" placeholder="https://…">
+<label for="avatar">Ton avatar : un emoji (facultatif)</label><input id="avatar" type="text" maxlength="8" placeholder="🛡️">
 <div class="actions"><button class="btn primary" id="save">Enregistrer les modifications</button><button class="btn" id="cancel">Annuler</button></div>
 <div class="status" id="status" role="status"></div>
 </section>
@@ -52,7 +52,7 @@ const SUPABASE_KEY='sb_publishable_z8ZvDDTvzNm4YSY_b7LucA_lWeZdnep';
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true}});
 const $=id=>document.getElementById(id);const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let user=null,profile=null,isOwner=false;
-function avatarHtml(url,pseudo){return url?`<img class="avatar" src="${esc(url)}" alt="Avatar">`:`<div class="avatar">${esc((pseudo||'H').trim().slice(0,1).toUpperCase())}</div>`}
+function avatarHtml(emoji,pseudo){return `<div class="avatar">${esc(emoji||(pseudo||'H').trim().slice(0,1).toUpperCase())}</div>`}
 function render(){
  const p=profile||{},pseudo=p.pseudo||'Membre';
  const skills=Array.isArray(p.skills)?p.skills:(typeof p.skills==='string'?p.skills.split(',').map(x=>x.trim()).filter(Boolean):[]);
@@ -69,12 +69,15 @@ $('cancel').addEventListener('click',()=>{$('editCard').classList.add('hidden')}
 $('save').addEventListener('click',async()=>{
  const pseudo=$('pseudo').value.trim(),avatar=$('avatar').value.trim();
  if(!pseudo){$('status').textContent='Le pseudonyme est obligatoire.';return}
- if(avatar&&!/^https?:\/\//i.test(avatar)){$('status').textContent='L’URL de l’avatar doit commencer par https:// ou http://';return}
+ if([...avatar].length>8){$('status').textContent='Avatar : un emoji ou 8 caractères maximum.';return}
  const skills=$('skills').value.split(',').map(x=>x.trim()).filter(Boolean);
+ if(skills.length>5){$('status').textContent='5 compétences maximum.';return}
+ if($('bio').value.trim().length>200){$('status').textContent='Biographie : 200 caractères maximum.';return}
  $('save').disabled=true;$('status').textContent='Enregistrement…';
  try{
-  const updated={id:user.id,pseudo,bio:$('bio').value.trim(),skills,avatar:avatar||null,updated_at:new Date().toISOString()};
-  const {error}=await sb.from('profiles').upsert(updated,{onConflict:'id'});
+  const updated={id:user.id,pseudo,bio:$('bio').value.trim(),skills,avatar:avatar,updated_at:new Date().toISOString()};
+  const {id,...changes}=updated;
+  const {error}=await sb.from('profiles').update(changes).eq('id',id).select('id').single();
   if(error)throw error;
   profile={...profile,...updated};render();$('editCard').classList.add('hidden');$('status').textContent='Profil mis à jour.';
  }catch(e){$('status').textContent='Erreur : '+e.message}
