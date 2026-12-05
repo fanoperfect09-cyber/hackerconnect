@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#070B0A">
+<title>Administration | HackerConnect</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--bg:#070b0a;--card:#101916;--line:#244132;--green:#00ff88;--text:#eafff1;--muted:#9ab2a4;--red:#ff7185}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px Arial,sans-serif}header{padding:16px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}header b{color:var(--green)}nav{display:flex;gap:14px;flex-wrap:wrap}a{color:var(--green);text-decoration:none}.wrap{max-width:900px;margin:28px auto;padding:0 15px 60px}h1{margin:0 0 6px}h2{font-size:19px;margin:0 0 12px}.muted,.small{color:var(--muted)}.small{font-size:12px}.card{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:17px;margin:16px 0}.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}input{background:#080f0c;border:1px solid var(--line);border-radius:9px;padding:12px;color:var(--text);width:100%;min-width:0}.form{display:flex;gap:9px;margin:12px 0}.form input{flex:1}.btn{border:1px solid var(--line);border-radius:9px;padding:10px 13px;background:#12271b;color:var(--green);font-weight:bold;cursor:pointer}.danger{color:#ff9aa8;border-color:#65313c;background:#28131a}.primary{background:var(--green);color:#06140b;border-color:var(--green)}button:disabled{opacity:.5}.item{border-top:1px solid var(--line);padding:13px 0}.item:first-child{border:0}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.hidden{display:none!important}#status{margin:14px 0;color:var(--muted);white-space:pre-wrap}.pill{font-size:11px;color:var(--green);border:1px solid var(--line);padding:4px 8px;border-radius:30px}
+@media(max-width:600px){.form{flex-direction:column}.form button{width:100%}}
+</style>
+</head>
+<body>
+<header><a href="index.html"><b>HACKER</b>CONNECT_</a><nav><a href="index.html">Accueil</a><a href="community.html">Communauté</a><a href="members.html">Membres</a></nav></header>
+<main class="wrap">
+<p class="small">ESPACE SÉCURISÉ · MODÉRATION</p><h1>Administration</h1><p class="muted">Gestion des signalements et des administrateurs.</p>
+<div id="status" role="status">Vérification de la session…</div>
+<section id="reportsCard" class="card hidden"><div class="row"><h2>Signalements</h2><button id="reload" class="btn">Actualiser</button></div><div id="reports">Chargement…</div></section>
+<section id="adminsCard" class="card hidden"><h2>Gestion des administrateurs</h2><p class="small">Réservé à ghost_0. Ajoute un membre avec son pseudo exact ou retire ses droits. Le propriétaire principal est protégé.</p>
+<form id="addForm" class="form"><input id="pseudo" maxlength="30" placeholder="Pseudo exact du membre" required><button class="btn primary">Ajouter administrateur</button></form><div id="admins"></div>
+</section>
+</main>
+<script>
+const SUPABASE_URL='https://fxprwvmhloiabgvrmoqu.supabase.co';
+const SUPABASE_ANON_KEY='sb_publishable_z8ZvDDTvzNm4YSY_b7LucA_lWeZdnep';
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const say=t=>$('status').textContent=t;
+async function loadReports(){
+ $('reports').textContent='Chargement…';
+ const {data:rs,error}=await db.from('reports').select('id,post_id,reporter_id,reason,created_at').order('created_at',{ascending:false}).limit(100);
+ if(error){$('reports').textContent='Erreur : '+error.message;return}
+ if(!rs?.length){$('reports').textContent='Aucun signalement pour le moment.';return}
+ const ids=[...new Set(rs.map(x=>x.post_id))], users=[...new Set(rs.map(x=>x.reporter_id))];
+ const [pr,ur]=await Promise.all([
+  db.from('posts').select('id,content,category,author_id').in('id',ids),
+  db.from('profiles').select('id,pseudo').in('id',users)
+ ]);
+ if(pr.error){$('reports').textContent='Erreur de lecture des publications : '+pr.error.message;return}
+ const pm=Object.fromEntries((pr.data||[]).map(x=>[x.id,x]));
+ const um=Object.fromEntries((ur.data||[]).map(x=>[x.id,x.pseudo]));
+ $('reports').innerHTML=rs.map(r=>{const p=pm[r.post_id];return `<article class="item">
+ <div class="row"><span class="pill">${esc(p?.category||'Publication supprimée')}</span><span class="small">${new Date(r.created_at).toLocaleString('fr-FR')}</span></div>
+ <p><b>Signalement :</b> ${esc(r.reason||'Aucun motif')}</p><p class="small">Signalé par : ${esc(um[r.reporter_id]||'Membre')}</p>
+ ${p?`<p>${esc(p.content||'Publication sans texte')}</p><div class="actions"><button class="btn danger" data-post="${esc(p.id)}">Supprimer la publication</button></div>`:'<p class="small">La publication a déjà été supprimée.</p>'}
+ <div class="actions"><button class="btn" data-report="${esc(r.id)}">Classer sans suite</button></div></article>`}).join('');
+ $('reports').querySelectorAll('[data-post]').forEach(b=>b.onclick=async()=>{if(!confirm('Supprimer cette publication ?'))return;b.disabled=true;const {error}=await db.from('posts').delete().eq('id',b.dataset.post);if(error){alert(error.message);b.disabled=false;return}say('Publication supprimée.');await loadReports()});
+ $('reports').querySelectorAll('[data-report]').forEach(b=>b.onclick=async()=>{if(!confirm('Classer ce signalement sans supprimer la publication ?'))return;b.disabled=true;const {error}=await db.from('reports').delete().eq('id',b.dataset.report);if(error){alert(error.message);b.disabled=false;return}await loadReports()});
+}
+async function loadAdmins(){
+ const {data,error}=await db.rpc('hc_list_admins');
+ if(error){$('admins').textContent=error.message;return}
+ $('admins').innerHTML=(data||[]).map(a=>`<div class="item row"><div><b>${esc(a.pseudo)}</b><div class="small">${a.role==='owner'?'Propriétaire principal':'Administrateur'}</div></div>${a.role==='owner'?'<span class="pill">PROPRIÉTAIRE</span>':`<button class="btn danger" data-remove="${esc(a.pseudo)}">Retirer</button>`}</div>`).join('');
+ $('admins').querySelectorAll('[data-remove]').forEach(b=>b.onclick=async()=>{if(!confirm('Retirer les droits de '+b.dataset.remove+' ?'))return;b.disabled=true;const {data,error}=await db.rpc('hc_manage_admin',{p_pseudo:b.dataset.remove,p_action:'remove'});if(error){alert(error.message);b.disabled=false;return}say(data||'Administrateur retiré.');await loadAdmins()});
+}
+$('addForm').onsubmit=async e=>{e.preventDefault();const b=e.submitter;b.disabled=true;const {data,error}=await db.rpc('hc_manage_admin',{p_pseudo:$('pseudo').value.trim(),p_action:'add'});if(error)alert(error.message);else{$('pseudo').value='';say(data||'Administrateur ajouté.');await loadAdmins()}b.disabled=false};
+$('reload').onclick=loadReports;
+(async()=>{
+ const {data:{session},error}=await db.auth.getSession();
+ if(error||!session){say('Connecte-toi d’abord. Redirection vers la connexion…');setTimeout(()=>location.href='login.html',1200);return}
+ const {data:admin,error:ae}=await db.rpc('hc_is_admin');
+ if(ae||!admin){say('Accès refusé : compte non administrateur.');return}
+ $('reportsCard').classList.remove('hidden');say('Accès administrateur autorisé.');
+ const {data:owner,error:oe}=await db.rpc('hc_is_owner');
+ if(!oe&&owner){$('adminsCard').classList.remove('hidden');await loadAdmins()}
+ await loadReports();
+})();
+</script>
+</body></html>
