@@ -25,7 +25,7 @@
     a.href = "/index.html#" + name;
     i.textContent = icon;
     a.append(i, label);
-    if (name === (page === "chat" ? "discussions" : page === "community" ? "statut" : "outils")) a.setAttribute("aria-current", "page");
+    if (name === (page === "chat" ? "discussions" : page === "community" ? "statut" : page === "groupes" ? "discussions" : "outils")) a.setAttribute("aria-current", "page");
     bar.appendChild(a);
   }
   // Les styles des pages ciblent la balise nav : on les neutralise ici.
