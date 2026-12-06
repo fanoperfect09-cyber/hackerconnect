@@ -25,7 +25,7 @@ main{max-width:1000px;margin:28px auto;padding:0 16px 70px}.eyebrow{color:var(--
 <body>
 <header><div class="top">
 <a class="logo" href="index.html"><svg width="30" height="30" viewBox="0 0 100 100" aria-hidden="true" style="vertical-align:middle;margin-right:8px"><rect width="100" height="100" rx="24" fill="#0b0a07" stroke="#d9ad3c" stroke-width="4"/><path d="M22 28L50 80L78 28L62 28L50 53L38 28Z" fill="#e8bd4a"/><path d="M50 12L61 24L50 36L39 24Z" fill="#ffe29a"/></svg>FANO<span>VERSE</span></a>
-<nav><a href="index.html">Accueil</a><a href="community.html">Statut</a><a class="active" href="members.html">Membres</a><a href="chat.html">Chat</a><a href="cybertools.html">CyberTools</a><a href="profile.html">Profil</a></nav>
+<nav><a href="index.html">Accueil</a><a href="messages.html">Messages</a><a class="active" href="members.html">Membres</a><a href="chat.html">Chat</a><a href="profile.html">Profil</a></nav>
 </div></header>
 <main>
 <div class="eyebrow">Le réseau FANOVERSE</div><h1>Explorer les membres</h1>
@@ -45,7 +45,7 @@ function draw(list){
  $('members').innerHTML=list.map(m=>{
   const pseudo=m.pseudo||'Membre';
   let skills=Array.isArray(m.skills)?m.skills:(typeof m.skills==='string'?m.skills.split(',').map(x=>x.trim()).filter(Boolean):[]);
-  return `<article class="card"><div class="membertop"><div class="avatar">${esc(m.avatar||pseudo.trim().slice(0,1).toUpperCase())}</div><div><div class="pseudo">${esc(pseudo)}</div><div class="muted" style="font-size:11px">Membre FANOVERSE</div></div></div><div class="memberbio">${esc(m.bio||'Ce membre n’a pas encore ajouté de biographie.')}</div><div class="skills">${skills.slice(0,5).map(s=>`<span class="tag">${esc(s)}</span>`).join('')||'<span class="muted" style="font-size:12px">Compétences non renseignées</span>'}</div><div class="actions"><a class="btn primary" href="profile.html?user=${encodeURIComponent(m.id)}">Voir le profil</a><a class="btn" href="chat.html">Ouvrir le chat</a></div></article>`;
+  return `<article class="card"><div class="membertop"><div class="avatar">${esc(m.avatar||pseudo.trim().slice(0,1).toUpperCase())}</div><div><div class="pseudo">${esc(pseudo)}</div><div class="muted" style="font-size:11px">Membre FANOVERSE</div></div></div><div class="memberbio">${esc(m.bio||'Ce membre n’a pas encore ajouté de biographie.')}</div><div class="skills">${skills.slice(0,5).map(s=>`<span class="tag">${esc(s)}</span>`).join('')||'<span class="muted" style="font-size:12px">Compétences non renseignées</span>'}</div><div class="actions"><a class="btn primary" href="profile.html?user=${encodeURIComponent(m.id)}">Voir le profil</a><a class="btn" href="messages.html?with=${encodeURIComponent(m.id)}">✉️ Message</a></div></article>`;
  }).join('');
 }
 function filter(){const q=$('search').value.trim().toLocaleLowerCase('fr');draw(allMembers.filter(m=>[m.pseudo,m.bio,Array.isArray(m.skills)?m.skills.join(' '):m.skills].join(' ').toLocaleLowerCase('fr').includes(q)))}

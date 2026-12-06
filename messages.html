@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0a07">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/fv-192.png">
+<title>Messages · FANOVERSE</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--bg:#0b0a07;--card:#1b1811;--line:#322c1c;--text:#fbf6e9;--muted:#a99f87;--gold:#e8bd4a;--g:linear-gradient(120deg,#ffe8a3,#d8a62c 60%,#a87c17)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 Inter,system-ui,sans-serif}[hidden]{display:none!important}a{color:inherit;text-decoration:none}
+main{max-width:640px;margin:auto;padding:14px 16px 120px}header{display:flex;gap:12px;align-items:center;margin-bottom:12px}header a{font-size:24px;color:var(--gold)}h1{font-size:21px;margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+input,button{font:inherit;border-radius:13px;border:1px solid var(--line);padding:11px 13px;background:var(--card);color:var(--text);min-width:0}button{cursor:pointer;font-weight:800}.main{background:var(--g);color:#140f02;border:0}
+#search{width:100%;margin-bottom:8px}.row{display:flex;gap:13px;align-items:center;padding:11px 0}.row div{min-width:0;flex:1}.row b,.row small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.row small{color:var(--muted)}.row time{font-size:12px;color:var(--gold)}
+.av{width:50px;height:50px;border-radius:50%;border:2px solid var(--gold);display:grid;place-items:center;flex:none;font-weight:900;color:var(--gold);font-size:19px}.badge{background:var(--gold);color:#140f02;border-radius:12px;padding:1px 8px;font-size:12px;font-weight:800}
+h2{font-size:15px;color:var(--muted);margin:18px 0 4px}.note{color:var(--muted);text-align:center;padding:20px}#status{color:#ff9a8a}
+#thread{display:flex;flex-direction:column;gap:6px;padding-bottom:10px}.m{max-width:82%;padding:8px 12px;border-radius:16px 16px 16px 4px;background:var(--card);overflow-wrap:anywhere;white-space:pre-wrap}.m.me{align-self:flex-end;background:#3a2f12;border-radius:16px 16px 4px 16px}.m small{display:block;opacity:.6;font-size:10px;text-align:right}
+#send{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));display:flex;gap:8px;max-width:640px;margin:auto}#send input{flex:1}
+</style>
+</head>
+<body>
+<main>
+<header><a id="back" href="index.html" aria-label="Retour">←</a><h1 id="title">Messages</h1></header>
+<p id="status" role="status"></p>
+<section id="inbox"><input id="search" type="search" placeholder="Chercher un membre pour lui écrire…" aria-label="Chercher un membre"><div id="people"></div><h2 id="convh">Conversations</h2><div id="convs"></div></section>
+<section id="chat" hidden><div id="thread"></div><form id="send"><input id="text" required maxlength="4000" placeholder="Écris un message…" autocomplete="off"><button class="main" aria-label="Envoyer">➤</button></form></section>
+</main>
+<script>
+const sb=window.supabase.createClient('https://fxprwvmhloiabgvrmoqu.supabase.co','sb_publishable_z8ZvDDTvzNm4YSY_b7LucA_lWeZdnep');
+const $=id=>document.getElementById(id),UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const other=new URLSearchParams(location.search).get('with');let me,conv=null,shown='',timer;
+function el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e}
+function ok(r){if(r.error)throw r.error;return r.data}
+async function run(f){try{$('status').textContent='';await f()}catch(e){$('status').textContent='Erreur : '+e.message}}
+const hm=d=>new Date(d).toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short'});
+function row(pseudo,text,href,time,unread){const a=el('a','row');a.href=href;const d=el('div');d.append(el('b','',pseudo),el('small','',text));a.append(el('span','av',(pseudo||'?').slice(0,1).toUpperCase()),d);if(time)a.append(el('time','',time));if(unread)a.append(el('span','badge',unread));return a}
+let members=[];
+function showPeople(){const q=$('search').value.trim().toLowerCase();const list=q?members.filter(m=>(m.pseudo||'').toLowerCase().includes(q)).slice(0,20):[];$('people').replaceChildren(...list.map(m=>row(m.pseudo||'Membre',m.bio||'Écrire un message','messages.html?with='+m.id)));if(q&&!list.length)$('people').append(el('p','note','Aucun membre trouvé.'))}
+async function inbox(){const cs=ok(await sb.from('dm_conversations').select('id,member_one,member_two').limit(100));
+const ids=cs.map(c=>c.id),others=cs.map(c=>c.member_one===me?c.member_two:c.member_one);
+const [ms,ps]=ids.length?await Promise.all([sb.from('dm_messages').select('conversation_id,sender_id,content,created_at,read_at').in('conversation_id',ids).order('created_at',{ascending:false}).limit(500),sb.from('profiles').select('id,pseudo').in('id',others)]).then(r=>r.map(ok)):[[],[]];
+const name=Object.fromEntries(ps.map(p=>[p.id,p.pseudo])),last={},unread={};
+ms.forEach(m=>{last[m.conversation_id]??=m;if(m.sender_id!==me&&!m.read_at)unread[m.conversation_id]=(unread[m.conversation_id]||0)+1});
+const items=cs.filter(c=>last[c.id]).sort((a,b)=>last[b.id].created_at.localeCompare(last[a.id].created_at));
+$('convs').replaceChildren(...items.map(c=>{const o=c.member_one===me?c.member_two:c.member_one,l=last[c.id];return row(name[o]||'Membre',(l.sender_id===me?'Toi : ':'')+l.content,'messages.html?with='+o,hm(l.created_at),unread[c.id])}));
+if(!items.length)$('convs').append(el('p','note','Aucune conversation. Cherche un membre ci-dessus pour écrire le premier message.'))}
+async function find(){const r=ok(await sb.from('dm_conversations').select('id').or(`and(member_one.eq.${me},member_two.eq.${other}),and(member_one.eq.${other},member_two.eq.${me})`).limit(1));return r[0]?.id||null}
+async function thread(){if(!conv)return;const ms=ok(await sb.from('dm_messages').select('id,sender_id,content,created_at,read_at').eq('conversation_id',conv).order('created_at',{ascending:false}).limit(200)).reverse();
+const key=ms.map(m=>m.id+(m.read_at?1:0)).join();if(key!==shown){const down=innerHeight+scrollY>=document.body.scrollHeight-150||!shown;shown=key;$('thread').replaceChildren(...ms.map(m=>{const d=el('div','m'+(m.sender_id===me?' me':''),m.content);d.append(el('small','',hm(m.created_at)+(m.sender_id===me&&m.read_at?' ✓✓':'')));return d}));if(!ms.length)$('thread').append(el('p','note','Écris le premier message.'));if(down)scrollTo(0,document.body.scrollHeight)}
+if(ms.some(m=>m.sender_id!==me&&!m.read_at))await sb.from('dm_messages').update({read_at:new Date().toISOString()}).eq('conversation_id',conv).neq('sender_id',me).is('read_at',null)}
+$('send').onsubmit=e=>{e.preventDefault();run(async()=>{const t=$('text').value.trim();if(!t)return;if(!conv){const r=await sb.from('dm_conversations').insert(me<other?{member_one:me,member_two:other}:{member_one:other,member_two:me}).select('id').single();if(r.error){conv=await find();if(!conv)throw r.error}else conv=r.data.id}ok(await sb.from('dm_messages').insert({conversation_id:conv,sender_id:me,content:t}));$('text').value='';await thread()})};
+run(async()=>{const {data}=await sb.auth.getSession();if(!data.session){location.replace('login.html');return}me=data.session.user.id;
+if(other){if(!UUID.test(other)||other===me){location.replace('messages.html');return}$('inbox').hidden=true;$('chat').hidden=false;$('back').href='messages.html';
+const p=ok(await sb.from('profiles').select('pseudo').eq('id',other).maybeSingle());if(!p){$('title').textContent='Membre introuvable';$('send').hidden=true;return}$('title').textContent=p.pseudo||'Membre';conv=await find();await thread();timer=setInterval(()=>run(thread),4000)}
+else{members=ok(await sb.from('profiles').select('id,pseudo,bio').neq('id',me).limit(500));$('search').oninput=showPeople;await inbox();setInterval(()=>run(inbox),8000)}});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(console.error);
+</script>
+<script src="/mobile-nav.js" defer></script>
+</body></html>
