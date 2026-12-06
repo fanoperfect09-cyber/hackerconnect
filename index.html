@@ -34,27 +34,26 @@ main{padding:4px 16px 150px}h2{font-size:17px;margin:18px 0 8px}
 <main class="in">
 <section id="discussions">
 <a class="row item" href="chat.html"><span class="av">💬</span><div><b>Discussion générale</b><small id="last">Ouvrir le salon de tous les membres</small></div><time id="lasttime"></time></a>
+<h2>Messages privés</h2><div id="inbox"><div class="empty">Connecte-toi pour voir tes messages.</div></div>
+<h2>Membres</h2><div id="members"><div class="empty">Connecte-toi pour voir les membres.</div></div>
+</section>
+<section id="groupes" hidden>
 <a class="row item" href="groupes.html?type=group"><span class="av">👥</span><div><b>Groupes</b><small>Créer ou rejoindre un groupe</small></div></a>
 <a class="row item" href="groupes.html?type=community"><span class="av">🏘️</span><div><b>Communautés</b><small>Rassembler plusieurs groupes</small></div></a>
 <a class="row item" href="groupes.html?type=channel"><span class="av">📢</span><div><b>Chaînes</b><small>Diffuser ou suivre des annonces</small></div></a>
-<h2>Membres</h2><div id="members"><div class="empty">Connecte-toi pour voir les membres.</div></div>
-</section>
-<section id="statut" hidden>
-<a class="row" href="community.html"><span class="av">＋</span><div><b>Publier</b><small>Partager une publication</small></div></a>
-<h2>Publications récentes</h2><div id="posts"><div class="empty">Aucune publication à afficher.</div></div>
 </section>
 <section id="appels" hidden><div class="empty"><i>📞</i><h2>Appels</h2>Les appels vocaux et vidéo arriveront dans une prochaine mise à jour.</div></section>
 <section id="trio" hidden><div class="empty"><i>👥</i><h2>Trio du Jour</h2>Chaque jour à 18 h, un groupe de 3 personnes autour d'un sujet. Bientôt disponible.</div></section>
 <section id="outils" hidden><div class="grid">
-<a class="tile" href="members.html"><i>👥</i>Membres</a><a class="tile" href="community.html"><i>📰</i>Publications</a>
+<a class="tile" href="members.html"><i>👥</i>Membres</a><a class="tile" href="messages.html"><i>✉️</i>Messages</a>
 <a class="tile" href="groupes.html?type=group"><i>👥</i>Groupes</a><a class="tile" href="groupes.html?type=community"><i>🏘️</i>Communautés</a><a class="tile" href="groupes.html?type=channel"><i>📢</i>Chaînes</a>
-<a class="tile" href="cybertools.html"><i>🧰</i>CyberTools</a><a class="tile" href="profile.html"><i>👤</i>Profil</a>
+<a class="tile" href="profile.html"><i>👤</i>Profil</a>
 <div class="tile"><i>🌍</i>Traducteur<small>Bientôt</small></div><div class="tile"><i>🛒</i>Marché<small>Bientôt</small></div>
 <div class="tile"><i>✨</i>Talent<small>Bientôt</small></div><div class="tile"><i>🤝</i>Besoin<small>Bientôt</small></div>
 </div></section>
 </main>
-<a class="fab" id="fab" href="chat.html" aria-label="Nouveau message">＋</a>
-<nav id="tabs"><a href="#discussions"><i>💬</i>Discussions</a><a href="#statut"><i>⭕</i>Statut</a><a href="#appels"><i>📞</i>Appels</a><a href="#trio"><i>👥</i>Trio</a><a href="#outils"><i>🧰</i>Outils</a></nav>
+<a class="fab" id="fab" href="messages.html" aria-label="Nouveau message">＋</a>
+<nav id="tabs"><a href="#discussions"><i>💬</i>Discussions</a><a href="#groupes"><i>👥</i>Groupes</a><a href="#appels"><i>📞</i>Appels</a><a href="#trio"><i>👥</i>Trio</a><a href="#outils"><i>🧰</i>Outils</a></nav>
 <script>
 const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)];
 function route(){let id=location.hash.slice(1);if(!all('main section').some(s=>s.id===id))id='discussions';all('main section').forEach(s=>s.hidden=s.id!==id);all('#tabs a').forEach(a=>a.hash==='#'+id?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));$('#fab').hidden=id!=='discussions';filter()}
@@ -66,11 +65,16 @@ $('#theme').onclick=()=>{dark=!dark;theme();try{localStorage.setItem('fv-theme',
 function row(title,text,href,time){const a=document.createElement('a');a.className='row item';a.href=href;const v=document.createElement('span');v.className='av';v.textContent=(title||'?').slice(0,1).toUpperCase();const d=document.createElement('div'),b=document.createElement('b'),s=document.createElement('small'),t=document.createElement('time');b.textContent=title;s.textContent=text;t.textContent=time||'';d.append(b,s);a.append(v,d,t);return a}
 function fill(sel,rows,none){const r=$(sel);r.replaceChildren(...rows);if(!rows.length){const e=document.createElement('div');e.className='empty';e.textContent=none;r.append(e)}}
 (async()=>{const db=window.supabase?.createClient('https://fxprwvmhloiabgvrmoqu.supabase.co','sb_publishable_z8ZvDDTvzNm4YSY_b7LucA_lWeZdnep');if(!db)return;
-const {data:s}=await db.auth.getSession();if(s.session)$('#login').hidden=true;
-const [m,p,c]=await Promise.all([db.from('profiles').select('id,pseudo,bio').limit(50),db.from('posts').select('content,category,created_at').order('created_at',{ascending:false}).limit(20),db.from('chat_messages').select('content,created_at').order('created_at',{ascending:false}).limit(1)]);
-if(m.data?.length)fill('#members',m.data.map(x=>row(x.pseudo||'Membre',x.bio||'Voir le profil','profile.html?user='+encodeURIComponent(x.id))),'');
-if(p.data?.length)fill('#posts',p.data.map(x=>row(x.category||'Publication',x.content||'Pièce jointe','community.html',new Date(x.created_at).toLocaleDateString('fr-FR'))),'');
+const {data:s}=await db.auth.getSession();if(!s.session){filter();return}$('#login').hidden=true;
+const [m,c]=await Promise.all([db.from('profiles').select('id,pseudo,bio').limit(50),db.from('chat_messages').select('content,created_at').order('created_at',{ascending:false}).limit(1)]);
+if(m.data?.length)fill('#members',m.data.map(x=>row(x.pseudo||'Membre',x.bio||'Voir le profil','messages.html?with='+encodeURIComponent(x.id))),'');
 if(c.data?.[0]){$('#last').textContent=c.data[0].content||'Pièce jointe';$('#lasttime').textContent=new Date(c.data[0].created_at).toLocaleDateString('fr-FR')}
+const cs=await db.from('dm_conversations').select('id,member_one,member_two').limit(50);
+if(cs.data?.length){const ids=cs.data.map(x=>x.id),oth=cs.data.map(x=>x.member_one===s.session.user.id?x.member_two:x.member_one);
+const [ms,ps]=await Promise.all([db.from('dm_messages').select('conversation_id,sender_id,content,created_at,read_at').in('conversation_id',ids).order('created_at',{ascending:false}).limit(300),db.from('profiles').select('id,pseudo').in('id',oth)]);
+const nm=Object.fromEntries((ps.data||[]).map(x=>[x.id,x.pseudo])),last={},un={};(ms.data||[]).forEach(x=>{last[x.conversation_id]??=x;if(x.sender_id!==s.session.user.id&&!x.read_at)un[x.conversation_id]=1+(un[x.conversation_id]||0)});
+const rows=cs.data.filter(x=>last[x.id]).sort((a,b)=>last[b.id].created_at.localeCompare(last[a.id].created_at)).map(x=>{const o=x.member_one===s.session.user.id?x.member_two:x.member_one;return row(nm[o]||'Membre',(last[x.id].sender_id===s.session.user.id?'Toi : ':'')+last[x.id].content,'messages.html?with='+o,(un[x.id]?'● '+un[x.id]:new Date(last[x.id].created_at).toLocaleDateString('fr-FR')))});
+if(rows.length)fill('#inbox',rows,'')}
 filter()})();
 route();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(console.error);

@@ -20,12 +20,12 @@
   const bar = document.createElement("nav");
   bar.id = "hc-tabbar";
   bar.setAttribute("aria-label", "Navigation principale");
-  for (const [name,icon,label] of [["discussions","💬","Discussions"],["statut","⭕","Statut"],["appels","📞","Appels"],["trio","👥","Trio"],["outils","🧰","Outils"]]) {
+  for (const [name,icon,label] of [["discussions","💬","Discussions"],["groupes","👥","Groupes"],["appels","📞","Appels"],["trio","🎯","Trio"],["outils","🧰","Outils"]]) {
     const a = document.createElement("a"), i = document.createElement("span");
     a.href = "/index.html#" + name;
     i.textContent = icon;
     a.append(i, label);
-    if (name === (page === "chat" ? "discussions" : page === "community" ? "statut" : page === "groupes" ? "discussions" : "outils")) a.setAttribute("aria-current", "page");
+    if (name === ((page === "chat" || page === "messages") ? "discussions" : page === "groupes" ? "groupes" : page === "messages" ? "discussions" : "outils")) a.setAttribute("aria-current", "page");
     bar.appendChild(a);
   }
   // Les styles des pages ciblent la balise nav : on les neutralise ici.

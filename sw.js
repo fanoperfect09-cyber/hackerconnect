@@ -1,5 +1,5 @@
 
-const CACHE_NAME = "fanoverse-v3";
+const CACHE_NAME = "fanoverse-v4";
 const OFFLINE_PAGE = "/offline.html";
 
 self.addEventListener("install", event => {
