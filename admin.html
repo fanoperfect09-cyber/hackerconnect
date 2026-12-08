@@ -3,17 +3,18 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#090807">
-<title>Administration | FANOVERSE</title>
+<meta name="theme-color" content="#05070D">
+<title>Administration | Sociax</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root{--bg:#090807;--card:#151310;--line:#333028;--green:#e4b125;--text:#f7f6f2;--muted:#bcb090;--red:#ff7185}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px Arial,sans-serif}header{padding:16px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}header b{color:var(--green)}nav{display:flex;gap:14px;flex-wrap:wrap}a{color:var(--green);text-decoration:none}.wrap{max-width:900px;margin:28px auto;padding:0 15px 60px}h1{margin:0 0 6px}h2{font-size:19px;margin:0 0 12px}.muted,.small{color:var(--muted)}.small{font-size:12px}.card{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:17px;margin:16px 0}.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}input{background:#0c0b09;border:1px solid var(--line);border-radius:9px;padding:12px;color:var(--text);width:100%;min-width:0}.form{display:flex;gap:9px;margin:12px 0}.form input{flex:1}.btn{border:1px solid var(--line);border-radius:9px;padding:10px 13px;background:#1d1b17;color:var(--green);font-weight:bold;cursor:pointer}.danger{color:#ff9aa8;border-color:#65313c;background:#28131a}.primary{background:var(--green);color:#0d0c0a;border-color:var(--green)}button:disabled{opacity:.5}.item{border-top:1px solid var(--line);padding:13px 0}.item:first-child{border:0}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.hidden{display:none!important}#status{margin:14px 0;color:var(--muted);white-space:pre-wrap}.pill{font-size:11px;color:var(--green);border:1px solid var(--line);padding:4px 8px;border-radius:30px}
 @media(max-width:600px){.form{flex-direction:column}.form button{width:100%}}
 </style>
+<link rel="stylesheet" href="/sociax.css">
 </head>
 <body>
-<header><a href="index.html"><svg width="30" height="30" viewBox="0 0 100 100" aria-hidden="true" style="vertical-align:middle;margin-right:8px"><rect width="100" height="100" rx="24" fill="#0b0a07" stroke="#d9ad3c" stroke-width="4"/><path d="M22 28L50 80L78 28L62 28L50 53L38 28Z" fill="#e8bd4a"/><path d="M50 12L61 24L50 36L39 24Z" fill="#ffe29a"/></svg><b>FANO</b>VERSE</a><nav><a href="index.html">Accueil</a><a href="messages.html">Messages</a><a href="members.html">Membres</a></nav></header>
+<header><a href="index.html"><svg width="30" height="30" viewBox="0 0 100 100" aria-hidden="true" style="vertical-align:middle;margin-right:8px"><defs><linearGradient id="sxg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22D3EE"/><stop offset="1" stop-color="#3B82F6"/></linearGradient></defs><rect width="100" height="100" rx="26" fill="#0A1230" stroke="url(#sxg)" stroke-width="4"/><path d="M66 32c-4-6-11-9-18-9-11 0-19 6-19 15 0 21 40 8 40 29 0 9-8 14-20 14-9 0-17-4-21-11" fill="none" stroke="url(#sxg)" stroke-width="10" stroke-linecap="round"/></svg>Soci<b>ax</b></a><nav><a href="index.html">Accueil</a><a href="messages.html">Messages</a><a href="members.html">Membres</a></nav></header>
 <main class="wrap">
 <p class="small">ESPACE SÉCURISÉ · MODÉRATION</p><h1>Administration</h1><p class="muted">Gestion des signalements et des administrateurs.</p>
 <div id="status" role="status">Vérification de la session…</div>

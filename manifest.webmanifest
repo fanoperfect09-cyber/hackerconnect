@@ -1,15 +1,15 @@
 {
   "id": "/",
-  "name": "FANOVERSE",
-  "short_name": "FANOVERSE",
-  "description": "Trouve ce dont tu as besoin, pas juste des gens à suivre.",
+  "name": "Sociax",
+  "short_name": "Sociax",
+  "description": "Rencontre, parle, partage, avec le contrôle de ta visibilité.",
   "lang": "fr",
   "start_url": "/index.html",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#0b0a07",
-  "theme_color": "#0b0a07",
+  "background_color": "#05070D",
+  "theme_color": "#05070D",
   "categories": [
     "social"
   ],
@@ -24,6 +24,12 @@
       "src": "/fv-512.png",
       "sizes": "512x512",
       "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
       "purpose": "any"
     }
   ]

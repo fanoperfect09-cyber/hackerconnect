@@ -1,0 +1,169 @@
+/* ==========================================================================
+   Sociax : feuille de styles partagée (tokens + habillage de toutes les pages)
+   Chargée APRÈS le <style> de chaque page : elle redéfinit les variables
+   historiques (--bg, --card, --gold, --green…) et remplace les couleurs
+   écrites en dur de l'ancien thème doré.
+   ========================================================================== */
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Sora:wght@600;700;800&display=swap");
+
+:root{
+  --sx-bg:#05070D;--sx-night-1:#0A1230;--sx-night-2:#0F1F4D;
+  --sx-ice:#8EC9F2;--sx-ice-2:#BFE4FF;--sx-cyan:#22D3EE;--sx-cyan-2:#00E5FF;
+  --sx-text:#EAF4FF;
+  --sx-glass:rgba(255,255,255,.07);--sx-glass-2:rgba(255,255,255,.11);
+  --sx-border:rgba(142,201,242,.18);
+  --sx-radius:22px;--sx-radius-sm:14px;--sx-blur:18px;--sx-dur:200ms;
+  --sx-grad:linear-gradient(120deg,#22D3EE,#3B82F6);
+  --sx-glow:0 0 18px rgba(34,211,238,.45);
+  --sx-font:Inter,system-ui,-apple-system,"Segoe UI","Noto Sans Arabic",sans-serif;
+  --sx-font-title:Sora,Inter,system-ui,sans-serif;
+  /* compatibilité avec les anciennes pages */
+  --bg:#05070D;--card:rgba(255,255,255,.07);--panel:rgba(255,255,255,.06);
+  --line:rgba(142,201,242,.18);--text:#EAF4FF;--white:#EAF4FF;--muted:#8EC9F2;
+  --gold:#22D3EE;--green:#22D3EE;--cyan:#BFE4FF;
+  --g:linear-gradient(120deg,#22D3EE,#3B82F6);
+}
+html{color-scheme:dark}
+body{
+  background:
+    radial-gradient(ellipse 80% 50% at 15% -5%,rgba(15,31,77,.95),transparent 62%),
+    radial-gradient(ellipse 70% 45% at 95% 100%,rgba(10,18,48,.95),transparent 62%),
+    #05070D !important;
+  background-attachment:fixed !important;
+  color:var(--sx-text) !important;
+  font-family:var(--sx-font) !important;
+}
+h1,h2,h3{font-family:var(--sx-font-title)}
+::selection{background:rgba(34,211,238,.35)}
+:focus-visible{outline:2px solid var(--sx-cyan);outline-offset:2px}
+
+/* En-têtes */
+body>header{
+  background:rgba(5,7,13,.72) !important;
+  border-bottom:1px solid var(--sx-border) !important;
+  -webkit-backdrop-filter:blur(var(--sx-blur));backdrop-filter:blur(var(--sx-blur));
+}
+.logo,.brand{font-family:var(--sx-font-title);font-weight:800}
+.logo span,.brand em{color:var(--sx-cyan) !important}
+.logo b{color:var(--sx-text) !important}
+header nav a{color:var(--sx-ice) !important}
+header nav a.active,header nav a:hover{
+  color:var(--sx-cyan) !important;border-color:var(--sx-border) !important;
+  background:rgba(34,211,238,.10) !important;
+}
+
+/* Surfaces en verre */
+.card,.panel,.tile{
+  background:var(--sx-glass) !important;border:1px solid var(--sx-border) !important;
+  border-radius:var(--sx-radius) !important;box-shadow:0 18px 50px rgba(0,0,0,.35) !important;
+  -webkit-backdrop-filter:blur(var(--sx-blur));backdrop-filter:blur(var(--sx-blur));
+}
+.empty{
+  background:var(--sx-glass) !important;border:1px dashed var(--sx-border) !important;
+  border-radius:var(--sx-radius) !important;color:var(--sx-ice) !important;
+}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  .card,.panel,.tile{background:rgba(10,18,48,.92) !important}
+  body>header{background:rgba(5,7,13,.96) !important}
+}
+
+/* Champs */
+input,textarea,select{
+  background:rgba(255,255,255,.06) !important;border:1px solid var(--sx-border) !important;
+  color:var(--sx-text) !important;
+}
+input::placeholder,textarea::placeholder{color:rgba(142,201,242,.55)}
+input:focus,textarea:focus,select:focus{
+  border-color:var(--sx-cyan) !important;box-shadow:0 0 0 3px rgba(34,211,238,.18) !important;outline:none;
+}
+label{color:var(--sx-ice-2) !important}
+
+/* Boutons */
+.btn,#burger,#attach{
+  background:rgba(255,255,255,.07) !important;border:1px solid var(--sx-border) !important;
+  color:var(--sx-ice-2) !important;
+}
+.btn.primary,.submit,button.main,.main,.login{
+  background:var(--sx-grad) !important;color:#03101a !important;border:0 !important;
+}
+.btn.danger,.danger{
+  background:rgba(255,113,133,.12) !important;border:1px solid rgba(255,113,133,.4) !important;color:#ff9aa8 !important;
+}
+button#send{box-shadow:var(--sx-glow) !important}
+.tabs a{background:var(--sx-glass) !important;border:1px solid var(--sx-border)}
+.tabs a.on{background:var(--sx-grad) !important;color:#03101a !important;border:0}
+
+/* Profils / membres */
+.avatar{
+  background:rgba(34,211,238,.12) !important;border:2px solid rgba(34,211,238,.5) !important;color:var(--sx-cyan) !important;
+}
+.tag{
+  color:var(--sx-ice-2) !important;border:1px solid var(--sx-border) !important;background:rgba(34,211,238,.08) !important;
+}
+.memberbio,.bio{color:#CFE6F7 !important}
+.eyebrow{color:var(--sx-cyan) !important}
+
+/* Chat */
+.title{background:rgba(5,7,13,.6) !important;border-bottom:1px solid var(--sx-border) !important}
+#list{background:transparent !important}
+.day{background:var(--sx-glass) !important;color:var(--sx-ice) !important}
+.bub{background:var(--sx-glass) !important;border:1px solid var(--sx-border) !important}
+.row.mine .bub{
+  background:linear-gradient(135deg,rgba(34,211,238,.22),rgba(59,130,246,.26)) !important;
+  border-color:rgba(34,211,238,.4) !important;
+}
+.quote,.file,.att img{background:rgba(5,7,13,.5) !important}
+.pre{background:rgba(10,18,48,.92) !important;border-top:1px solid var(--sx-border) !important}
+#bar{background:rgba(5,7,13,.88) !important;border-top:1px solid var(--sx-border) !important}
+#msg{border-radius:22px !important}
+.flash{animation:sxflash 1.2s}
+@keyframes sxflash{0%,60%{box-shadow:0 0 0 2px var(--sx-cyan)}100%{box-shadow:none}}
+
+/* Messages privés / groupes */
+.m.me{background:linear-gradient(135deg,rgba(34,211,238,.22),rgba(59,130,246,.26)) !important}
+form#send{border-top:1px solid var(--sx-border) !important;background:rgba(5,7,13,.9) !important}
+.sx-seg{display:flex;gap:6px;padding:5px;margin:0 0 14px;border-radius:999px;background:var(--sx-glass);border:1px solid var(--sx-border)}
+.sx-seg a{flex:1;text-align:center;padding:9px 6px;border-radius:999px;font-size:13px;font-weight:700;color:var(--sx-ice);transition:background var(--sx-dur),color var(--sx-dur)}
+.sx-seg a.on{background:rgba(34,211,238,.14);color:var(--sx-cyan);box-shadow:inset 0 0 0 1px rgba(34,211,238,.4)}
+
+/* Connexion */
+.tags span{border:1px solid var(--sx-border) !important;background:rgba(255,255,255,.05) !important;color:var(--sx-ice-2) !important}
+.switch{background:rgba(255,255,255,.05) !important;border:1px solid var(--sx-border) !important}
+.switch button.active{
+  background:rgba(34,211,238,.14) !important;color:var(--sx-cyan) !important;
+  box-shadow:inset 0 0 0 1px rgba(34,211,238,.4) !important;
+}
+.notice.ok{background:rgba(34,211,238,.08) !important;border:1px solid rgba(34,211,238,.35) !important;color:var(--sx-text) !important}
+.hint,.foot,.brand small,.pitch p{color:var(--sx-ice) !important}
+.pitch .eyebrow,.panelhead .mark{color:var(--sx-cyan) !important}
+
+/* Notifications (injectées par notifications.js) */
+#hc-notification-root{right:16px !important;bottom:calc(96px + env(safe-area-inset-bottom,0px)) !important}
+#hc-notification-root #hc-notification-bell{
+  background:rgba(15,31,77,.6) !important;border:1px solid var(--sx-border) !important;color:var(--sx-cyan) !important;
+  -webkit-backdrop-filter:blur(var(--sx-blur));backdrop-filter:blur(var(--sx-blur));
+}
+#hc-notification-root #hc-notification-panel{
+  background:rgba(10,18,48,.96) !important;border:1px solid var(--sx-border) !important;color:var(--sx-text) !important;
+}
+#hc-notification-root .hc-notification-head{border-bottom-color:var(--sx-border) !important}
+#hc-notification-root .hc-notification-head strong,
+#hc-notification-root #hc-notification-refresh,
+#hc-notification-root .hc-notification-item small{color:var(--sx-cyan) !important}
+#hc-notification-root #hc-push-enable{
+  background:rgba(34,211,238,.08) !important;border-color:var(--sx-cyan) !important;color:var(--sx-cyan) !important;
+}
+#hc-notification-root #hc-push-status,
+#hc-notification-root .hc-notification-item span,
+#hc-notification-root .hc-notification-empty{color:var(--sx-ice) !important}
+#hc-notification-root .hc-notification-item{color:var(--sx-text) !important;border-bottom-color:var(--sx-border) !important}
+#hc-notification-root .hc-notification-item.unread{background:rgba(34,211,238,.09) !important}
+body.hc-chat #hc-notification-root{bottom:auto !important;top:62px}
+body.hc-chat #hc-notification-panel{bottom:auto !important;top:68px}
+
+/* Navigation flottante : la barre du haut devient redondante */
+body.sx-nav>header nav,body.sx-nav>header #burger{display:none !important}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none !important;transition:none !important;scroll-behavior:auto !important}
+}

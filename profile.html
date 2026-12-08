@@ -1,13 +1,14 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
- <link rel="manifest" href="/manifest.webmanifest">
+ <link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/fv-192.png">
-<meta name="theme-color" content="#090807">
+<meta name="theme-color" content="#05070D">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#090807">
-<title>Profil · FANOVERSE</title>
+<meta name="theme-color" content="#05070D">
+<title>Profil · Sociax</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root{--bg:#090807;--panel:#151411;--line:#292720;--green:#e4b125;--cyan:#e9c04e;--muted:#b5a883;--white:#f7f6f2}
@@ -22,10 +23,11 @@ label{display:block;font-size:13px;color:#d4ccb7;margin:13px 0 6px}input,textare
 .btn{border:1px solid #554826;background:#1b1915;color:var(--green);padding:10px 14px;border-radius:10px;font-weight:750;cursor:pointer}.btn.primary{background:var(--green);color:#0b0a08;border-color:var(--green)}.btn:disabled{opacity:.5;cursor:not-allowed}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:16px}.skills{display:flex;gap:7px;flex-wrap:wrap;margin-top:13px}.tag{font-size:12px;color:var(--cyan);border:1px solid #4b3f21;background:#14120f;border-radius:20px;padding:5px 10px}.status{font-size:13px;color:var(--muted);margin-top:12px}.hidden{display:none!important}.sectiontitle{font-size:17px;margin:0 0 8px}
 @media(max-width:600px){.top{align-items:flex-start;flex-direction:column}.top nav{width:100%}.profilehead{align-items:flex-start}.avatar{width:68px;height:68px}.name{font-size:22px}}
 </style>
+<link rel="stylesheet" href="/sociax.css">
 </head>
 <body>
 <header><div class="top">
-<a class="logo" href="index.html"><svg width="30" height="30" viewBox="0 0 100 100" aria-hidden="true" style="vertical-align:middle;margin-right:8px"><rect width="100" height="100" rx="24" fill="#0b0a07" stroke="#d9ad3c" stroke-width="4"/><path d="M22 28L50 80L78 28L62 28L50 53L38 28Z" fill="#e8bd4a"/><path d="M50 12L61 24L50 36L39 24Z" fill="#ffe29a"/></svg>FANO<span>VERSE</span></a>
+<a class="logo" href="index.html"><svg width="30" height="30" viewBox="0 0 100 100" aria-hidden="true" style="vertical-align:middle;margin-right:8px"><defs><linearGradient id="sxg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22D3EE"/><stop offset="1" stop-color="#3B82F6"/></linearGradient></defs><rect width="100" height="100" rx="26" fill="#0A1230" stroke="url(#sxg)" stroke-width="4"/><path d="M66 32c-4-6-11-9-18-9-11 0-19 6-19 15 0 21 40 8 40 29 0 9-8 14-20 14-9 0-17-4-21-11" fill="none" stroke="url(#sxg)" stroke-width="10" stroke-linecap="round"/></svg>Soci<span>ax</span></a>
 <nav><a href="index.html">Accueil</a><a href="messages.html">Messages</a><a href="members.html">Membres</a><a href="chat.html">Chat</a><a class="active" href="profile.html">Profil</a></nav>
 </div></header>
 <main>
@@ -36,13 +38,13 @@ label{display:block;font-size:13px;color:#d4ccb7;margin:13px 0 6px}input,textare
 <h2 class="sectiontitle">Modifier mon profil</h2>
 <label for="pseudo">Pseudonyme</label><input id="pseudo" maxlength="30" autocomplete="nickname" placeholder="Ton pseudonyme">
 <label for="bio">Biographie</label><textarea id="bio" maxlength="200" placeholder="Présente-toi en quelques mots…"></textarea>
-<label for="skills">Compétences (séparées par des virgules)</label><input id="skills" maxlength="300" placeholder="Couture, Cuisine, Musique…">
+<label for="skills">Passions (séparées par des virgules)</label><input id="skills" maxlength="300" placeholder="Musique, Football, Voyages…">
 <label for="avatar">Ton avatar : un emoji (facultatif)</label><input id="avatar" type="text" maxlength="8" placeholder="🛡️">
 <div class="actions"><button class="btn primary" id="save">Enregistrer les modifications</button><button class="btn" id="cancel">Annuler</button></div>
 <div class="status" id="status" role="status"></div>
 </section>
 <section class="card" id="otherActions">
-<h2 class="sectiontitle">Explorer FANOVERSE</h2>
+<h2 class="sectiontitle">Explorer Sociax</h2>
 <p class="muted">Retrouve les discussions et les autres membres du réseau.</p>
 <div class="actions"><a class="btn" href="messages.html">Messages</a><a class="btn" href="groupes.html">Groupes</a><a class="btn" href="members.html">Membres</a><a class="btn" href="chat.html">Ouvrir le chat</a></div>
 </section>
@@ -57,7 +59,7 @@ function avatarHtml(emoji,pseudo){return `<div class="avatar">${esc(emoji||(pseu
 function render(){
  const p=profile||{},pseudo=p.pseudo||'Membre';
  const skills=Array.isArray(p.skills)?p.skills:(typeof p.skills==='string'?p.skills.split(',').map(x=>x.trim()).filter(Boolean):[]);
- $('profileCard').innerHTML=`<div class="profilehead">${avatarHtml(p.avatar,pseudo)}<div><div class="eyebrow">${isOwner?'TON ESPACE':'PROFIL MEMBRE'}</div><div class="name">${esc(pseudo)}</div><div class="muted" style="font-size:12px">Membre FANOVERSE</div></div></div><div class="bio">${esc(p.bio||'Aucune biographie pour le moment.')}</div><div class="skills">${skills.map(s=>`<span class="tag">${esc(s)}</span>`).join('')||'<span class="muted" style="font-size:12px">Aucune compétence renseignée</span>'}</div>${isOwner?'<div class="actions"><button class="btn primary" id="edit">✎ Modifier mon profil</button></div>':'<div class="actions"><button class="btn primary" id="follow" disabled>…</button><a class="btn" href="messages.html?with=${encodeURIComponent(p.id)}">✉️ Envoyer un message</a><a class="btn" href="members.html">Retour aux membres</a></div>'}`;
+ $('profileCard').innerHTML=`<div class="profilehead">${avatarHtml(p.avatar,pseudo)}<div><div class="eyebrow">${isOwner?'TON ESPACE':'PROFIL MEMBRE'}</div><div class="name">${esc(pseudo)}</div><div class="muted" style="font-size:12px">Membre Sociax</div></div></div><div class="bio">${esc(p.bio||'Aucune biographie pour le moment.')}</div><div class="skills">${skills.map(s=>`<span class="tag">${esc(s)}</span>`).join('')||'<span class="muted" style="font-size:12px">Aucune passion renseignée</span>'}</div>${isOwner?'<div class="actions"><button class="btn primary" id="edit">✎ Modifier mon profil</button></div>':'<div class="actions"><button class="btn primary" id="follow" disabled>…</button><a class="btn" href="messages.html?with=${encodeURIComponent(p.id)}">✉️ Envoyer un message</a><a class="btn" href="members.html">Retour aux membres</a></div>'}`;
  $('profileCard').insertAdjacentHTML('beforeend','<div class="muted" id="followStats" style="margin-top:12px;font-size:13px"></div>');
  if(isOwner){$('edit').addEventListener('click',showEditor)}else{$('follow').addEventListener('click',toggleFollow)}
  loadFollows();
@@ -88,7 +90,7 @@ $('save').addEventListener('click',async()=>{
  if(!pseudo){$('status').textContent='Le pseudonyme est obligatoire.';return}
  if([...avatar].length>8){$('status').textContent='Avatar : un emoji ou 8 caractères maximum.';return}
  const skills=$('skills').value.split(',').map(x=>x.trim()).filter(Boolean);
- if(skills.length>5){$('status').textContent='5 compétences maximum.';return}
+ if(skills.length>5){$('status').textContent='5 passions maximum.';return}
  if($('bio').value.trim().length>200){$('status').textContent='Biographie : 200 caractères maximum.';return}
  $('save').disabled=true;$('status').textContent='Enregistrement…';
  try{

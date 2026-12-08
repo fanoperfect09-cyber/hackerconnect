@@ -3,10 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0b0a07">
+<meta name="theme-color" content="#05070D">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/fv-192.png">
-<title>Messages · FANOVERSE</title>
+<title>Messages · Sociax</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root{--bg:#0b0a07;--card:#1b1811;--line:#322c1c;--text:#fbf6e9;--muted:#a99f87;--gold:#e8bd4a;--g:linear-gradient(120deg,#ffe8a3,#d8a62c 60%,#a87c17)}
@@ -19,12 +20,13 @@ h2{font-size:15px;color:var(--muted);margin:18px 0 4px}.note{color:var(--muted);
 #thread{display:flex;flex-direction:column;gap:6px;padding-bottom:10px}.m{max-width:82%;padding:8px 12px;border-radius:16px 16px 16px 4px;background:var(--card);overflow-wrap:anywhere;white-space:pre-wrap}.m.me{align-self:flex-end;background:#3a2f12;border-radius:16px 16px 4px 16px}.m small{display:block;opacity:.6;font-size:10px;text-align:right}
 #send{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));display:flex;gap:8px;max-width:640px;margin:auto}#send input{flex:1}
 </style>
+<link rel="stylesheet" href="/sociax.css">
 </head>
 <body>
 <main>
 <header><a id="back" href="index.html" aria-label="Retour">←</a><h1 id="title">Messages</h1></header>
 <p id="status" role="status"></p>
-<section id="inbox"><input id="search" type="search" placeholder="Chercher un membre pour lui écrire…" aria-label="Chercher un membre"><div id="people"></div><h2 id="convh">Conversations</h2><div id="convs"></div></section>
+<section id="inbox"><nav class="sx-seg" aria-label="Messagerie"><a class="on" href="messages.html">Discussions</a><a href="chat.html">Salon</a><a href="groupes.html">Groupes</a></nav><input id="search" type="search" placeholder="Chercher un membre pour lui écrire…" aria-label="Chercher un membre"><div id="people"></div><h2 id="convh">Conversations</h2><div id="convs"></div></section>
 <section id="chat" hidden><div id="thread"></div><form id="send"><input id="text" required maxlength="4000" placeholder="Écris un message…" autocomplete="off"><button class="main" aria-label="Envoyer">➤</button></form></section>
 </main>
 <script>

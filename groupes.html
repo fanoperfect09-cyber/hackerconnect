@@ -3,10 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0b0a07">
+<meta name="theme-color" content="#05070D">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/fv-192.png">
-<title>Groupes et chaînes · FANOVERSE</title>
+<title>Groupes et chaînes · Sociax</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root{--bg:#0b0a07;--card:#1b1811;--line:#322c1c;--text:#fbf6e9;--muted:#a99f87;--gold:#e8bd4a;--g:linear-gradient(120deg,#ffe8a3,#d8a62c 60%,#a87c17)}
@@ -19,12 +20,13 @@ form{display:grid;gap:8px;margin-bottom:16px}.row{display:flex;gap:13px;align-it
 .actions{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.msg{background:var(--card);border-radius:14px;padding:9px 13px;margin:8px 0;overflow-wrap:anywhere;white-space:pre-wrap}.msg b{display:block;color:var(--gold);font-size:12px}.msg button{padding:2px 8px;font-size:11px;margin-top:5px}
 #send{display:flex}#send input{flex:1}.note{color:var(--muted);text-align:center;padding:18px}#status{color:#ff9a8a}
 </style>
+<link rel="stylesheet" href="/sociax.css">
 </head>
 <body>
 <main>
 <header><a id="back" href="index.html" aria-label="Retour">←</a><h1 id="title">Groupes</h1></header>
 <p id="status" role="status"></p>
-<section id="listview"><nav class="tabs"><a href="groupes.html?type=group">Groupes</a><a href="groupes.html?type=community">Communautés</a><a href="groupes.html?type=channel">Chaînes</a></nav>
+<section id="listview"><nav class="sx-seg" aria-label="Messagerie"><a href="messages.html">Discussions</a><a href="chat.html">Salon</a><a class="on" href="groupes.html">Groupes</a></nav><nav class="tabs"><a href="groupes.html?type=group">Groupes</a><a href="groupes.html?type=community">Communautés</a><a href="groupes.html?type=channel">Chaînes</a></nav>
 <form id="create"><input id="name" required minlength="2" maxlength="60"><input id="desc" maxlength="200" placeholder="Description (facultative)"><button class="main">Créer</button></form>
 <div id="list"></div></section>
 <section id="detail" hidden><p id="about" class="note"></p><div class="actions" id="actions"></div><div id="inside"></div><div id="messages"></div>

@@ -1,5 +1,5 @@
 
-const CACHE_NAME = "fanoverse-v4";
+const CACHE_NAME = "sociax-v1";
 const OFFLINE_PAGE = "/offline.html";
 
 self.addEventListener("install", event => {
@@ -17,7 +17,7 @@ self.addEventListener("activate", event => {
     caches.keys().then(keys =>
       Promise.all(
         keys
-          .filter(key => /^(hackerconnect|fanoverse)-/.test(key) && key !== CACHE_NAME)
+          .filter(key => /^(hackerconnect|fanoverse|sociax)-/.test(key) && key !== CACHE_NAME)
           .map(key => caches.delete(key))
       )
     )
@@ -68,18 +68,18 @@ self.addEventListener("push", event => {
     data = event.data ? event.data.json() : {};
   } catch (error) {
     data = {
-      title: "FANOVERSE",
+      title: "Sociax",
       body: event.data ? event.data.text() : "Nouvelle notification"
     };
   }
 
-  const title = data.title || "FANOVERSE";
+  const title = data.title || "Sociax";
 
   const options = {
     body: data.body || "Tu as une nouvelle notification.",
     icon: "/fv-192.png",
     badge: "/fv-192.png",
-    tag: data.tag || "fanoverse-notification",
+    tag: data.tag || "sociax-notification",
     data: {
       url: data.url || "/index.html"
     },

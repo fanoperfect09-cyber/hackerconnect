@@ -1,13 +1,14 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/fv-192.png">
-<meta name="theme-color" content="#090807">
+<meta name="theme-color" content="#05070D">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#090807">
-<title>Chat · FANOVERSE</title>
+<meta name="theme-color" content="#05070D">
+<title>Chat · Sociax</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root{--bg:#090807;--panel:#11100d;--line:#292720;--green:#e4b125;--cyan:#e9c04e;--muted:#b5a883;--white:#f7f6f2}
@@ -35,10 +36,11 @@ nav.open{display:flex}nav a{padding:12px 17px;border-top:1px solid #211f1a;color
 @media(min-width:760px){header{padding:11px max(18px,calc((100vw - 1100px)/2))}#burger{display:none}nav{display:flex;position:static;flex-direction:row;background:none;border:0;box-shadow:none}nav a{border:1px solid transparent;border-radius:9px;padding:7px 10px}nav a.active{border-color:#4e4223;background:#171612}#list,.title,.pre,#bar{width:100%;max-width:850px;margin-left:auto;margin-right:auto}#list{border-left:1px solid #1c1a16;border-right:1px solid #1c1a16}}
 @media(max-width:420px){header{padding:10px 12px}.logo{font-size:16px}#bar{gap:6px;padding-left:7px;padding-right:7px}#attach,#send{width:42px;height:42px}.bub{max-width:90%}}
 </style>
+<link rel="stylesheet" href="/sociax.css">
 </head>
 <body>
 <header>
-<a href="index.html" class="logo"><svg width="30" height="30" viewBox="0 0 100 100" aria-hidden="true" style="vertical-align:middle;margin-right:8px"><rect width="100" height="100" rx="24" fill="#0b0a07" stroke="#d9ad3c" stroke-width="4"/><path d="M22 28L50 80L78 28L62 28L50 53L38 28Z" fill="#e8bd4a"/><path d="M50 12L61 24L50 36L39 24Z" fill="#ffe29a"/></svg>FANO<span>VERSE</span></a>
+<a href="index.html" class="logo"><svg width="30" height="30" viewBox="0 0 100 100" aria-hidden="true" style="vertical-align:middle;margin-right:8px"><defs><linearGradient id="sxg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22D3EE"/><stop offset="1" stop-color="#3B82F6"/></linearGradient></defs><rect width="100" height="100" rx="26" fill="#0A1230" stroke="url(#sxg)" stroke-width="4"/><path d="M66 32c-4-6-11-9-18-9-11 0-19 6-19 15 0 21 40 8 40 29 0 9-8 14-20 14-9 0-17-4-21-11" fill="none" stroke="url(#sxg)" stroke-width="10" stroke-linecap="round"/></svg>Soci<span>ax</span></a>
 <button id="burger" aria-label="Ouvrir le menu" aria-expanded="false">☰</button>
 <nav id="menu">
 <a href="index.html">Accueil</a><a href="messages.html">Messages</a><a href="members.html">Membres</a><a href="chat.html" class="active">Chat</a><a href="profile.html">Profil</a><a href="login.html" id="navLogin">Connexion</a>
