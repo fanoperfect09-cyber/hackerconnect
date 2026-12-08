@@ -43,6 +43,13 @@ label{display:block;font-size:13px;color:#d4ccb7;margin:13px 0 6px}input,textare
 <div class="actions"><button class="btn primary" id="save">Enregistrer les modifications</button><button class="btn" id="cancel">Annuler</button></div>
 <div class="status" id="status" role="status"></div>
 </section>
+<section class="card hidden" id="emailCard">
+<h2 class="sectiontitle">E-mail de récupération</h2>
+<p class="muted" id="emailInfo"></p>
+<label for="newEmail">Nouvel e-mail</label><input id="newEmail" type="email" autocomplete="email" placeholder="toi@exemple.com">
+<div class="actions"><button class="btn primary" id="saveEmail">Enregistrer l'e-mail</button></div>
+<div class="status" id="emailStatus" role="status"></div>
+</section>
 <section class="card"><h2 class="sectiontitle">Langue de traduction</h2><p class="muted">Les messages des autres seront traduits dans cette langue.</p><div id="sxlang"></div></section>
 <section class="card" id="otherActions">
 <h2 class="sectiontitle">Explorer Sociax</h2>
@@ -105,12 +112,26 @@ $('save').addEventListener('click',async()=>{
  }catch(e){$('status').textContent='Erreur : '+e.message}
  finally{$('save').disabled=false}
 });
+function showEmailCard(){
+ const real=user.email&&!user.email.endsWith('@hackerconnect.app');
+ $('emailInfo').textContent=real?`E-mail actuel : ${user.email}`:"Aucun e-mail : si tu oublies ton mot de passe, ton compte sera perdu. Après confirmation, tu te connecteras avec cet e-mail (plus avec ton pseudo).";
+ $('emailCard').classList.remove('hidden');
+}
+$('saveEmail').addEventListener('click',async()=>{
+ const email=$('newEmail').value.trim();
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||email.toLowerCase().endsWith('@hackerconnect.app')){$('emailStatus').textContent='Adresse e-mail invalide.';return}
+ $('saveEmail').disabled=true;$('emailStatus').textContent='Envoi…';
+ const {error}=await sb.auth.updateUser({email},{emailRedirectTo:location.origin+'/profile.html'});
+ $('emailStatus').textContent=error?'Impossible : '+error.message:'Ouvre le lien envoyé à '+email+' pour confirmer. Ensuite, connecte-toi avec cet e-mail.';
+ $('saveEmail').disabled=false;
+});
 async function init(){
  const {data:{session},error}=await sb.auth.getSession();
  if(error||!session){location.href='login.html';return}
  user=session.user;
  const requested=new URLSearchParams(location.search).get('user');
  const targetId=requested||user.id;isOwner=targetId===user.id;
+ if(isOwner)showEmailCard();
  const {data,error:profileError}=await sb.from('profiles').select('id,pseudo,bio,skills,avatar,created_at').eq('id',targetId).maybeSingle();
  if(profileError){$('profileCard').textContent='Erreur : '+profileError.message;return}
  if(!data){$('profileCard').innerHTML='<div class="muted">Ce profil est introuvable.</div>';return}
