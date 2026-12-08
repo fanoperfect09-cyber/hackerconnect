@@ -5,9 +5,6 @@
   const SUPABASE_URL = "https://fxprwvmhloiabgvrmoqu.supabase.co";
   const SUPABASE_KEY = "sb_publishable_z8ZvDDTvzNm4YSY_b7LucA_lWeZdnep";
 
-  const VAPID_PUBLIC_KEY =
-    "BMWQ2vXj86iblC9V_9RALiKEZ8CeAx-7f3BAKKto1ufxsexjHp_UeLPEBYKFOLlXo81fzC0A6IXJT-2nOAUFZb8";
-
   if (!window.supabase || document.getElementById("hc-notification-root")) return;
 
   const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
@@ -360,6 +357,27 @@
     if (result.error) throw result.error;
   }
 
+  // La clé publique vient du serveur : elle correspond toujours à celle qui signe les envois.
+  async function syncSubscription(registration) {
+    const { data: key, error } = await db.rpc("fv_vapid_public");
+    if (error || !key) throw new Error("Clé de notification indisponible. Réessaie plus tard.");
+    const wanted = urlBase64ToUint8Array(key);
+
+    let subscription = await registration.pushManager.getSubscription();
+    const used = subscription?.options?.applicationServerKey;
+    if (used && new Uint8Array(used).join() !== wanted.join()) {
+      await subscription.unsubscribe();
+      subscription = null;
+    }
+    if (!subscription) {
+      subscription = await registration.pushManager.subscribe({
+        userVisibleOnly: true,
+        applicationServerKey: wanted
+      });
+    }
+    await savePushSubscription(subscription);
+  }
+
   async function enablePush() {
     if (!currentUser) {
       pushStatus.textContent = "Connecte-toi pour activer les notifications.";
@@ -395,16 +413,7 @@
 
       const registration = await navigator.serviceWorker.ready;
 
-      let subscription = await registration.pushManager.getSubscription();
-
-      if (!subscription) {
-        subscription = await registration.pushManager.subscribe({
-          userVisibleOnly: true,
-          applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY)
-        });
-      }
-
-      await savePushSubscription(subscription);
+      await syncSubscription(registration);
 
       pushButton.textContent = "Notifications activées ✓";
       pushStatus.textContent =
@@ -448,8 +457,12 @@
       }
     });
 
-    if (Notification.permission === "granted") {
+    // Déjà autorisé : on répare l'abonnement sans rien demander au membre.
+    if (window.Notification?.permission === "granted" && "serviceWorker" in navigator && "PushManager" in window) {
       pushButton.textContent = "Activer / vérifier les notifications";
+      await navigator.serviceWorker.register("/sw.js", { scope: "/" });
+      await syncSubscription(await navigator.serviceWorker.ready);
+      pushButton.textContent = "Notifications activées ✓";
     }
   }
 
