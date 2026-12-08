@@ -131,7 +131,7 @@ async function init(){
  user=session.user;
  const requested=new URLSearchParams(location.search).get('user');
  const targetId=requested||user.id;isOwner=targetId===user.id;
- if(isOwner)showEmailCard();
+ // E-mail mis de côté pour le moment. Pour réactiver : if(isOwner)showEmailCard();
  const {data,error:profileError}=await sb.from('profiles').select('id,pseudo,bio,skills,avatar,created_at').eq('id',targetId).maybeSingle();
  if(profileError){$('profileCard').textContent='Erreur : '+profileError.message;return}
  if(!data){$('profileCard').innerHTML='<div class="muted">Ce profil est introuvable.</div>';return}

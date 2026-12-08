@@ -203,9 +203,9 @@ input:focus{
    autocomplete="username" placeholder="Ton pseudo ou ton e-mail" required>
 
   <div id="signupFields" hidden>
-   <label for="email">E-mail (obligatoire)</label>
+   <label for="email">E-mail (facultatif mais conseillé)</label>
    <input id="email" type="email" autocomplete="email" placeholder="toi@exemple.com">
-   <p style="margin:6px 2px 12px;font-size:12px;opacity:.8">Tu recevras un lien à ouvrir pour activer ton compte.</p>
+   <p style="margin:6px 2px 12px;font-size:12px;opacity:.8">Sans e-mail, ton mot de passe ne pourra pas être récupéré si tu l'oublies.</p>
    <label for="birth">Date de naissance (privée, 15 ans minimum)</label>
    <input id="birth" type="date">
   </div>
@@ -219,7 +219,7 @@ input:focus{
   </button>
  </form>
 
- <p style="text-align:center;margin:14px 0 0;font-size:13px"><a href="reset.html" style="text-decoration:underline">Mot de passe oublié ?</a></p>
+ <p hidden style="text-align:center;margin:14px 0 0;font-size:13px"><a href="reset.html" style="text-decoration:underline">Mot de passe oublié ?</a></p>
 
  <div class="notice" id="notice" role="status"></div>
 
@@ -267,12 +267,10 @@ function setMode(next){
  $('formSubtitle').textContent=
   mode==='login'
    ?'Connecte-toi avec ton pseudo et ton mot de passe.'
-   :'Crée ton compte avec un pseudo, un e-mail et un mot de passe.';
+   :'Crée ton compte avec un pseudo et un mot de passe.';
 
  $('submitBtn').textContent=
   mode==='login'?'Se connecter ↗':'Créer mon compte ↗';
-
- $('email').required=mode==='signup';
 
  $('password').autocomplete=
   mode==='login'?'current-password':'new-password';
@@ -383,11 +381,11 @@ $('authForm').addEventListener('submit',async event=>{
    if(!birth) throw new Error('Indique ta date de naissance.');
    if(new Date(birth)>limit) throw new Error('Sociax est réservé aux 15 ans et plus.');
    if(isEmail(pseudo.trim())) throw new Error('Choisis un pseudo, et mets ton e-mail dans le champ E-mail.');
-   if(!isEmail(realEmail)||realEmail.toLowerCase().endsWith('@hackerconnect.app')) throw new Error('Indique une adresse e-mail valide.');
+   if(realEmail&&!isEmail(realEmail)) throw new Error('Adresse e-mail invalide.');
   }
   const email=mode==='login'&&isEmail(pseudo.trim())
    ?pseudo.trim()
-   :mode==='signup'?realEmail:await pseudoEmail(pseudo);
+   :realEmail||await pseudoEmail(pseudo);
 
   if(mode==='login'){
    const {data,error}=await db.auth.signInWithPassword({
@@ -414,7 +412,7 @@ $('authForm').addEventListener('submit',async event=>{
     await finishAuth(data.user);
    }else{
     showNotice(
-     'Ouvre le lien envoyé à '+email+' pour activer ton compte (regarde aussi les spams). Ensuite, connecte-toi avec cet e-mail.',
+     'Compte créé. Si une confirmation est demandée, termine cette étape avant de te connecter.',
      'ok'
     );
    }
@@ -433,10 +431,6 @@ $('authForm').addEventListener('submit',async event=>{
 
   if(/Password should be at least|password.*characters/i.test(message)){
    message='Supabase refuse ce mot de passe selon les règles configurées sur le serveur.';
-  }
-
-  if(/Email not confirmed/i.test(message)){
-   message='Ouvre d’abord le lien reçu par e-mail pour activer ton compte.';
   }
 
   if(/Database error saving new user/i.test(message)){
