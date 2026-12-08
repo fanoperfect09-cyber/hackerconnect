@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+ <link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/fv-192.png">
+<meta name="theme-color" content="#05070D">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#05070D">
+<title>Paramètres · Sociax</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--bg:#090807;--panel:#151411;--line:#292720;--green:#e4b125;--cyan:#e9c04e;--muted:#b5a883;--white:#f7f6f2}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 20% -10%,#24211c 0,transparent 36%),var(--bg);color:var(--white);font:15px/1.5 Inter,system-ui,Arial,sans-serif}
+a{text-decoration:none;color:inherit}button,input,textarea{font:inherit}
+header{position:sticky;top:0;z-index:5;background:#090807eF;backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}
+.top{max-width:1100px;margin:auto;padding:13px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px}.logo{font-size:19px;font-weight:900;letter-spacing:.5px}.logo span{color:var(--cyan)}.logo b{color:var(--green)}
+nav{display:flex;gap:7px;overflow:auto;scrollbar-width:none}nav a{white-space:nowrap;padding:8px 11px;border:1px solid transparent;border-radius:10px;color:var(--muted);font-size:13px}nav a.active,nav a:hover{color:var(--green);border-color:#4e4223;background:#171612}
+main{max-width:780px;margin:28px auto;padding:0 16px 70px}.eyebrow{color:var(--green);font-size:11px;letter-spacing:2px;text-transform:uppercase;font-weight:800}.card{background:linear-gradient(145deg,#151411,#0d0c0a);border:1px solid var(--line);border-radius:18px;padding:19px;margin-bottom:16px;box-shadow:0 12px 35px #0003}
+.profilehead{display:flex;align-items:center;gap:16px}.avatar{width:82px;height:82px;object-fit:cover;border-radius:50%;display:grid;place-items:center;background:#292720;border:2px solid #65552d;color:var(--green);font-size:30px;font-weight:900;flex:none}.name{font-size:25px;font-weight:900;overflow-wrap:anywhere}.muted{color:var(--muted)}.bio{white-space:pre-wrap;overflow-wrap:anywhere;margin-top:17px;color:#d8d2bf}
+label{display:block;font-size:13px;color:#d4ccb7;margin:13px 0 6px}input,textarea{width:100%;background:#0c0b09;color:var(--white);border:1px solid #483d20;border-radius:11px;padding:12px;outline:none}input:focus,textarea:focus{border-color:var(--green);box-shadow:0 0 0 3px #e4b12516}textarea{resize:vertical;min-height:95px}
+.btn{border:1px solid #554826;background:#1b1915;color:var(--green);padding:10px 14px;border-radius:10px;font-weight:750;cursor:pointer}.btn.primary{background:var(--green);color:#0b0a08;border-color:var(--green)}.btn:disabled{opacity:.5;cursor:not-allowed}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:16px}.skills{display:flex;gap:7px;flex-wrap:wrap;margin-top:13px}.tag{font-size:12px;color:var(--cyan);border:1px solid #4b3f21;background:#14120f;border-radius:20px;padding:5px 10px}.status{font-size:13px;color:var(--muted);margin-top:12px}.hidden{display:none!important}.sectiontitle{font-size:17px;margin:0 0 8px}
+@media(max-width:600px){.top{align-items:flex-start;flex-direction:column}.top nav{width:100%}.profilehead{align-items:flex-start}.avatar{width:68px;height:68px}.name{font-size:22px}}
+</style>
+<style>
+.hero{padding:0;overflow:hidden}.cover{position:relative;height:140px;background:var(--sx-grad,linear-gradient(120deg,#22D3EE,#3B82F6));background-size:cover;background-position:center}
+.cover button{position:absolute;right:12px;top:12px}
+.herobody{padding:0 19px 19px;margin-top:-44px;position:relative}
+.setavatar{position:relative;width:96px;height:96px}.setavatar .avatar{width:96px;height:96px;overflow:hidden;font-size:36px;border:3px solid #05070D!important}.setavatar .avatar img{width:100%;height:100%;object-fit:cover;display:block}
+.camera{position:absolute;right:-4px;bottom:-4px;width:34px;height:34px;border-radius:50%;padding:0;display:grid;place-items:center;background:var(--sx-grad);border:2px solid #05070D;color:#03101a;cursor:pointer}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:16px}.stat{text-align:center;padding:10px 4px;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.04)}.stat b{display:block;font-size:20px;font-family:var(--sx-font-title,inherit)}.stat span{font-size:11px;color:var(--muted)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:13px 0;border-top:1px solid var(--line)}.row:first-of-type{border-top:0}.row small{display:block;color:var(--muted);font-size:12px}
+.sw{appearance:none;-webkit-appearance:none;width:48px!important;height:28px;flex:none;border-radius:99px;background:#2a3350!important;border:0!important;position:relative;cursor:pointer;padding:0;transition:background .2s}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .2s}.sw:checked{background:var(--sx-cyan,#22D3EE)!important;border-color:transparent!important}.sw:checked::after{transform:translateX(20px)}
+.swatches{display:flex;gap:12px;flex-wrap:wrap;margin-top:6px}.swatch{width:44px;height:44px;border-radius:50%;border:3px solid transparent;cursor:pointer;padding:0}.swatch[aria-pressed=true]{border-color:#fff;box-shadow:0 0 0 2px #05070D inset}
+.danger{border-color:#7a2b3a!important}.btn.warn{border-color:#a14a2c;color:#ffb38a}.btn.del{background:#c23a52;border-color:#c23a52;color:#fff}
+.sx-hidden{display:none!important}.pill{display:inline-block;font-size:12px;padding:3px 9px;border-radius:99px;border:1px solid var(--line);color:var(--muted)}
+.cropper{position:fixed;inset:0;z-index:100020;display:grid;place-items:center;padding:16px;background:rgba(5,7,13,.94)}.cropper>div{width:100%;max-width:380px;background:#0A1230;border:1px solid var(--line);border-radius:22px;padding:18px}
+.cropwrap{position:relative;margin:12px auto;overflow:hidden;border-radius:14px;touch-action:none;cursor:grab;background:#000}.cropwrap canvas{display:block;width:100%;height:100%}
+.cropmask{position:absolute;inset:0;pointer-events:none}.cropmask.round{border-radius:50%;box-shadow:0 0 0 999px rgba(5,7,13,.62)}
+input[type=range]{padding:0;border:0;background:none;accent-color:#22D3EE}
+@media(max-width:420px){.stats{grid-template-columns:repeat(2,1fr)}}
+</style>
+<link rel="stylesheet" href="/sociax.css">
+</head>
+<body>
+<header><div class="top">
+<a class="logo" href="index.html"><svg width="30" height="30" viewBox="0 0 100 100" aria-hidden="true" style="vertical-align:middle;margin-right:8px"><defs><linearGradient id="sxg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22D3EE"/><stop offset="1" stop-color="#3B82F6"/></linearGradient></defs><rect width="100" height="100" rx="26" fill="#0A1230" stroke="url(#sxg)" stroke-width="4"/><path d="M66 32c-4-6-11-9-18-9-11 0-19 6-19 15 0 21 40 8 40 29 0 9-8 14-20 14-9 0-17-4-21-11" fill="none" stroke="url(#sxg)" stroke-width="10" stroke-linecap="round"/></svg>Soci<span>ax</span></a>
+<nav><a href="index.html">Accueil</a><a href="messages.html">Messages</a><a href="members.html">Membres</a><a href="chat.html">Chat</a><a href="profile.html">Profil</a></nav>
+</div></header>
+<main>
+<div class="eyebrow">Mon compte</div>
+<h1 style="font-size:clamp(27px,5vw,36px);margin:4px 0 18px">Paramètres</h1>
+
+<section class="card hero">
+<div class="cover" id="cover"><button class="btn" id="coverPick" type="button">📷 Bannière</button></div>
+<div class="herobody">
+<div class="setavatar"><div class="avatar" id="avPreview">?</div><button class="camera" id="avPick" type="button" aria-label="Changer la photo de profil"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button></div>
+<div class="name" id="heroName" style="margin-top:10px">…</div>
+<div class="muted" id="heroSince" style="font-size:12px"></div>
+<label for="statusText">Statut (affiché sur ton profil)</label>
+<div style="display:flex;gap:8px"><input id="statusText" maxlength="80" placeholder="Ex : 🎧 En train d'apprendre l'espagnol"><button class="btn primary" id="statusSave" type="button">OK</button></div>
+<div class="actions" style="margin-top:12px"><button class="btn" id="avRemove" type="button">Retirer la photo</button><button class="btn" id="coverRemove" type="button">Retirer la bannière</button><a class="btn" href="profile.html">Modifier pseudo et bio</a></div>
+<div class="stats" id="stats"><div class="stat"><b>–</b><span>Publications</span></div><div class="stat"><b>–</b><span>Abonnés</span></div><div class="stat"><b>–</b><span>Abonnements</span></div><div class="stat"><b>–</b><span>J'aime reçus</span></div></div>
+<div class="status" id="avStatus" role="status"></div>
+</div>
+<input id="avFile" type="file" accept="image/*" class="sx-hidden">
+<input id="coverFile" type="file" accept="image/*" class="sx-hidden">
+</section>
+
+<section class="card">
+<h2 class="sectiontitle">Apparence</h2>
+<p class="muted" style="margin:0">Choisis la couleur de ton Sociax. Elle ne change que ton affichage.</p>
+<div class="swatches" id="swatches" role="group" aria-label="Couleur"></div>
+</section>
+
+<section class="card">
+<h2 class="sectiontitle">Confidentialité</h2>
+<div class="row"><div>Masquer mes abonnés et abonnements<small>Les autres ne voient plus tes compteurs sur ton profil.</small></div><input type="checkbox" class="sw" id="hideCounts" aria-label="Masquer mes abonnés et abonnements"></div>
+<div class="row"><div>Appels audio<small>Autoriser les membres à t'appeler.</small></div><input type="checkbox" class="sw" id="okA" aria-label="Appels audio"></div>
+<div class="row"><div>Appels vidéo<small>Autoriser les appels avec caméra.</small></div><input type="checkbox" class="sw" id="okV" aria-label="Appels vidéo"></div>
+<div class="status" id="privStatus" role="status"></div>
+</section>
+
+<section class="card">
+<h2 class="sectiontitle">Notifications</h2>
+<div class="row"><div>Notifications sur cet appareil<small id="pushInfo">Messages et appels, même quand Sociax est fermé.</small></div><span class="pill" id="pushState">…</span></div>
+<div class="actions" style="margin-top:4px"><button class="btn primary" id="pushOn" type="button">Activer</button><button class="btn" id="pushOff" type="button">Désactiver ici</button></div>
+<div class="status" id="pushStatus" role="status"></div>
+</section>
+
+<section class="card"><h2 class="sectiontitle">Langue de traduction</h2><p class="muted">Les messages des autres seront traduits dans cette langue.</p><div id="sxlang"></div></section>
+
+<section class="card">
+<h2 class="sectiontitle">Inviter des amis</h2>
+<p class="muted" style="margin:0">Partage ton profil et fais grandir ton réseau.</p>
+<div class="actions"><button class="btn primary" id="shareProfile" type="button">Partager mon profil</button><button class="btn" id="copyProfile" type="button">Copier le lien</button></div>
+<div class="status" id="shareStatus" role="status"></div>
+</section>
+
+<section class="card">
+<h2 class="sectiontitle">Sécurité</h2>
+<label for="pw0">Mot de passe actuel</label><input id="pw0" type="password" autocomplete="current-password">
+<label for="pw1">Nouveau mot de passe (8 caractères minimum)</label><input id="pw1" type="password" autocomplete="new-password" minlength="8">
+<label for="pw2">Confirme le nouveau mot de passe</label><input id="pw2" type="password" autocomplete="new-password">
+<div class="actions"><button class="btn primary" id="pwSave" type="button">Changer le mot de passe</button></div>
+<div class="status" id="pwStatus" role="status"></div>
+<div class="actions" style="margin-top:20px"><button class="btn" id="logout" type="button">Se déconnecter</button><button class="btn" id="logoutOthers" type="button">Déconnecter mes autres appareils</button></div>
+<div class="status" id="sessStatus" role="status"></div>
+</section>
+
+<section class="card">
+<h2 class="sectiontitle">Mes données</h2>
+<p class="muted" style="margin:0">Télécharge une copie de ton profil, de tes publications et de tes abonnements.</p>
+<div class="actions"><button class="btn" id="export" type="button">Télécharger mes données</button></div>
+<div class="status" id="exportStatus" role="status"></div>
+</section>
+
+<section class="card danger">
+<h2 class="sectiontitle">Zone sensible</h2>
+<div class="row"><div>Désactiver mon compte<small>Ton profil et tes publications sont masqués pour tout le monde. Tu les retrouves en te reconnectant.</small></div><button class="btn warn" id="deactivate" type="button">Désactiver</button></div>
+<div class="row"><div>Supprimer définitivement<small>Profil, publications, messages et photos sont effacés. Impossible à annuler.</small></div><button class="btn del" id="delete" type="button">Supprimer</button></div>
+<div id="delBox" class="sx-hidden">
+<label for="delPw">Ton mot de passe</label><input id="delPw" type="password" autocomplete="current-password">
+<label for="delConfirm">Pour confirmer, écris <b>SUPPRIMER</b></label><input id="delConfirm" autocomplete="off" autocapitalize="characters">
+<div class="actions"><button class="btn del" id="delGo" type="button" disabled>Supprimer mon compte pour toujours</button><button class="btn" id="delCancel" type="button">Annuler</button></div>
+</div>
+<div class="status" id="dangerStatus" role="status"></div>
+</section>
+</main>
+<script src="/common.js"></script>
+<script src="/calls.js"></script>
+<script>
+const sb=window.SX.db;const $=id=>document.getElementById(id);
+let user=null,profile=null;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const say=(id,t)=>{$(id).textContent=t};
+const nowIso=()=>new Date().toISOString();
+const COLS='id,pseudo,avatar,avatar_url,cover_url,status_text,hide_follow_counts,calls_audio,calls_video,created_at';
+
+/* ---------- Photo et bannière ---------- */
+function paintMedia(){
+ const p=profile||{},box=$('avPreview');
+ if(p.avatar_url)box.innerHTML='<img alt="Ta photo de profil" src="'+esc(p.avatar_url)+'">';
+ else box.textContent=p.avatar||(p.pseudo||'?').trim().slice(0,1).toUpperCase();
+ $('cover').style.backgroundImage=p.cover_url?'url("'+p.cover_url.replace(/"/g,'%22')+'")':'';
+ $('avRemove').disabled=!p.avatar_url;$('coverRemove').disabled=!p.cover_url;
+ $('heroName').textContent=p.pseudo||'Membre';
+ $('heroSince').textContent=p.created_at?'Membre depuis '+new Date(p.created_at).toLocaleDateString('fr-FR',{month:'long',year:'numeric'}):'';
+}
+
+/* Recadrage : glisser pour placer, curseur pour zoomer */
+function cropper(file,aspect,outW){
+ return new Promise((ok,ko)=>{
+  const url=URL.createObjectURL(file),img=new Image();
+  img.onerror=()=>{URL.revokeObjectURL(url);ko(new Error('Image illisible'))};
+  img.onload=()=>{
+   const vw=Math.min(320,innerWidth-70),vh=Math.round(vw/aspect);
+   const m=document.createElement('div');m.className='cropper';
+   m.innerHTML='<div><b>Recadrer</b><div class="cropwrap" style="width:'+vw+'px;height:'+vh+'px"><canvas width="'+vw+'" height="'+vh+'"></canvas><div class="cropmask'+(aspect===1?' round':'')+'"></div></div><input type="range" min="1" max="3" step="0.01" value="1" aria-label="Zoom" style="width:100%"><div class="actions"><button class="btn primary" data-a="ok" type="button">Valider</button><button class="btn" data-a="no" type="button">Annuler</button></div></div>';
+   document.body.append(m);
+   const cv=m.querySelector('canvas'),ctx=cv.getContext('2d'),rg=m.querySelector('input'),wrap=m.querySelector('.cropwrap');
+   const base=Math.max(vw/img.width,vh/img.height);let z=1,ox=(vw-img.width*base)/2,oy=(vh-img.height*base)/2;
+   const clamp=()=>{const s=base*z;ox=Math.min(0,Math.max(vw-img.width*s,ox));oy=Math.min(0,Math.max(vh-img.height*s,oy))};
+   const draw=()=>{clamp();ctx.clearRect(0,0,vw,vh);ctx.drawImage(img,ox,oy,img.width*base*z,img.height*base*z)};
+   draw();
+   rg.oninput=()=>{const cx=(vw/2-ox)/(base*z),cy=(vh/2-oy)/(base*z);z=+rg.value;ox=vw/2-cx*base*z;oy=vh/2-cy*base*z;draw()};
+   let drag=null;
+   wrap.onpointerdown=e=>{drag={x:e.clientX-ox,y:e.clientY-oy};wrap.setPointerCapture(e.pointerId);wrap.style.cursor='grabbing'};
+   wrap.onpointermove=e=>{if(!drag)return;ox=e.clientX-drag.x;oy=e.clientY-drag.y;draw()};
+   wrap.onpointerup=wrap.onpointercancel=()=>{drag=null;wrap.style.cursor='grab'};
+   const close=()=>{m.remove();URL.revokeObjectURL(url)};
+   m.querySelector('[data-a=no]').onclick=()=>{close();ko(new Error('annulé'))};
+   m.querySelector('[data-a=ok]').onclick=()=>{
+    const out=document.createElement('canvas'),k=outW/vw;out.width=outW;out.height=Math.round(outW/aspect);
+    out.getContext('2d').drawImage(img,ox*k,oy*k,img.width*base*z*k,img.height*base*z*k);
+    out.toBlob(b=>{close();b?ok(b):ko(new Error('Conversion impossible'))},'image/jpeg',.88);
+   };
+  };
+  img.src=url;
+ });
+}
+async function upload(kind,file){
+ const cfg=kind==='avatar'?{aspect:1,w:512,col:'avatar_url',name:'avatar.jpg'}:{aspect:3,w:1200,col:'cover_url',name:'cover.jpg'};
+ if(!file.type.startsWith('image/')){say('avStatus','Choisis une image.');return}
+ say('avStatus','');
+ let blob;try{blob=await cropper(file,cfg.aspect,cfg.w)}catch(e){return}
+ say('avStatus','Envoi…');
+ try{
+  const path=user.id+'/'+cfg.name;
+  const up=await sb.storage.from('avatars').upload(path,blob,{upsert:true,contentType:'image/jpeg',cacheControl:'3600'});
+  if(up.error)throw up.error;
+  const url=sb.storage.from('avatars').getPublicUrl(path).data.publicUrl+'?v='+Date.now();
+  const r=await sb.from('profiles').update({[cfg.col]:url,updated_at:nowIso()}).eq('id',user.id);
+  if(r.error)throw r.error;
+  profile[cfg.col]=url;paintMedia();say('avStatus','Enregistré.');
+ }catch(err){say('avStatus','Impossible : '+(err.message||err))}
+}
+async function removeMedia(kind){
+ const col=kind==='avatar'?'avatar_url':'cover_url',name=kind==='avatar'?'avatar.jpg':'cover.jpg';
+ say('avStatus','Suppression…');
+ try{
+  await sb.storage.from('avatars').remove([user.id+'/'+name]);
+  const r=await sb.from('profiles').update({[col]:null}).eq('id',user.id);
+  if(r.error)throw r.error;
+  profile[col]=null;paintMedia();say('avStatus','Retirée.');
+ }catch(err){say('avStatus','Impossible : '+(err.message||err))}
+}
+$('avPick').onclick=()=>$('avFile').click();$('coverPick').onclick=()=>$('coverFile').click();
+$('avFile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)upload('avatar',f)};
+$('coverFile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)upload('cover',f)};
+$('avRemove').onclick=()=>removeMedia('avatar');$('coverRemove').onclick=()=>removeMedia('cover');
+
+/* Statut */
+$('statusSave').onclick=async()=>{
+ const t=$('statusText').value.trim().slice(0,80);
+ const r=await sb.from('profiles').update({status_text:t||null,updated_at:nowIso()}).eq('id',user.id);
+ say('avStatus',r.error?'Impossible : '+r.error.message:'Statut enregistré.');
+ if(!r.error)profile.status_text=t;
+};
+
+/* Statistiques */
+async function stats(){
+ const head=(t,c,v)=>sb.from(t).select('*',{count:'exact',head:true}).eq(c,v);
+ const [a,b,c,posts]=await Promise.all([head('posts','author_id',user.id),head('follows','following_id',user.id),head('follows','follower_id',user.id),sb.from('posts').select('id').eq('author_id',user.id).limit(500)]);
+ let likes=0;const ids=(posts.data||[]).map(x=>x.id);
+ if(ids.length){const l=await sb.from('likes').select('*',{count:'exact',head:true}).in('post_id',ids);likes=l.count||0}
+ const v=[a.count,b.count,c.count,likes];
+ document.querySelectorAll('#stats .stat b').forEach((n,i)=>n.textContent=v[i]??'–');
+}
+
+/* Apparence */
+const ACCENTS=[['cyan','#22D3EE','#3B82F6','Cyan'],['violet','#A78BFA','#7C3AED','Violet'],['rose','#FB7185','#E11D48','Rose'],['or','#FBBF24','#F59E0B','Or'],['vert','#34D399','#10B981','Vert']];
+function drawSwatches(){
+ let cur='cyan';try{cur=localStorage.getItem('sx_accent')||'cyan'}catch(e){}
+ $('swatches').replaceChildren(...ACCENTS.map(([k,a,b,n])=>{
+  const s=document.createElement('button');s.type='button';s.className='swatch';s.title=n;s.setAttribute('aria-label',n);
+  s.style.background='linear-gradient(120deg,'+a+','+b+')';s.setAttribute('aria-pressed',String(k===cur));
+  s.onclick=()=>{try{localStorage.setItem('sx_accent',k)}catch(e){}SX.applyAccent&&SX.applyAccent();drawSwatches()};
+  return s;
+ }));
+}
+
+/* Confidentialité */
+$('hideCounts').onchange=async()=>{
+ const r=await sb.from('profiles').update({hide_follow_counts:$('hideCounts').checked}).eq('id',user.id);
+ if(r.error){$('hideCounts').checked=!$('hideCounts').checked;say('privStatus','Enregistrement impossible.')}else say('privStatus','Enregistré.');
+};
+for(const [id,col] of [['okA','calls_audio'],['okV','calls_video']]){
+ $(id).onchange=async()=>{
+  const r=await sb.from('profiles').update({[col]:$(id).checked}).eq('id',user.id);
+  if(r.error){$(id).checked=!$(id).checked;say('privStatus','Enregistrement impossible.')}else say('privStatus','Enregistré.');
+ };
+}
+
+/* Notifications */
+async function pushRefresh(){
+ const ok='serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
+ if(!ok){$('pushState').textContent='Non disponible';$('pushOn').disabled=$('pushOff').disabled=true;
+  if(/iPhone|iPad|iPod/.test(navigator.userAgent))say('pushStatus',"Sur iPhone : ajoute Sociax à l'écran d'accueil (Partager, puis « Sur l'écran d'accueil ») et ouvre-le depuis l'icône.");return}
+ let sub=null;try{const reg=await navigator.serviceWorker.getRegistration('/');sub=reg&&await reg.pushManager.getSubscription()}catch(e){}
+ const on=Notification.permission==='granted'&&!!sub;
+ $('pushState').textContent=Notification.permission==='denied'?'Bloquées':on?'Activées ✓':'Désactivées';
+ $('pushOn').disabled=on||Notification.permission==='denied';$('pushOff').disabled=!sub;
+ if(Notification.permission==='denied')say('pushStatus',"Les notifications sont bloquées dans les réglages de ton navigateur pour ce site.");
+}
+$('pushOn').onclick=()=>{document.getElementById('hc-notification-bell')?.click();say('pushStatus',"Dans le panneau de la cloche, touche « Activer les notifications ».");setTimeout(pushRefresh,6000)};
+$('pushOff').onclick=async()=>{
+ try{
+  const reg=await navigator.serviceWorker.getRegistration('/'),sub=reg&&await reg.pushManager.getSubscription();
+  if(sub){await sb.from('push_subscriptions').delete().eq('endpoint',sub.endpoint);await sub.unsubscribe()}
+  say('pushStatus','Notifications désactivées sur cet appareil.');
+ }catch(err){say('pushStatus','Impossible : '+(err.message||err))}
+ pushRefresh();
+};
+
+/* Partage du profil */
+const profileLink=()=>location.origin+'/profile.html?user='+encodeURIComponent(user.id);
+$('copyProfile').onclick=async()=>{try{await navigator.clipboard.writeText(profileLink());say('shareStatus','Lien copié.')}catch(e){say('shareStatus',profileLink())}};
+$('shareProfile').onclick=async()=>{
+ if(navigator.share){try{await navigator.share({title:'Sociax',text:'Retrouve-moi sur Sociax',url:profileLink()})}catch(e){}}
+ else $('copyProfile').click();
+};
+
+/* Sécurité */
+async function verify(pw){
+ if(!pw)return 'Entre ton mot de passe.';
+ const {error}=await sb.auth.signInWithPassword({email:user.email,password:pw});
+ return error?'Mot de passe incorrect.':null;
+}
+$('pwSave').onclick=async()=>{
+ const a=$('pw1').value,b=$('pw2').value;
+ if(a.length<8){say('pwStatus','8 caractères minimum.');return}
+ if(a!==b){say('pwStatus','Les deux nouveaux mots de passe sont différents.');return}
+ $('pwSave').disabled=true;say('pwStatus','Vérification…');
+ const bad=await verify($('pw0').value);
+ if(bad){say('pwStatus',bad);$('pwSave').disabled=false;return}
+ const {error}=await sb.auth.updateUser({password:a});
+ if(error)say('pwStatus','Impossible : '+error.message);
+ else{await sb.auth.signOut({scope:'others'}).catch(()=>{});say('pwStatus','Mot de passe modifié. Tes autres appareils ont été déconnectés.');$('pw0').value=$('pw1').value=$('pw2').value=''}
+ $('pwSave').disabled=false;
+};
+$('logout').onclick=async()=>{await sb.auth.signOut({scope:'local'});location.href='login.html'};
+$('logoutOthers').onclick=async()=>{
+ const {error}=await sb.auth.signOut({scope:'others'});
+ say('sessStatus',error?'Impossible : '+error.message:'Tes autres appareils sont déconnectés.');
+};
+
+/* Export */
+$('export').onclick=async()=>{
+ $('export').disabled=true;say('exportStatus','Préparation…');
+ try{
+  const get=async(t,col)=>{const r=await sb.from(t).select('*').eq(col,user.id);return r.error?{erreur:r.error.message}:r.data};
+  const out={exporte_le:nowIso(),email:user.email,profil:profile,publications:await get('posts','author_id'),abonnes:await get('follows','following_id'),abonnements:await get('follows','follower_id')};
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(out,null,2)],{type:'application/json'}));
+  a.download='sociax-mes-donnees.json';document.body.append(a);a.click();a.remove();
+  say('exportStatus','Fichier téléchargé.');
+ }catch(err){say('exportStatus','Impossible : '+(err.message||err))}
+ finally{$('export').disabled=false}
+};
+
+/* Désactivation */
+$('deactivate').onclick=async()=>{
+ if(!confirm("Désactiver ton compte ? Il sera masqué jusqu'à ta prochaine connexion."))return;
+ $('deactivate').disabled=true;say('dangerStatus','Désactivation…');
+ const {error}=await sb.rpc('sx_deactivate_account');
+ if(error){say('dangerStatus','Impossible : '+error.message);$('deactivate').disabled=false;return}
+ await sb.auth.signOut();location.href='login.html';
+};
+
+/* Suppression définitive */
+$('delete').onclick=()=>{$('delBox').classList.remove('sx-hidden');$('delPw').focus()};
+$('delCancel').onclick=()=>{$('delBox').classList.add('sx-hidden');$('delConfirm').value=$('delPw').value='';$('delGo').disabled=true};
+$('delConfirm').oninput=()=>{$('delGo').disabled=$('delConfirm').value.trim().toUpperCase()!=='SUPPRIMER'};
+async function wipe(bucket){
+ const walk=async prefix=>{
+  const {data}=await sb.storage.from(bucket).list(prefix,{limit:1000});let files=[];
+  for(const o of data||[]){o.id?files.push(prefix+'/'+o.name):files.push(...await walk(prefix+'/'+o.name))}
+  return files;
+ };
+ const files=await walk(user.id);
+ for(let i=0;i<files.length;i+=100)await sb.storage.from(bucket).remove(files.slice(i,i+100));
+}
+$('delGo').onclick=async()=>{
+ $('delGo').disabled=true;say('dangerStatus','Vérification…');
+ const bad=await verify($('delPw').value);
+ if(bad){say('dangerStatus',bad);$('delGo').disabled=false;return}
+ say('dangerStatus','Suppression en cours…');
+ try{
+  await wipe('avatars').catch(()=>{});await wipe('post-media').catch(()=>{});
+  const {error}=await sb.rpc('sx_delete_account');
+  if(error)throw error;
+  await sb.auth.signOut().catch(()=>{});location.href='login.html';
+ }catch(err){say('dangerStatus','Suppression impossible : '+(err.message||err));$('delGo').disabled=false}
+};
+
+async function init(){
+ const {data:{session}}=await sb.auth.getSession();
+ if(!session){location.href='login.html';return}
+ user=session.user;
+ const r=await sb.from('profiles').select(COLS).eq('id',user.id).maybeSingle();
+ if(r.error){document.querySelector('main').insertAdjacentHTML('afterbegin','<div class="card">Base pas encore à jour : exécute d\'abord le script SQL 20261209_parametres_compte.sql. ('+esc(r.error.message)+')</div>');return}
+ profile=r.data||{id:user.id};
+ $('okA').checked=!!profile.calls_audio;$('okV').checked=!!profile.calls_video;$('hideCounts').checked=!!profile.hide_follow_counts;
+ $('statusText').value=profile.status_text||'';
+ paintMedia();drawSwatches();pushRefresh();stats();
+}
+init();SX.languagePicker($('sxlang'));
+</script>
+<script>
+if("serviceWorker" in navigator){window.addEventListener("load",()=>{navigator.serviceWorker.register("/sw.js").catch(e=>console.error("Erreur PWA :",e))})}
+</script>
+<script src="/notifications.js" defer></script>
+<script src="/mobile-nav.js" defer></script>
+</body>
+</html>

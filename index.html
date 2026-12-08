@@ -133,7 +133,7 @@ const ICON={
 function icon(n){const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('viewBox','0 0 24 24');s.setAttribute('aria-hidden','true');s.innerHTML=ICON[n];return s}
 function ago(d){const s=(Date.now()-new Date(d))/1000;if(!(s>=0))return '';if(s<60)return "à l'instant";if(s<3600)return Math.floor(s/60)+' min';if(s<86400)return Math.floor(s/3600)+' h';if(s<604800)return Math.floor(s/86400)+' j';return new Date(d).toLocaleDateString('fr-FR')}
 function toast(t){const e=el('div','toast',t);e.setAttribute('role','status');document.body.append(e);setTimeout(()=>e.remove(),2600)}
-function avatarEl(p){return el('span','sxav',p.avatar||(p.pseudo||'?').trim().slice(0,1).toUpperCase())}
+function avatarEl(p){const s=el('span','sxav');if(p.avatar_url){const i=document.createElement('img');i.alt='';i.src=p.avatar_url;i.loading='lazy';i.style.cssText='width:100%;height:100%;object-fit:cover;border-radius:50%';s.append(i)}else s.textContent=p.avatar||(p.pseudo||'?').trim().slice(0,1).toUpperCase();return s}
 
 let me=null,tab='foryou',passions=[],following=new Set(),pendingFile=null,seq=0;
 
@@ -145,7 +145,7 @@ async function loadMe(){
  following=new Set((f.data||[]).map(x=>x.following_id));
 }
 async function loadStories(){
- const r=await sb.from('profiles').select('id,pseudo,avatar').neq('id',me).order('created_at',{ascending:false}).limit(20);
+ const r=await sb.from('profiles').select('id,pseudo,avatar,avatar_url').is('deactivated_at',null).neq('id',me).order('created_at',{ascending:false}).limit(20);
  (r.data||[]).forEach(m=>{const a=el('a','story');a.href='profile.html?user='+encodeURIComponent(m.id);const ring=el('span','ring');ring.append(avatarEl(m));a.append(ring,el('small','',m.pseudo||'Membre'));$('stories').append(a)});
 }
 async function fetchPosts(){
@@ -172,12 +172,14 @@ async function loadFeed(){
  if(posts===null){box.replaceChildren(notice('Le fil est en cours de préparation. Reviens très bientôt.'));return}
  if(!posts.length){box.replaceChildren(notice(tab==='passions'?'Aucune publication dans tes passions pour le moment.':'Aucune publication pour le moment. Sois le premier à partager !','Créer une publication',openCompose));return}
  const ids=[...new Set(posts.map(p=>p.author_id))];
- const [pr,lk]=await Promise.all([sb.from('profiles').select('id,pseudo,avatar').in('id',ids),sb.from('likes').select('post_id,user_id').in('post_id',posts.map(p=>p.id))]);
+ const [pr,lk]=await Promise.all([sb.from('profiles').select('id,pseudo,avatar,avatar_url,deactivated_at').in('id',ids),sb.from('likes').select('post_id,user_id').in('post_id',posts.map(p=>p.id))]);
  const prof=Object.fromEntries((pr.data||[]).map(x=>[x.id,x]));
  const counts={},liked=new Set();
  (lk.data||[]).forEach(l=>{counts[l.post_id]=(counts[l.post_id]||0)+1;if(l.user_id===me)liked.add(l.post_id)});
  if(my!==seq)return;
- box.replaceChildren(...posts.map(p=>card(p,prof[p.author_id]||{},counts[p.id]||0,liked.has(p.id))));
+ const visible=posts.filter(p=>!prof[p.author_id]?.deactivated_at);
+ if(!visible.length){box.replaceChildren(notice('Aucune publication pour le moment.'));return}
+ box.replaceChildren(...visible.map(p=>card(p,prof[p.author_id]||{},counts[p.id]||0,liked.has(p.id))));
  if(location.hash.startsWith('#post-'))document.getElementById(location.hash.slice(1))?.scrollIntoView({block:'center'});
 }
 

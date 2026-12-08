@@ -34,7 +34,7 @@
   };
   const current = page === "index" ? "home" : page === "members" ? "discover"
     : (page === "messages" || page === "groupes" || page === "chat") ? "messages"
-    : page === "profile" ? "profile" : "";
+    : (page === "profile" || page === "settings") ? "profile" : "";
 
   const bar = document.createElement("nav");
   bar.id = "sx-nav";

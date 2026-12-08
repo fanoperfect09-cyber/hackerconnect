@@ -107,8 +107,42 @@
     };
   }
 
-  window.SX = { db, ready, translate, languagePicker };
+  // Compte désactivé : proposé à la reconnexion.
+  async function reactivateGate() {
+    const s = await ready;
+    if (!s) return;
+    const r = await db.from("profiles").select("deactivated_at").eq("id", s.me).maybeSingle();
+    if (r.error || !r.data?.deactivated_at) return;
+    const m = document.createElement("div");
+    m.className = "sx-modal";
+    m.innerHTML = '<div><b>Ton compte est désactivé</b><p>Il est masqué pour les autres membres. Tu veux le réactiver ?</p><button type="button" data-a="on">Réactiver mon compte</button><button type="button" data-a="off" style="background:none;border:1px solid rgba(142,201,242,.35);color:#EAF4FF">Me déconnecter</button><p role="status"></p></div>';
+    document.body.appendChild(m);
+    const status = m.querySelector("[role=status]");
+    m.querySelector("[data-a=on]").onclick = async () => {
+      const x = await db.rpc("sx_reactivate_account");
+      if (x.error) { status.textContent = "Réactivation impossible."; return; }
+      location.reload();
+    };
+    m.querySelector("[data-a=off]").onclick = async () => { await db.auth.signOut(); location.href = "/login.html"; };
+  }
+
+  // Couleur d'accent choisie dans Paramètres (stockée sur cet appareil).
+  const ACCENTS = { violet: ["#A78BFA", "#7C3AED"], rose: ["#FB7185", "#E11D48"], or: ["#FBBF24", "#F59E0B"], vert: ["#34D399", "#10B981"] };
+  function applyAccent() {
+    let k = "cyan";
+    try { k = localStorage.getItem("sx_accent") || "cyan"; } catch (e) {}
+    let tag = document.getElementById("sx-accent");
+    if (!ACCENTS[k]) { tag?.remove(); return; }
+    const [a, b] = ACCENTS[k];
+    tag ||= Object.assign(document.createElement("style"), { id: "sx-accent" });
+    tag.textContent = `:root{--sx-cyan:${a};--sx-cyan-2:${a};--sx-grad:linear-gradient(120deg,${a},${b});--g:linear-gradient(120deg,${a},${b});--green:${a};--gold:${a};--sx-glow:0 0 18px ${a}73}`;
+    document.head.appendChild(tag);
+  }
+  applyAccent();
+
+  window.SX = { db, ready, translate, languagePicker, applyAccent };
   if (!location.pathname.endsWith("login.html")) ageGate();
+  if (!location.pathname.endsWith("login.html")) reactivateGate();
 })();
 
 /* Sociax : protection des contenus. Dissuade la copie et le partage ; un site web ne peut pas bloquer les captures. */

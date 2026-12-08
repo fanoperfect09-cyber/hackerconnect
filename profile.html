@@ -65,11 +65,12 @@ const SUPABASE_KEY='sb_publishable_z8ZvDDTvzNm4YSY_b7LucA_lWeZdnep';
 const sb=window.SX?.db||window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true}});
 const $=id=>document.getElementById(id);const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let user=null,profile=null,isOwner=false;
-function avatarHtml(emoji,pseudo){return `<div class="avatar">${esc(emoji||(pseudo||'H').trim().slice(0,1).toUpperCase())}</div>`}
+function avatarHtml(emoji,pseudo,url){return `<div class="avatar" style="overflow:hidden">${url?`<img alt="" src="${esc(url)}" style="width:100%;height:100%;object-fit:cover">`:esc(emoji||(pseudo||'H').trim().slice(0,1).toUpperCase())}</div>`}
 function render(){
  const p=profile||{},pseudo=p.pseudo||'Membre';
  const skills=Array.isArray(p.skills)?p.skills:(typeof p.skills==='string'?p.skills.split(',').map(x=>x.trim()).filter(Boolean):[]);
- $('profileCard').innerHTML=`<div class="profilehead">${avatarHtml(p.avatar,pseudo)}<div><div class="eyebrow">${isOwner?'TON ESPACE':'PROFIL MEMBRE'}</div><div class="name">${esc(pseudo)}</div><div class="muted" style="font-size:12px">Membre Sociax</div></div></div><div class="bio">${esc(p.bio||'Aucune biographie pour le moment.')}</div><div class="skills">${skills.map(s=>`<span class="tag">${esc(s)}</span>`).join('')||'<span class="muted" style="font-size:12px">Aucune passion renseignée</span>'}</div>${isOwner?'<div class="actions"><button class="btn primary" id="edit">✎ Modifier mon profil</button></div>':'<div class="actions"><button class="btn primary" id="follow" disabled>…</button><a class="btn" href="messages.html?with='+encodeURIComponent(p.id)+'">✉️ Envoyer un message</a><a class="btn" href="members.html">Retour aux membres</a></div>'}`;
+ const cover=p.cover_url?`<div style="height:120px;margin:-19px -19px 14px;border-radius:18px 18px 0 0;background:#0A1230 url('${esc(p.cover_url)}') center/cover"></div>`:'';
+ $('profileCard').innerHTML=`${cover}<div class="profilehead">${avatarHtml(p.avatar,pseudo,p.avatar_url)}<div><div class="eyebrow">${isOwner?'TON ESPACE':'PROFIL MEMBRE'}</div><div class="name">${esc(pseudo)}</div><div class="muted" style="font-size:12px">${p.status_text?esc(p.status_text):'Membre Sociax'}</div></div></div><div class="bio">${esc(p.bio||'Aucune biographie pour le moment.')}</div><div class="skills">${skills.map(s=>`<span class="tag">${esc(s)}</span>`).join('')||'<span class="muted" style="font-size:12px">Aucune passion renseignée</span>'}</div>${isOwner?'<div class="actions"><button class="btn primary" id="edit">✎ Modifier mon profil</button><a class="btn" href="settings.html">⚙️ Paramètres</a></div>':'<div class="actions"><button class="btn primary" id="follow" disabled>…</button><a class="btn" href="messages.html?with='+encodeURIComponent(p.id)+'">✉️ Envoyer un message</a><a class="btn" href="members.html">Retour aux membres</a></div>'}`;
  $('profileCard').insertAdjacentHTML('beforeend','<div class="muted" id="followStats" style="margin-top:12px;font-size:13px"></div>');
  if(isOwner){$('edit').addEventListener('click',showEditor)}else{$('follow').addEventListener('click',toggleFollow)}
  loadFollows();
@@ -79,7 +80,7 @@ async function loadFollows(){
  const count=col=>sb.from('follows').select('*',{count:'exact',head:true}).eq(col,profile.id);
  const [a,b,mine]=await Promise.all([count('following_id'),count('follower_id'),sb.from('follows').select('follower_id').eq('follower_id',user.id).eq('following_id',profile.id).maybeSingle()]);
  if(a.error||b.error||mine.error){$('followStats').textContent='Abonnements indisponibles.';return}
- $('followStats').textContent=`Abonnés : ${a.count??0} · Abonnements : ${b.count??0}`;
+ $('followStats').textContent=(profile.hide_follow_counts&&!isOwner)?'':`Abonnés : ${a.count??0} · Abonnements : ${b.count??0}`;
  if(!isOwner){following=!!mine.data;const btn=$('follow');btn.textContent=following?'✓ Abonné (se désabonner)':'+ Suivre';btn.disabled=false}
 }
 async function toggleFollow(){
@@ -132,8 +133,9 @@ async function init(){
  const requested=new URLSearchParams(location.search).get('user');
  const targetId=requested||user.id;isOwner=targetId===user.id;
  // E-mail mis de côté pour le moment. Pour réactiver : if(isOwner)showEmailCard();
- const {data,error:profileError}=await sb.from('profiles').select('id,pseudo,bio,skills,avatar,created_at').eq('id',targetId).maybeSingle();
+ const {data,error:profileError}=await sb.from('profiles').select('id,pseudo,bio,skills,avatar,avatar_url,cover_url,status_text,hide_follow_counts,deactivated_at,created_at').eq('id',targetId).maybeSingle();
  if(profileError){$('profileCard').textContent='Erreur : '+profileError.message;return}
+ if(data&&data.deactivated_at&&targetId!==user.id){$('profileCard').innerHTML='<div class="muted">Ce profil est indisponible.</div>';return}
  if(!data){$('profileCard').innerHTML='<div class="muted">Ce profil est introuvable.</div>';return}
  profile=data;render();
  if(isOwner){$('editCard').classList.remove('hidden');$('editCard').classList.add('hidden')}
