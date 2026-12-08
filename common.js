@@ -1,0 +1,112 @@
+/* Sociax : vérification d'âge et traduction, partagées par toutes les pages. */
+(() => {
+  const db = window.supabase.createClient("https://fxprwvmhloiabgvrmoqu.supabase.co", "sb_publishable_z8ZvDDTvzNm4YSY_b7LucA_lWeZdnep");
+  const LANGS = { fr: "Français", en: "English", es: "Español", pt: "Português", ar: "العربية", de: "Deutsch" };
+  const done = new Map();
+  let queue = [], timer = null;
+
+  const style = document.createElement("style");
+  style.textContent = `.sx-tr{display:block;background:none!important;border:0!important;padding:2px 0!important;margin:0;font-size:11px!important;color:#8EC9F2!important;cursor:pointer;font-weight:500!important;text-align:left}
+  .sx-modal{position:fixed;inset:0;z-index:100010;display:grid;place-items:center;padding:20px;background:rgba(5,7,13,.92)}
+  .sx-modal>div{max-width:360px;width:100%;background:#0A1230;border:1px solid rgba(142,201,242,.25);border-radius:22px;padding:22px;color:#EAF4FF}
+  .sx-modal input,.sx-modal button{width:100%;box-sizing:border-box;margin-top:10px;padding:12px;border-radius:12px;font:inherit}
+  .sx-modal button{border:0;background:linear-gradient(120deg,#22D3EE,#3B82F6);color:#03101a;font-weight:800;cursor:pointer}`;
+  document.head.appendChild(style);
+
+  const ready = (async () => {
+    const { data } = await db.auth.getSession();
+    if (!data.session) return null;
+    const me = data.session.user.id;
+    const p = await db.from("profiles").select("translate_to").eq("id", me).maybeSingle();
+    return { me, lang: p.data?.translate_to || null };
+  })();
+
+  function show(job, text) {
+    const { node, original, lang } = job;
+    if (!node.isConnected || !text || text.trim() === original.trim()) return;
+    node.textContent = text;
+    node.dir = lang === "ar" ? "rtl" : "auto";
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "sx-tr"; b.textContent = "Traduit automatiquement · voir l'original";
+    let translated = true;
+    b.onclick = e => {
+      e.preventDefault(); e.stopPropagation();
+      translated = !translated;
+      node.textContent = translated ? text : original;
+      b.textContent = translated ? "Traduit automatiquement · voir l'original" : "Voir la traduction";
+    };
+    node.after(b);
+  }
+
+  async function flush() {
+    timer = null;
+    const jobs = queue; queue = [];
+    const groups = {};
+    for (const j of jobs) (groups[j.kind + "|" + j.lang] ||= []).push(j);
+    for (const list of Object.values(groups)) {
+      for (let i = 0; i < list.length; i += 20) {
+        const part = list.slice(i, i + 20);
+        const { data, error } = await db.functions.invoke("translate", { body: { kind: part[0].kind, target: part[0].lang, ids: part.map(j => j.id) } });
+        if (error) { console.warn("Traduction indisponible", error); return; }
+        for (const j of part) {
+          const t = data?.translations?.[j.id];
+          if (t) { done.set(j.key, t); show(j, t); }
+        }
+      }
+    }
+  }
+
+  async function translate(kind, id, node, original) {
+    const s = await ready;
+    if (!s?.lang || !original?.trim()) return;
+    const job = { kind, id, node, original, lang: s.lang, key: kind + id + s.lang };
+    if (done.has(job.key)) { queueMicrotask(() => show(job, done.get(job.key))); return; }
+    queue.push(job);
+    timer ||= setTimeout(flush, 200);
+  }
+
+  async function setLang(lang) {
+    const s = await ready;
+    if (!s) return;
+    const r = await db.from("profiles").update({ translate_to: lang || null }).eq("id", s.me);
+    if (r.error) throw r.error;
+    location.reload();
+  }
+
+  async function languagePicker(container) {
+    const s = await ready;
+    if (!s || !container) return;
+    const sel = document.createElement("select");
+    sel.setAttribute("aria-label", "Traduire les messages en");
+    sel.style.cssText = "width:100%;padding:11px;border-radius:12px;margin:4px 0 10px";
+    sel.append(new Option("🌐 Traduction désactivée", ""));
+    for (const [k, v] of Object.entries(LANGS)) sel.append(new Option("🌐 Traduire en " + v, k));
+    sel.value = s.lang || "";
+    sel.onchange = () => setLang(sel.value).catch(() => alert("Impossible d'enregistrer la langue."));
+    container.append(sel);
+  }
+
+  // Date de naissance : demandée une fois, jamais affichée.
+  async function ageGate() {
+    const s = await ready;
+    if (!s) return;
+    const r = await db.from("user_private_settings").select("user_id").eq("user_id", s.me).maybeSingle();
+    if (r.error || r.data) return;
+    const m = document.createElement("div");
+    m.className = "sx-modal";
+    m.innerHTML = '<div><b>Ta date de naissance</b><p>Elle reste privée, sert à protéger les mineurs et ne peut plus être modifiée ensuite.</p><input type="date" aria-label="Date de naissance"><button type="button">Valider</button><p role="status"></p></div>';
+    document.body.appendChild(m);
+    const input = m.querySelector("input"), status = m.querySelector("[role=status]");
+    m.querySelector("button").onclick = async () => {
+      if (!input.value) { status.textContent = "Choisis ta date de naissance."; return; }
+      const limit = new Date(); limit.setFullYear(limit.getFullYear() - 15);
+      if (new Date(input.value) > limit) { status.textContent = "Sociax est réservé aux 15 ans et plus."; setTimeout(async () => { await db.auth.signOut(); location.href = "/index.html"; }, 2500); return; }
+      const x = await db.from("user_private_settings").insert({ user_id: s.me, birth_date: input.value });
+      if (x.error) { status.textContent = "Enregistrement impossible. Vérifie la date."; return; }
+      location.reload();
+    };
+  }
+
+  window.SX = { db, ready, translate, languagePicker };
+  if (!location.pathname.endsWith("login.html")) ageGate();
+})();

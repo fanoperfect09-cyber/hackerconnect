@@ -175,7 +175,7 @@ input:focus{
   et pratique les langues ensemble.
  </p>
  <div class="tags">
-  <span>◉ Pseudo uniquement</span>
+  <span>◉ Pseudo ou e-mail</span>
   <span>⌁ Chat communautaire</span>
   <span>✉ Messages privés</span>
  </div>
@@ -198,9 +198,16 @@ input:focus{
  </div>
 
  <form id="authForm">
-  <label for="pseudo">Pseudo</label>
+  <label for="pseudo" id="pseudoLabel">Pseudo ou e-mail</label>
   <input id="pseudo" name="pseudo" type="text"
-   autocomplete="username" placeholder="Ton pseudo" required>
+   autocomplete="username" placeholder="Ton pseudo ou ton e-mail" required>
+
+  <div id="signupFields" hidden>
+   <label for="email">E-mail (facultatif)</label>
+   <input id="email" type="email" autocomplete="email" placeholder="toi@exemple.com">
+   <label for="birth">Date de naissance (privée, 15 ans minimum)</label>
+   <input id="birth" type="date">
+  </div>
 
   <label for="password">Mot de passe</label>
   <input id="password" name="password" type="password"
@@ -265,8 +272,13 @@ function setMode(next){
  $('password').autocomplete=
   mode==='login'?'current-password':'new-password';
 
+ $('signupFields').hidden=mode==='login';
+ $('pseudoLabel').textContent=mode==='login'?'Pseudo ou e-mail':'Pseudo';
+ $('pseudo').placeholder=mode==='login'?'Ton pseudo ou ton e-mail':'Ton pseudo';
  $('notice').className='notice';
 }
+
+const isEmail=v=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
 
 /*
  * Les anciens pseudos simples gardent leur ancienne adresse interne.
@@ -359,7 +371,18 @@ $('authForm').addEventListener('submit',async event=>{
  $('notice').className='notice';
 
  try{
-  const email=await pseudoEmail(pseudo);
+  const realEmail=mode==='signup'?$('email').value.trim():'';
+  if(mode==='signup'){
+   const birth=$('birth').value,limit=new Date();
+   limit.setFullYear(limit.getFullYear()-15);
+   if(!birth) throw new Error('Indique ta date de naissance.');
+   if(new Date(birth)>limit) throw new Error('Sociax est réservé aux 15 ans et plus.');
+   if(isEmail(pseudo.trim())) throw new Error('Choisis un pseudo, et mets ton e-mail dans le champ E-mail.');
+   if(realEmail&&!isEmail(realEmail)) throw new Error('Adresse e-mail invalide.');
+  }
+  const email=mode==='login'&&isEmail(pseudo.trim())
+   ?pseudo.trim()
+   :realEmail||await pseudoEmail(pseudo);
 
   if(mode==='login'){
    const {data,error}=await db.auth.signInWithPassword({
@@ -381,6 +404,8 @@ $('authForm').addEventListener('submit',async event=>{
    if(error) throw error;
 
    if(data.session && data.user){
+    // Si l'enregistrement échoue, la date sera redemandée sur la page suivante.
+    await db.from('user_private_settings').insert({user_id:data.user.id,birth_date:$('birth').value});
     await finishAuth(data.user);
    }else{
     showNotice(
@@ -394,7 +419,7 @@ $('authForm').addEventListener('submit',async event=>{
   let message=error?.message||'Une erreur est survenue.';
 
   if(/Invalid login credentials/i.test(message)){
-   message='Pseudo ou mot de passe incorrect.';
+   message='Identifiant ou mot de passe incorrect. Si tu t’es inscrit avec un e-mail, connecte-toi avec ton e-mail.';
   }
 
   if(/User already registered|already been registered/i.test(message)){
@@ -403,6 +428,10 @@ $('authForm').addEventListener('submit',async event=>{
 
   if(/Password should be at least|password.*characters/i.test(message)){
    message='Supabase refuse ce mot de passe selon les règles configurées sur le serveur.';
+  }
+
+  if(/Database error saving new user/i.test(message)){
+   message='Ce pseudo est déjà pris. Choisis-en un autre.';
   }
 
   showNotice(message,'error');

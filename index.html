@@ -114,6 +114,8 @@ main{padding-top:14px;padding-bottom:40px}
 
 <div class="sheet" id="sheet" hidden role="dialog" aria-modal="true"><div class="sbox" id="sbox"></div></div>
 
+<script src="/common.js"></script>
+<script src="/calls.js"></script>
 <script>
 const SUPABASE_URL='https://fxprwvmhloiabgvrmoqu.supabase.co';
 const SUPABASE_KEY='sb_publishable_z8ZvDDTvzNm4YSY_b7LucA_lWeZdnep';
@@ -170,7 +172,7 @@ async function loadFeed(){
  if(posts===null){box.replaceChildren(notice('Le fil est en cours de préparation. Reviens très bientôt.'));return}
  if(!posts.length){box.replaceChildren(notice(tab==='passions'?'Aucune publication dans tes passions pour le moment.':'Aucune publication pour le moment. Sois le premier à partager !','Créer une publication',openCompose));return}
  const ids=[...new Set(posts.map(p=>p.author_id))];
- const [pr,lk]=await Promise.all([sb.from('profiles').select('id,pseudo,avatar').in('id',ids),sb.from('post_likes').select('post_id,user_id').in('post_id',posts.map(p=>p.id))]);
+ const [pr,lk]=await Promise.all([sb.from('profiles').select('id,pseudo,avatar').in('id',ids),sb.from('likes').select('post_id,user_id').in('post_id',posts.map(p=>p.id))]);
  const prof=Object.fromEntries((pr.data||[]).map(x=>[x.id,x]));
  const counts={},liked=new Set();
  (lk.data||[]).forEach(l=>{counts[l.post_id]=(counts[l.post_id]||0)+1;if(l.user_id===me)liked.add(l.post_id)});
@@ -197,7 +199,7 @@ function card(p,au,count,liked){
   const w=el('div','pimg'),img=document.createElement('img');img.alt='Photo de '+(au.pseudo||'membre');img.loading='lazy';w.append(img);a.append(w);
   sb.storage.from('post-media').createSignedUrl(p.media_path,3600).then(r=>{if(r.data)img.src=r.data.signedUrl;else w.remove()});
  }
- if(p.content)a.append(el('p','ptxt',p.content));
+ if(p.content){const tx=el('p','ptxt',p.content);a.append(tx);if(!own)SX.translate('post',p.id,tx,p.content)}
  if(p.category)a.append(el('span','chip','#'+p.category));
  const acts=el('div','acts');
  const like=el('button','act'+(liked?' on':''));like.setAttribute('aria-label',"J'aime");like.setAttribute('aria-pressed',String(liked));
@@ -205,7 +207,7 @@ function card(p,au,count,liked){
  like.onclick=async()=>{
   const on=!like.classList.contains('on');
   like.classList.toggle('on',on);like.setAttribute('aria-pressed',String(on));cnt.textContent=String(Math.max(0,+cnt.textContent+(on?1:-1)));like.disabled=true;
-  const r=on?await sb.from('post_likes').insert({post_id:p.id,user_id:me}):await sb.from('post_likes').delete().eq('post_id',p.id).eq('user_id',me);
+  const r=on?await sb.from('likes').insert({post_id:p.id,user_id:me}):await sb.from('likes').delete().eq('post_id',p.id).eq('user_id',me);
   like.disabled=false;
   if(r.error){like.classList.toggle('on',!on);like.setAttribute('aria-pressed',String(!on));cnt.textContent=String(Math.max(0,+cnt.textContent+(on?-1:1)));toast('Action impossible')}
  };
@@ -269,7 +271,7 @@ function openCompose(){
  const st=el('p','sst');st.setAttribute('role','status');
  go.onclick=async()=>{
   const text=ta.value.trim();
-  if(!text&&!pendingFile){st.textContent='Écris un message ou ajoute une photo.';return}
+  if(!pendingFile&&text.length<3){st.textContent='Écris au moins 3 caractères ou ajoute une photo.';return}
   go.disabled=true;st.textContent='';let path=null;
   try{
    if(pendingFile){

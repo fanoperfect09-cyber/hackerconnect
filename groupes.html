@@ -25,13 +25,15 @@ form{display:grid;gap:8px;margin-bottom:16px}.row{display:flex;gap:13px;align-it
 <body>
 <main>
 <header><a id="back" href="index.html" aria-label="Retour">←</a><h1 id="title">Groupes</h1></header>
-<p id="status" role="status"></p>
+<p id="status" role="status"></p><div id="sxlang"></div>
 <section id="listview"><nav class="sx-seg" aria-label="Messagerie"><a href="messages.html">Discussions</a><a href="chat.html">Salon</a><a class="on" href="groupes.html">Groupes</a></nav><nav class="tabs"><a href="groupes.html?type=group">Groupes</a><a href="groupes.html?type=community">Communautés</a><a href="groupes.html?type=channel">Chaînes</a></nav>
 <form id="create"><input id="name" required minlength="2" maxlength="60"><input id="desc" maxlength="200" placeholder="Description (facultative)"><button class="main">Créer</button></form>
 <div id="list"></div></section>
 <section id="detail" hidden><p id="about" class="note"></p><div class="actions" id="actions"></div><div id="inside"></div><div id="messages"></div>
 <form id="send"><input id="text" required maxlength="1000" placeholder="Écris un message…"><button class="main">➤</button></form></section>
 </main>
+<script src="/common.js"></script>
+<script src="/calls.js"></script>
 <script>
 const sb=window.supabase.createClient('https://fxprwvmhloiabgvrmoqu.supabase.co','sb_publishable_z8ZvDDTvzNm4YSY_b7LucA_lWeZdnep');
 const $=id=>document.getElementById(id),q=new URLSearchParams(location.search),id=q.get('id');
@@ -46,7 +48,7 @@ function btn(label,f,main){const b=el('button',main?'main':'',label);b.onclick=(
 async function list(){$('title').textContent=K[type][1];$('name').placeholder=K[type][2];document.querySelectorAll('.tabs a').forEach(a=>a.classList.toggle('on',a.href.endsWith(type)));fill($('list'),ok(await sb.from('spaces').select('*').eq('kind',type).order('created_at',{ascending:false}).limit(100)),K[type][3])}
 $('create').onsubmit=e=>{e.preventDefault();run(async()=>{const s=ok(await sb.from('spaces').insert({kind:type,name:$('name').value.trim(),description:$('desc').value.trim(),owner_id:me}).select().single());location.href='groupes.html?id='+s.id})};
 let space,joined,canRead,shown='';
-async function messages(){if(!canRead)return;const m=ok(await sb.from('space_messages').select('id,author_id,content,created_at,profiles(pseudo)').eq('space_id',id).order('created_at',{ascending:false}).limit(100)).reverse();const key=m.map(x=>x.id).join();if(key===shown&&shown)return;shown=key;$('messages').replaceChildren(...m.map(x=>{const d=el('div','msg');d.append(el('b','',(x.profiles?.pseudo||'Membre')+' · '+new Date(x.created_at).toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short'})),document.createTextNode(x.content));if(x.author_id===me||space.owner_id===me){d.append(el('br'));const b=el('button','','Supprimer');b.onclick=()=>run(async()=>{if(!confirm('Supprimer ce message ?'))return;ok(await sb.from('space_messages').delete().eq('id',x.id));shown='';await messages()});d.append(b)}return d}));if(!m.length)$('messages').append(el('p','note','Aucun message pour le moment.'))}
+async function messages(){if(!canRead)return;const m=ok(await sb.from('space_messages').select('id,author_id,content,created_at,profiles(pseudo)').eq('space_id',id).order('created_at',{ascending:false}).limit(100)).reverse();const key=m.map(x=>x.id).join();if(key===shown&&shown)return;shown=key;$('messages').replaceChildren(...m.map(x=>{const d=el('div','msg');d.append(el('b','',(x.profiles?.pseudo||'Membre')+' · '+new Date(x.created_at).toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short'})),el('span','',x.content));if(x.author_id!==me)SX.translate('space',x.id,d.lastChild,x.content);if(x.author_id===me||space.owner_id===me){d.append(el('br'));const b=el('button','','Supprimer');b.onclick=()=>run(async()=>{if(!confirm('Supprimer ce message ?'))return;ok(await sb.from('space_messages').delete().eq('id',x.id));shown='';await messages()});d.append(b)}return d}));if(!m.length)$('messages').append(el('p','note','Aucun message pour le moment.'))}
 async function detail(){$('listview').hidden=true;$('detail').hidden=false;space=ok(await sb.from('spaces').select('*').eq('id',id).single());const owner=space.owner_id===me,k=space.kind;
 $('title').textContent=K[k][0]+' '+space.name;$('back').href='groupes.html?type='+k;
 const mem=ok(await sb.from('space_members').select('user_id').eq('space_id',id));joined=mem.some(x=>x.user_id===me);
@@ -61,6 +63,7 @@ const free=ok(await sb.from('spaces').select('id,name').eq('kind','group').eq('o
 canRead=k==='channel'||(k==='group'&&(owner||joined));$('send').hidden=!(k==='group'?canRead:k==='channel'&&owner);$('messages').replaceChildren();shown='';
 if(k==='group'&&!canRead)$('messages').append(el('p','note','Rejoins le groupe pour lire et écrire.'));await messages()}
 $('send').onsubmit=e=>{e.preventDefault();run(async()=>{const t=$('text').value.trim();if(!t)return;ok(await sb.from('space_messages').insert({space_id:id,author_id:me,content:t}));$('text').value='';await messages()})};
+SX.languagePicker($('sxlang'));
 run(async()=>{const {data}=await sb.auth.getSession();if(!data.session){location.replace('login.html');return}me=data.session.user.id;if(id){await detail();setInterval(()=>run(messages),5000)}else await list()});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(console.error);
 </script>

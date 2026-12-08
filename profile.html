@@ -43,12 +43,15 @@ label{display:block;font-size:13px;color:#d4ccb7;margin:13px 0 6px}input,textare
 <div class="actions"><button class="btn primary" id="save">Enregistrer les modifications</button><button class="btn" id="cancel">Annuler</button></div>
 <div class="status" id="status" role="status"></div>
 </section>
+<section class="card"><h2 class="sectiontitle">Langue de traduction</h2><p class="muted">Les messages des autres seront traduits dans cette langue.</p><div id="sxlang"></div></section>
 <section class="card" id="otherActions">
 <h2 class="sectiontitle">Explorer Sociax</h2>
 <p class="muted">Retrouve les discussions et les autres membres du réseau.</p>
 <div class="actions"><a class="btn" href="messages.html">Messages</a><a class="btn" href="groupes.html">Groupes</a><a class="btn" href="members.html">Membres</a><a class="btn" href="chat.html">Ouvrir le chat</a></div>
 </section>
 </main>
+<script src="/common.js"></script>
+<script src="/calls.js"></script>
 <script>
 const SUPABASE_URL='https://fxprwvmhloiabgvrmoqu.supabase.co';
 const SUPABASE_KEY='sb_publishable_z8ZvDDTvzNm4YSY_b7LucA_lWeZdnep';
@@ -59,7 +62,7 @@ function avatarHtml(emoji,pseudo){return `<div class="avatar">${esc(emoji||(pseu
 function render(){
  const p=profile||{},pseudo=p.pseudo||'Membre';
  const skills=Array.isArray(p.skills)?p.skills:(typeof p.skills==='string'?p.skills.split(',').map(x=>x.trim()).filter(Boolean):[]);
- $('profileCard').innerHTML=`<div class="profilehead">${avatarHtml(p.avatar,pseudo)}<div><div class="eyebrow">${isOwner?'TON ESPACE':'PROFIL MEMBRE'}</div><div class="name">${esc(pseudo)}</div><div class="muted" style="font-size:12px">Membre Sociax</div></div></div><div class="bio">${esc(p.bio||'Aucune biographie pour le moment.')}</div><div class="skills">${skills.map(s=>`<span class="tag">${esc(s)}</span>`).join('')||'<span class="muted" style="font-size:12px">Aucune passion renseignée</span>'}</div>${isOwner?'<div class="actions"><button class="btn primary" id="edit">✎ Modifier mon profil</button></div>':'<div class="actions"><button class="btn primary" id="follow" disabled>…</button><a class="btn" href="messages.html?with=${encodeURIComponent(p.id)}">✉️ Envoyer un message</a><a class="btn" href="members.html">Retour aux membres</a></div>'}`;
+ $('profileCard').innerHTML=`<div class="profilehead">${avatarHtml(p.avatar,pseudo)}<div><div class="eyebrow">${isOwner?'TON ESPACE':'PROFIL MEMBRE'}</div><div class="name">${esc(pseudo)}</div><div class="muted" style="font-size:12px">Membre Sociax</div></div></div><div class="bio">${esc(p.bio||'Aucune biographie pour le moment.')}</div><div class="skills">${skills.map(s=>`<span class="tag">${esc(s)}</span>`).join('')||'<span class="muted" style="font-size:12px">Aucune passion renseignée</span>'}</div>${isOwner?'<div class="actions"><button class="btn primary" id="edit">✎ Modifier mon profil</button></div>':'<div class="actions"><button class="btn primary" id="follow" disabled>…</button><a class="btn" href="messages.html?with='+encodeURIComponent(p.id)+'">✉️ Envoyer un message</a><a class="btn" href="members.html">Retour aux membres</a></div>'}`;
  $('profileCard').insertAdjacentHTML('beforeend','<div class="muted" id="followStats" style="margin-top:12px;font-size:13px"></div>');
  if(isOwner){$('edit').addEventListener('click',showEditor)}else{$('follow').addEventListener('click',toggleFollow)}
  loadFollows();
@@ -114,7 +117,7 @@ async function init(){
  profile=data;render();
  if(isOwner){$('editCard').classList.remove('hidden');$('editCard').classList.add('hidden')}
 }
-init();
+init();SX.languagePicker($('sxlang'));
 </script>
  <script>
 if ("serviceWorker" in navigator) {

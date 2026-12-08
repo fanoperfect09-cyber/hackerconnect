@@ -19,44 +19,91 @@ input,button{font:inherit;border-radius:13px;border:1px solid var(--line);paddin
 h2{font-size:15px;color:var(--muted);margin:18px 0 4px}.note{color:var(--muted);text-align:center;padding:20px}#status{color:#ff9a8a}
 #thread{display:flex;flex-direction:column;gap:6px;padding-bottom:10px}.m{max-width:82%;padding:8px 12px;border-radius:16px 16px 16px 4px;background:var(--card);overflow-wrap:anywhere;white-space:pre-wrap}.m.me{align-self:flex-end;background:#3a2f12;border-radius:16px 16px 4px 16px}.m small{display:block;opacity:.6;font-size:10px;text-align:right}
 #send{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));display:flex;gap:8px;max-width:640px;margin:auto}#send input{flex:1}
+.act{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:10px 0}.box label{display:flex;gap:10px;align-items:center;padding:6px 0}.box label input{width:auto}header .ic{margin-left:auto;display:flex;gap:6px}header h1{flex:1}
 </style>
 <link rel="stylesheet" href="/sociax.css">
 </head>
 <body>
 <main>
-<header><a id="back" href="index.html" aria-label="Retour">←</a><h1 id="title">Messages</h1></header>
+<header><a id="back" href="index.html" aria-label="Retour">←</a><h1 id="title">Messages</h1><span class="ic" id="callbtns" hidden><button id="callA" aria-label="Appel vocal">📞</button><button id="callV" aria-label="Appel vidéo">🎥</button></span></header>
 <p id="status" role="status"></p>
-<section id="inbox"><nav class="sx-seg" aria-label="Messagerie"><a class="on" href="messages.html">Discussions</a><a href="chat.html">Salon</a><a href="groupes.html">Groupes</a></nav><input id="search" type="search" placeholder="Chercher un membre pour lui écrire…" aria-label="Chercher un membre"><div id="people"></div><h2 id="convh">Conversations</h2><div id="convs"></div></section>
-<section id="chat" hidden><div id="thread"></div><form id="send"><input id="text" required maxlength="4000" placeholder="Écris un message…" autocomplete="off"><button class="main" aria-label="Envoyer">➤</button></form></section>
+<div id="sxlang"></div>
+<section id="inbox" hidden><nav class="sx-seg" aria-label="Messagerie"><a id="tabD" href="messages.html">Discussions</a><a id="tabA" href="messages.html?tab=appels">Appels</a><a href="chat.html">Salon</a><a href="groupes.html">Groupes</a></nav>
+<div id="discussions"><div id="invites"></div><form id="findform" class="act"><input id="search" type="search" placeholder="Pseudo exact d’un membre…" aria-label="Chercher un membre" style="flex:1"><button class="main">Chercher</button></form><div id="people"></div><h2>Conversations</h2><div id="convs"></div></div>
+<div id="calls" hidden><div class="box"><b>Appels que j’accepte</b><label><input type="checkbox" id="okA"> Appels vocaux</label><label><input type="checkbox" id="okV"> Appels vidéo (18 ans et plus)</label><small>Les deux personnes doivent activer le même type d’appel.</small></div><h2>Historique</h2><div id="history"></div></div></section>
+<section id="chat" hidden><div id="gate"></div><div id="thread"></div><form id="send" hidden><input id="text" required maxlength="4000" placeholder="Écris un message…" autocomplete="off"><button class="main" aria-label="Envoyer">➤</button></form></section>
 </main>
+<script src="/common.js"></script>
+<script src="/calls.js"></script>
 <script>
-const sb=window.supabase.createClient('https://fxprwvmhloiabgvrmoqu.supabase.co','sb_publishable_z8ZvDDTvzNm4YSY_b7LucA_lWeZdnep');
+const sb=SX.db;
 const $=id=>document.getElementById(id),UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const other=new URLSearchParams(location.search).get('with');let me,conv=null,shown='',timer;
+const q=new URLSearchParams(location.search),other=q.get('with');let me,conv=null,shown=null,otherName='Membre',state='';
 function el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e}
 function ok(r){if(r.error)throw r.error;return r.data}
-async function run(f){try{$('status').textContent='';await f()}catch(e){$('status').textContent='Erreur : '+e.message}}
+async function run(f){try{await f()}catch(e){$('status').textContent=e.message}}
+function act(f){$('status').textContent='';return run(f)}
+function button(label,f,main){const b=el('button',main?'main':'',label);b.type='button';b.onclick=()=>act(async()=>{b.disabled=true;try{await f()}finally{b.disabled=false}});return b}
 const hm=d=>new Date(d).toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short'});
 function row(pseudo,text,href,time,unread){const a=el('a','row');a.href=href;const d=el('div');d.append(el('b','',pseudo),el('small','',text));a.append(el('span','av',(pseudo||'?').slice(0,1).toUpperCase()),d);if(time)a.append(el('time','',time));if(unread)a.append(el('span','badge',unread));return a}
-let members=[];
-function showPeople(){const q=$('search').value.trim().toLowerCase();const list=q?members.filter(m=>(m.pseudo||'').toLowerCase().includes(q)).slice(0,20):[];$('people').replaceChildren(...list.map(m=>row(m.pseudo||'Membre',m.bio||'Écrire un message','messages.html?with='+m.id)));if(q&&!list.length)$('people').append(el('p','note','Aucun membre trouvé.'))}
-async function inbox(){const cs=ok(await sb.from('dm_conversations').select('id,member_one,member_two').limit(100));
-const ids=cs.map(c=>c.id),others=cs.map(c=>c.member_one===me?c.member_two:c.member_one);
-const [ms,ps]=ids.length?await Promise.all([sb.from('dm_messages').select('conversation_id,sender_id,content,created_at,read_at').in('conversation_id',ids).order('created_at',{ascending:false}).limit(500),sb.from('profiles').select('id,pseudo').in('id',others)]).then(r=>r.map(ok)):[[],[]];
-const name=Object.fromEntries(ps.map(p=>[p.id,p.pseudo])),last={},unread={};
+async function names(ids){if(!ids.length)return{};return Object.fromEntries(ok(await sb.from('profiles').select('id,pseudo').in('id',ids)).map(p=>[p.id,p.pseudo]))}
+const link=(id,n)=>'messages.html?with='+id+(n?'&n='+encodeURIComponent(n):'');
+
+async function inbox(){
+const contacts=ok(await sb.from('contacts').select('id,requester_id,addressee_id,status,message').order('updated_at',{ascending:false}).limit(200));
+const peer=c=>c.requester_id===me?c.addressee_id:c.requester_id;
+const name=await names(contacts.map(peer));
+const received=contacts.filter(c=>c.status==='pending'&&c.addressee_id===me);
+$('invites').replaceChildren(...(received.length?[el('h2','','Invitations reçues')]:[]),...received.map(c=>{const d=el('div','box');d.append(el('b','',name[peer(c)]||'Membre'),el('div','',c.message||'Veut discuter avec toi.'));const a=el('div','act');for(const [l,k,m] of [['Accepter','accept',true],['Refuser','decline'],['Bloquer','block']])a.append(button(l,async()=>{ok(await sb.rpc('fv_respond',{p_id:c.id,p_action:k}));await inbox()},m));d.append(a);return d}));
+const cs=ok(await sb.from('dm_conversations').select('id,member_one,member_two').limit(100));
+const ms=cs.length?ok(await sb.from('dm_messages').select('conversation_id,sender_id,content,created_at,read_at').in('conversation_id',cs.map(c=>c.id)).order('created_at',{ascending:false}).limit(500)):[];
+const last={},unread={},byPeer={};
 ms.forEach(m=>{last[m.conversation_id]??=m;if(m.sender_id!==me&&!m.read_at)unread[m.conversation_id]=(unread[m.conversation_id]||0)+1});
-const items=cs.filter(c=>last[c.id]).sort((a,b)=>last[b.id].created_at.localeCompare(last[a.id].created_at));
-$('convs').replaceChildren(...items.map(c=>{const o=c.member_one===me?c.member_two:c.member_one,l=last[c.id];return row(name[o]||'Membre',(l.sender_id===me?'Toi : ':'')+l.content,'messages.html?with='+o,hm(l.created_at),unread[c.id])}));
-if(!items.length)$('convs').append(el('p','note','Aucune conversation. Cherche un membre ci-dessus pour écrire le premier message.'))}
+cs.forEach(c=>byPeer[c.member_one===me?c.member_two:c.member_one]=c.id);
+const items=contacts.filter(c=>c.status==='accepted'||(c.status==='pending'&&c.requester_id===me)).map(c=>{const o=peer(c),id=byPeer[o],l=last[id];return{o,l,n:unread[id],pending:c.status==='pending'}}).sort((a,b)=>(b.l?.created_at||'').localeCompare(a.l?.created_at||''));
+$('convs').replaceChildren(...items.map(i=>row(name[i.o]||'Membre',i.pending?'Invitation en attente':i.l?(i.l.sender_id===me?'Toi : ':'')+i.l.content:'Écris le premier message',link(i.o),i.l?hm(i.l.created_at):'',i.n)));
+if(!items.length)$('convs').append(el('p','note','Aucun contact. Cherche le pseudo exact d’un membre pour l’inviter.'))}
+
+$('findform').onsubmit=e=>{e.preventDefault();act(async()=>{const r=ok(await sb.rpc('fv_find_user',{p_pseudo:$('search').value}));$('people').replaceChildren(...r.map(u=>row(u.pseudo,'Voir et inviter',link(u.id,u.pseudo))));if(!r.length)$('people').append(el('p','note','Aucun membre avec ce pseudo exact.'))})};
+
+async function calls(){
+const p=ok(await sb.from('profiles').select('calls_audio,calls_video').eq('id',me).single());
+for(const [id,col] of [['okA','calls_audio'],['okV','calls_video']]){$(id).checked=p[col];$(id).onchange=()=>act(async()=>{ok(await sb.from('profiles').update({[col]:$(id).checked}).eq('id',me))})}
+const h=ok(await sb.from('calls').select('caller_id,callee_id,video,status,created_at').order('created_at',{ascending:false}).limit(50));
+const name=await names([...new Set(h.map(c=>c.caller_id===me?c.callee_id:c.caller_id))]);
+const label={ringing:'sans réponse',accepted:'en cours',declined:'refusé',ended:'terminé',missed:'manqué'};
+$('history').replaceChildren(...h.map(c=>{const o=c.caller_id===me?c.callee_id:c.caller_id;return row(name[o]||'Membre',(c.video?'🎥 ':'📞 ')+(c.caller_id===me?'Émis':'Reçu')+' · '+label[c.status],link(o),hm(c.created_at))}));
+if(!h.length)$('history').append(el('p','note','Aucun appel pour le moment.'))}
+
+async function relation(){
+const c=ok(await sb.from('contacts').select('id,requester_id,addressee_id,status').or(`and(requester_id.eq.${me},addressee_id.eq.${other}),and(requester_id.eq.${other},addressee_id.eq.${me})`).limit(1))[0];
+const next=c?c.status+(c.requester_id===me?':me':':them'):'none';
+if(next===state)return;state=next;
+const accepted=c?.status==='accepted',g=$('gate');g.replaceChildren();
+$('send').hidden=!accepted;$('callbtns').hidden=!accepted;
+if(accepted)return;
+const box=el('div','box');g.append(box);
+if(!c){const input=el('input');input.maxLength=200;input.placeholder='Petit mot (facultatif, sans lien)';input.style.width='100%';box.append(el('p','','Pour discuter, envoie d’abord une invitation.'),input,button('Envoyer l’invitation',async()=>{ok(await sb.rpc('fv_invite',{p_to:other,p_msg:/https?:|www\./i.test(input.value)?'':input.value}));state='';await relation()},true))}
+else if(c.status==='pending'&&c.requester_id===me)box.append(el('p','','Invitation envoyée. Tu pourras écrire dès qu’elle sera acceptée.'));
+else if(c.status==='pending'){box.append(el('p','','Ce membre veut discuter avec toi.'));for(const [l,k,m] of [['Accepter','accept',true],['Refuser','decline'],['Bloquer','block']])box.append(button(l,async()=>{ok(await sb.rpc('fv_respond',{p_id:c.id,p_action:k}));state='';await relation();await thread()},m))}
+else box.append(el('p','','Cette discussion n’est pas disponible.'))}
+
 async function find(){const r=ok(await sb.from('dm_conversations').select('id').or(`and(member_one.eq.${me},member_two.eq.${other}),and(member_one.eq.${other},member_two.eq.${me})`).limit(1));return r[0]?.id||null}
-async function thread(){if(!conv)return;const ms=ok(await sb.from('dm_messages').select('id,sender_id,content,created_at,read_at').eq('conversation_id',conv).order('created_at',{ascending:false}).limit(200)).reverse();
-const key=ms.map(m=>m.id+(m.read_at?1:0)).join();if(key!==shown){const down=innerHeight+scrollY>=document.body.scrollHeight-150||!shown;shown=key;$('thread').replaceChildren(...ms.map(m=>{const d=el('div','m'+(m.sender_id===me?' me':''),m.content);d.append(el('small','',hm(m.created_at)+(m.sender_id===me&&m.read_at?' ✓✓':'')));return d}));if(!ms.length)$('thread').append(el('p','note','Écris le premier message.'));if(down)scrollTo(0,document.body.scrollHeight)}
-if(ms.some(m=>m.sender_id!==me&&!m.read_at))await sb.from('dm_messages').update({read_at:new Date().toISOString()}).eq('conversation_id',conv).neq('sender_id',me).is('read_at',null)}
-$('send').onsubmit=e=>{e.preventDefault();run(async()=>{const t=$('text').value.trim();if(!t)return;if(!conv){const r=await sb.from('dm_conversations').insert(me<other?{member_one:me,member_two:other}:{member_one:other,member_two:me}).select('id').single();if(r.error){conv=await find();if(!conv)throw r.error}else conv=r.data.id}ok(await sb.from('dm_messages').insert({conversation_id:conv,sender_id:me,content:t}));$('text').value='';await thread()})};
+async function thread(){if(!conv)conv=await find();if(!conv)return;const ms=ok(await sb.from('dm_messages').select('id,sender_id,content,created_at,read_at').eq('conversation_id',conv).order('created_at',{ascending:false}).limit(200)).reverse();
+const key=ms.map(m=>m.id+(m.read_at?1:0)).join();if(key!==shown){const down=innerHeight+scrollY>=document.body.scrollHeight-150||shown===null;shown=key;$('thread').replaceChildren(...ms.map(m=>{const mine=m.sender_id===me,d=el('div','m'+(mine?' me':'')),t=el('span','',m.content);d.append(t,el('small','',hm(m.created_at)+(mine&&m.read_at?' ✓✓':'')));if(!mine)SX.translate('dm',m.id,t,m.content);return d}));if(down)scrollTo(0,document.body.scrollHeight)}
+if(ms.some(m=>m.sender_id!==me&&!m.read_at))ok(await sb.from('dm_messages').update({read_at:new Date().toISOString()}).eq('conversation_id',conv).neq('sender_id',me).is('read_at',null))}
+$('send').onsubmit=e=>{e.preventDefault();act(async()=>{const t=$('text').value.trim();if(!t)return;if(!conv){const r=await sb.from('dm_conversations').insert(me<other?{member_one:me,member_two:other}:{member_one:other,member_two:me}).select('id').single();if(r.error){conv=await find();if(!conv)throw r.error}else conv=r.data.id}$('text').value='';const r=await sb.from('dm_messages').insert({conversation_id:conv,sender_id:me,content:t});if(r.error){$('text').value=t;throw r.error}await thread()})};
+$('callA').onclick=()=>SX.call(other,otherName,false);$('callV').onclick=()=>SX.call(other,otherName,true);
+
+SX.languagePicker($('sxlang'));
 run(async()=>{const {data}=await sb.auth.getSession();if(!data.session){location.replace('login.html');return}me=data.session.user.id;
-if(other){if(!UUID.test(other)||other===me){location.replace('messages.html');return}$('inbox').hidden=true;$('chat').hidden=false;$('back').href='messages.html';
-const p=ok(await sb.from('profiles').select('pseudo').eq('id',other).maybeSingle());if(!p){$('title').textContent='Membre introuvable';$('send').hidden=true;return}$('title').textContent=p.pseudo||'Membre';conv=await find();await thread();timer=setInterval(()=>run(thread),4000)}
-else{members=ok(await sb.from('profiles').select('id,pseudo,bio').neq('id',me).limit(500));$('search').oninput=showPeople;await inbox();setInterval(()=>run(inbox),8000)}});
+if(other){if(!UUID.test(other)||other===me){location.replace('messages.html');return}$('chat').hidden=false;$('back').href='messages.html';
+const p=ok(await sb.from('profiles').select('pseudo').eq('id',other).maybeSingle());otherName=p?.pseudo||q.get('n')||'Membre';$('title').textContent=otherName;
+await relation();await thread();
+sb.channel('dm-'+other).on('postgres_changes',{event:'INSERT',schema:'public',table:'dm_messages'},()=>run(thread)).subscribe();
+setInterval(()=>run(async()=>{await relation();await thread()}),4000)}
+else{$('inbox').hidden=false;const tab=q.get('tab')==='appels';$(tab?'tabA':'tabD').className='on';$('discussions').hidden=tab;$('calls').hidden=!tab;
+if(tab){await calls()}else{await inbox();setInterval(()=>run(inbox),8000)}}});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(console.error);
 </script>
 <script src="/mobile-nav.js" defer></script>
