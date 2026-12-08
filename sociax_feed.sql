@@ -1,0 +1,1 @@
+-- Remplacé par 20261208_messages_traduction_appels.sql (déjà appliqué). Rien à exécuter.
