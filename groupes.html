@@ -35,7 +35,7 @@ form{display:grid;gap:8px;margin-bottom:16px}.row{display:flex;gap:13px;align-it
 <script src="/common.js"></script>
 <script src="/calls.js"></script>
 <script>
-const sb=window.supabase.createClient('https://fxprwvmhloiabgvrmoqu.supabase.co','sb_publishable_z8ZvDDTvzNm4YSY_b7LucA_lWeZdnep');
+const sb=window.SX?.db||window.supabase.createClient('https://fxprwvmhloiabgvrmoqu.supabase.co','sb_publishable_z8ZvDDTvzNm4YSY_b7LucA_lWeZdnep');
 const $=id=>document.getElementById(id),q=new URLSearchParams(location.search),id=q.get('id');
 const K={group:['👥','Groupes','Nom du groupe','Aucun groupe pour le moment.'],community:['🏘️','Communautés','Nom de la communauté','Aucune communauté pour le moment.'],channel:['📢','Chaînes','Nom de la chaîne','Aucune chaîne pour le moment.']};
 let type=K[q.get('type')]?q.get('type'):'group',me;

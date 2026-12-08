@@ -60,7 +60,7 @@ nav.open{display:flex}nav a{padding:12px 17px;border-top:1px solid #211f1a;color
 <script>
 const SUPABASE_URL='https://fxprwvmhloiabgvrmoqu.supabase.co';
 const SUPABASE_KEY='sb_publishable_z8ZvDDTvzNm4YSY_b7LucA_lWeZdnep';
-const sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true}});
+const sb=window.SX?.db||supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true}});
 const $=id=>document.getElementById(id);
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e;};
 $('burger').onclick=()=>{$('menu').classList.toggle('open');$('burger').setAttribute('aria-expanded',$('menu').classList.contains('open'));};

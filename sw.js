@@ -1,5 +1,5 @@
 
-const CACHE_NAME = "sociax-v1";
+const CACHE_NAME = "sociax-v2";
 const OFFLINE_PAGE = "/offline.html";
 
 self.addEventListener("install", event => {
@@ -60,7 +60,7 @@ self.addEventListener("fetch", event => {
   );
 });
 
-// Réception des notifications Push
+// Réception des notifications Push (site fermé, téléphone verrouillé)
 self.addEventListener("push", event => {
   let data = {};
 
@@ -73,25 +73,40 @@ self.addEventListener("push", event => {
     };
   }
 
+  const isCall = data.kind === "call";
   const title = data.title || "Sociax";
 
   const options = {
     body: data.body || "Tu as une nouvelle notification.",
     icon: "/fv-192.png",
     badge: "/fv-192.png",
-    tag: data.tag || "sociax-notification",
+    // Un tag propre à chaque notification (ou à chaque appel) : elles ne s'écrasent plus entre elles.
+    tag: data.tag || "sociax-" + Date.now(),
+    renotify: true,
+    timestamp: Date.now(),
+    // Un appel reste affiché jusqu'au clic et fait vibrer longtemps.
+    requireInteraction: isCall,
+    vibrate: isCall ? [500, 250, 500, 250, 500, 250, 500, 250, 500] : [200, 100, 200],
+    actions: isCall ? [{ action: "answer", title: data.video ? "Répondre (vidéo)" : "Répondre" }] : [],
     data: {
-      url: data.url || "/index.html"
-    },
-    vibrate: [200, 100, 200]
+      url: data.url || "/index.html",
+      kind: data.kind || "default"
+    }
   };
 
-  event.waitUntil(
-    self.registration.showNotification(title, options)
-  );
+  event.waitUntil((async () => {
+    // Site déjà ouvert et visible : il affiche lui-même la notification ou l'appel.
+    // Exception Apple : Safari exige qu'un push affiche toujours quelque chose.
+    const apple = /iPhone|iPad|iPod|Macintosh/.test(self.navigator.userAgent || "");
+    const windows = await clients.matchAll({ type: "window", includeUncontrolled: true });
+
+    if (!apple && windows.some(w => w.visibilityState === "visible")) return;
+
+    await self.registration.showNotification(title, options);
+  })());
 });
 
-// Ouverture au clic sur une notification
+// Ouverture au clic sur une notification (ou sur « Répondre »)
 self.addEventListener("notificationclick", event => {
   event.notification.close();
 
@@ -102,18 +117,22 @@ self.addEventListener("notificationclick", event => {
 
   if (target.origin !== self.location.origin) return;
 
-  event.waitUntil(
-    clients.matchAll({
+  event.waitUntil((async () => {
+    const windowClients = await clients.matchAll({
       type: "window",
       includeUncontrolled: true
-    }).then(windowClients => {
-      for (const client of windowClients) {
-        if ("focus" in client) {
-          return client.navigate(target.href).then(c => c.focus());
-        }
-      }
+    });
 
-      return clients.openWindow(target.href);
-    })
-  );
+    for (const client of windowClients) {
+      try {
+        await client.focus();
+        if ("navigate" in client) await client.navigate(target.href);
+        return;
+      } catch (error) {
+        // cette fenêtre ne répond plus : on essaie la suivante, puis on en ouvre une
+      }
+    }
+
+    await clients.openWindow(target.href);
+  })());
 });

@@ -7,7 +7,8 @@
 
   if (!window.supabase || document.getElementById("hc-notification-root")) return;
 
-  const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+  // Même client que le reste du site (common.js) : une seule session, pas d'avertissement dans la console.
+  const db = window.SX?.db || window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
     auth: {
       persistSession: true,
       autoRefreshToken: true
@@ -323,38 +324,15 @@
       throw new Error("Les clés de l'abonnement Push sont manquantes.");
     }
 
-    const { data: existing, error: findError } = await db
-      .from("push_subscriptions")
-      .select("id")
-      .eq("endpoint", subscription.endpoint)
-      .maybeSingle();
+    // La fonction serveur rattache l'appareil au compte connecté, même s'il servait à un autre compte avant.
+    const { error } = await db.rpc("fv_push_save", {
+      p_endpoint: subscription.endpoint,
+      p_p256dh: json.keys.p256dh,
+      p_auth: json.keys.auth,
+      p_ua: navigator.userAgent
+    });
 
-    if (findError) throw findError;
-
-    const record = {
-      user_id: currentUser.id,
-      endpoint: subscription.endpoint,
-      p256dh: json.keys.p256dh,
-      auth: json.keys.auth,
-      user_agent: navigator.userAgent,
-      updated_at: new Date().toISOString()
-    };
-
-    let result;
-
-    if (existing) {
-      result = await db
-        .from("push_subscriptions")
-        .update(record)
-        .eq("id", existing.id)
-        .eq("user_id", currentUser.id);
-    } else {
-      result = await db
-        .from("push_subscriptions")
-        .insert(record);
-    }
-
-    if (result.error) throw result.error;
+    if (error) throw error;
   }
 
   // La clé publique vient du serveur : elle correspond toujours à celle qui signe les envois.
@@ -458,11 +436,38 @@
     });
 
     // Déjà autorisé : on répare l'abonnement sans rien demander au membre.
-    if (window.Notification?.permission === "granted" && "serviceWorker" in navigator && "PushManager" in window) {
+    const pushReady = "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
+    const ios = /iPhone|iPad|iPod/.test(navigator.userAgent);
+    const installed = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+
+    if (!pushReady) {
+      // iPhone / iPad : Apple n'active les notifications que pour une app ajoutée à l'écran d'accueil.
+      if (ios && !installed) {
+        pushStatus.textContent = "Sur iPhone : ouvre Sociax dans Safari, touche Partager puis « Sur l'écran d'accueil », et ouvre l'app depuis l'icône pour activer les notifications.";
+      }
+      return;
+    }
+
+    if (Notification.permission === "granted") {
       pushButton.textContent = "Activer / vérifier les notifications";
-      await navigator.serviceWorker.register("/sw.js", { scope: "/" });
-      await syncSubscription(await navigator.serviceWorker.ready);
-      pushButton.textContent = "Notifications activées ✓";
+      try {
+        await navigator.serviceWorker.register("/sw.js", { scope: "/" });
+        await syncSubscription(await navigator.serviceWorker.ready);
+        pushButton.textContent = "Notifications activées ✓";
+      } catch (error) {
+        console.error("Abonnement Push:", error);
+        pushStatus.textContent = error.message || "Notifications non synchronisées. Touche le bouton pour réessayer.";
+        pushButton.textContent = "Réessayer l'activation";
+      }
+    } else if (Notification.permission === "default") {
+      // Pas encore choisi : on ouvre le panneau une seule fois pour proposer d'activer messages et appels.
+      let seen = false;
+      try { seen = localStorage.getItem("sx_push_hint") === "1"; localStorage.setItem("sx_push_hint", "1"); } catch (e) {}
+      if (!seen) {
+        pushStatus.textContent = "Active les notifications pour recevoir messages et appels, même quand Sociax est fermé.";
+        panel.classList.add("open");
+        bell.setAttribute("aria-expanded", "true");
+      }
     }
   }
 
