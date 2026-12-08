@@ -110,3 +110,44 @@
   window.SX = { db, ready, translate, languagePicker };
   if (!location.pathname.endsWith("login.html")) ageGate();
 })();
+
+/* Sociax : protection des contenus. Dissuade la copie et le partage ; un site web ne peut pas bloquer les captures. */
+(() => {
+  if (!window.SX) return;
+  const field = t => t instanceof Element && t.closest("input,textarea,select,[contenteditable=true]");
+
+  const style = document.createElement("style");
+  style.textContent = `body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+  input,textarea,[contenteditable=true]{-webkit-user-select:text;user-select:text}
+  img,video{-webkit-user-drag:none;-webkit-touch-callout:none}
+  button[aria-label="Partager"]{display:none!important}
+  .sx-mark{position:fixed;inset:0;z-index:100000;pointer-events:none;background-repeat:repeat}
+  @media print{body{display:none!important}}`;
+  document.head.appendChild(style);
+
+  for (const type of ["contextmenu", "copy", "cut", "dragstart"]) {
+    document.addEventListener(type, e => { if (!field(e.target)) e.preventDefault(); }, true);
+  }
+
+  // Vidéos : pas de bouton de téléchargement ni de fenêtre flottante.
+  const lock = () => document.querySelectorAll("video:not([controlslist])").forEach(v => {
+    v.setAttribute("controlslist", "nodownload noremoteplayback");
+    v.setAttribute("disablepictureinpicture", "");
+  });
+  new MutationObserver(lock).observe(document.documentElement, { childList: true, subtree: true });
+  lock();
+
+  // Filigrane : le pseudo de la personne qui regarde apparaît sur ses captures.
+  SX.ready.then(async s => {
+    if (!s) return;
+    const r = await SX.db.from("profiles").select("pseudo").eq("id", s.me).maybeSingle();
+    const label = `@${r.data?.pseudo || s.me.slice(0, 8)} · ${new Date().toLocaleDateString("fr-FR")}`
+      .replace(/[<>&"']/g, "");
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="260" height="190"><text x="130" y="95" text-anchor="middle" transform="rotate(-28 130 95)" font-family="sans-serif" font-size="14" fill="#8EC9F2" fill-opacity="0.13">${label}</text></svg>`;
+    const mark = document.createElement("div");
+    mark.className = "sx-mark";
+    mark.setAttribute("aria-hidden", "true");
+    mark.style.backgroundImage = `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+    document.body.appendChild(mark);
+  }).catch(() => {});
+})();
