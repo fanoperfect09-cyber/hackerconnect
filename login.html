@@ -5,7 +5,7 @@
  <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/fv-192.png">
- <meta name="theme-color" content="#05070D">
+ <meta name="theme-color" content="#0e1621">
  <meta charset="UTF-8">
  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
  <title>Connexion · Sociax</title>
@@ -146,20 +146,37 @@ input:focus{
 }
 </style>
 <link rel="stylesheet" href="/sociax.css">
+<style>
+/* Écran de connexion centré, dans le style de la messagerie */
+body>header{display:none !important}
+body{display:grid;place-items:center;min-height:100vh}
+main{display:block !important;width:100%;max-width:410px;min-height:0 !important;padding:28px 16px 40px !important}
+.pitch{text-align:center;margin-bottom:20px}
+.pitch::before{content:"";display:block;width:104px;height:104px;margin:0 auto 6px;border-radius:50%;background:#17212b url(/icon.svg) center/70% no-repeat;box-shadow:0 0 0 2px rgba(106,179,243,.35)}
+.pitch .eyebrow,.pitch .tags{display:none !important}
+.pitch h1{font-size:28px !important;letter-spacing:0 !important;line-height:1.2;margin:12px 0 8px !important}
+.pitch h1 span{background:none !important;color:var(--sx-cyan) !important;-webkit-text-fill-color:currentColor}
+.pitch p{margin:0 auto !important;font-size:15px}
+.panel{background:#17212b !important;border:0 !important;border-radius:16px !important;box-shadow:0 8px 30px rgba(0,0,0,.35) !important;padding:20px !important}
+.panelhead .mark{display:none}
+.panelhead h2{font-size:20px}
+.submit{height:46px;border-radius:12px !important;letter-spacing:.3px}
+input{border-radius:10px !important}
+</style>
 </head>
 
 <body>
 <header>
  <div class="top">
   <a class="brand" href="index.html">
-   <svg width="30" height="30" viewBox="0 0 100 100" aria-hidden="true" style="vertical-align:middle;margin-right:8px"><defs><linearGradient id="sxg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22D3EE"/><stop offset="1" stop-color="#3B82F6"/></linearGradient></defs><rect width="100" height="100" rx="26" fill="#0A1230" stroke="url(#sxg)" stroke-width="4"/><path d="M66 32c-4-6-11-9-18-9-11 0-19 6-19 15 0 21 40 8 40 29 0 9-8 14-20 14-9 0-17-4-21-11" fill="none" stroke="url(#sxg)" stroke-width="10" stroke-linecap="round"/></svg>Soci<b>ax</b>
+   <svg width="30" height="30" viewBox="0 0 100 100" aria-hidden="true" style="vertical-align:middle;margin-right:8px"><defs><linearGradient id="sxg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6ab3f3"/><stop offset="1" stop-color="#3d84c6"/></linearGradient></defs><rect width="100" height="100" rx="26" fill="#17212b" stroke="url(#sxg)" stroke-width="4"/><path d="M66 32c-4-6-11-9-18-9-11 0-19 6-19 15 0 21 40 8 40 29 0 9-8 14-20 14-9 0-17-4-21-11" fill="none" stroke="url(#sxg)" stroke-width="10" stroke-linecap="round"/></svg>Soci<b>ax</b>
    <small>AMITIÉ · PASSIONS · LANGUES</small>
   </a>
   <nav aria-label="Navigation principale">
    <a href="index.html">Accueil</a>
-   <a href="messages.html">Messages</a>
+   <a href="app.html">Messages</a>
    <a href="members.html">Membres</a>
-   <a href="chat.html">Chat</a>
+   <a href="app.html#room">Chat</a>
    <a href="profile.html">Profil</a>
    <a class="active" href="login.html">Connexion</a>
   </nav>
@@ -348,9 +365,15 @@ async function finishAuth(user){
   );
  }catch(e){}
 
- showNotice('Connexion réussie ! Redirection vers la communauté…','ok');
+ showNotice('Connexion réussie ! Ouverture de ta messagerie…','ok');
  $('submitBtn').disabled=true;
- window.location.href='index.html';
+ window.location.href=nextUrl();
+}
+
+/* Destination après connexion : la page demandée (adresse relative du site uniquement), sinon la messagerie. */
+function nextUrl(){
+ const n=new URLSearchParams(location.search).get('next');
+ return n&&/^[\w.-]+\.html(\?[\w=&%.-]*)?(#[\w:%.-]*)?$/.test(n)?n:'app.html';
 }
 
 $('authForm').addEventListener('submit',async event=>{
@@ -455,6 +478,5 @@ if("serviceWorker" in navigator){
  });
 }
 </script>
-<script src="/notifications.js" defer></script>
 </body>
 </html>

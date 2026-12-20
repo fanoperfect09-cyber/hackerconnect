@@ -27,7 +27,7 @@ main{max-width:1000px;margin:28px auto;padding:0 16px 70px}.eyebrow{color:var(--
 <body>
 <header><div class="top">
 <a class="logo" href="index.html"><svg width="30" height="30" viewBox="0 0 100 100" aria-hidden="true" style="vertical-align:middle;margin-right:8px"><defs><linearGradient id="sxg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22D3EE"/><stop offset="1" stop-color="#3B82F6"/></linearGradient></defs><rect width="100" height="100" rx="26" fill="#0A1230" stroke="url(#sxg)" stroke-width="4"/><path d="M66 32c-4-6-11-9-18-9-11 0-19 6-19 15 0 21 40 8 40 29 0 9-8 14-20 14-9 0-17-4-21-11" fill="none" stroke="url(#sxg)" stroke-width="10" stroke-linecap="round"/></svg>Soci<span>ax</span></a>
-<nav><a href="index.html">Accueil</a><a href="messages.html">Messages</a><a class="active" href="members.html">Membres</a><a href="chat.html">Chat</a><a href="profile.html">Profil</a></nav>
+<nav><a href="index.html">Accueil</a><a href="app.html">Messages</a><a class="active" href="members.html">Membres</a><a href="app.html#room">Chat</a><a href="profile.html">Profil</a></nav>
 </div></header>
 <main>
 <div class="eyebrow">Le réseau Sociax</div><h1>Découvrir</h1>
@@ -49,7 +49,7 @@ function draw(list){
  $('members').innerHTML=list.map(m=>{
   const pseudo=m.pseudo||'Membre';
   let skills=Array.isArray(m.skills)?m.skills:(typeof m.skills==='string'?m.skills.split(',').map(x=>x.trim()).filter(Boolean):[]);
-  return `<article class="card"><div class="membertop"><div class="avatar" style="overflow:hidden">${m.avatar_url?`<img alt="" src="${esc(m.avatar_url)}" loading="lazy" style="width:100%;height:100%;object-fit:cover">`:esc(m.avatar||pseudo.trim().slice(0,1).toUpperCase())}</div><div><div class="pseudo">${esc(pseudo)}</div><div class="muted" style="font-size:11px">Membre Sociax</div></div></div><div class="memberbio">${esc(m.bio||'Ce membre n’a pas encore ajouté de biographie.')}</div><div class="skills">${skills.slice(0,5).map(s=>`<span class="tag">${esc(s)}</span>`).join('')||'<span class="muted" style="font-size:12px">Passions non renseignées</span>'}</div><div class="actions"><a class="btn primary" href="profile.html?user=${encodeURIComponent(m.id)}">Voir le profil</a><a class="btn" href="messages.html?with=${encodeURIComponent(m.id)}">✉️ Message</a></div></article>`;
+  return `<article class="card"><div class="membertop"><div class="avatar" style="overflow:hidden">${m.avatar_url?`<img alt="" src="${esc(m.avatar_url)}" loading="lazy" style="width:100%;height:100%;object-fit:cover">`:esc(m.avatar||pseudo.trim().slice(0,1).toUpperCase())}</div><div><div class="pseudo">${esc(pseudo)}</div><div class="muted" style="font-size:11px">Membre Sociax</div></div></div><div class="memberbio">${esc(m.bio||'Ce membre n’a pas encore ajouté de biographie.')}</div><div class="skills">${skills.slice(0,5).map(s=>`<span class="tag">${esc(s)}</span>`).join('')||'<span class="muted" style="font-size:12px">Passions non renseignées</span>'}</div><div class="actions"><a class="btn primary" href="profile.html?user=${encodeURIComponent(m.id)}">Voir le profil</a><a class="btn" href="app.html#dm:${encodeURIComponent(m.id)}">✉️ Message</a></div></article>`;
  }).join('');
 }
 function filter(){const q=$('search').value.trim().toLocaleLowerCase('fr');draw(allMembers.filter(m=>[m.pseudo,m.bio,Array.isArray(m.skills)?m.skills.join(' '):m.skills].join(' ').toLocaleLowerCase('fr').includes(q)))}
@@ -75,7 +75,6 @@ if ("serviceWorker" in navigator) {
   });
 }
  </script>
- <script src="/notifications.js" defer></script>
  <script src="/mobile-nav.js" defer></script>
 </body>
 </html>

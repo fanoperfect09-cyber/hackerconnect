@@ -4,12 +4,12 @@
   "short_name": "Sociax",
   "description": "Rencontre, parle, partage, avec le contrôle de ta visibilité.",
   "lang": "fr",
-  "start_url": "/index.html",
+  "start_url": "/app.html",
   "scope": "/",
   "display": "standalone",
-  "orientation": "portrait",
-  "background_color": "#05070D",
-  "theme_color": "#05070D",
+  "orientation": "any",
+  "background_color": "#17212b",
+  "theme_color": "#17212b",
   "categories": [
     "social"
   ],

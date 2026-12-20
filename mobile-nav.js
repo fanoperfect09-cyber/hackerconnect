@@ -1,26 +1,22 @@
 (() => {
   if (document.getElementById("sx-nav")) return;
   const page = location.pathname.split("/").pop().replace(/\.html$/, "") || "index";
-  const params = new URLSearchParams(location.search);
-  // Dans une conversation ouverte, la barre d'envoi occupe le bas de l'écran : pas de barre flottante.
-  const inThread = page === "chat" || (page === "messages" && params.get("with")) || (page === "groupes" && params.get("id"));
-  if (page === "chat") document.body.classList.add("hc-chat");
-  if (inThread) return;
+  // La messagerie (app.html) a sa propre navigation ; les anciennes adresses ne font que rediriger vers elle.
+  if (page === "app" || page === "messages" || page === "chat" || page === "groupes") return;
   document.body.classList.add("sx-nav");
 
   const style = document.createElement("style");
   style.textContent = `
-    #sx-nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:99990;
-      display:flex;gap:6px;padding:8px;border-radius:999px;background:rgba(15,31,77,.58);border:1px solid rgba(142,201,242,.22);
-      -webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);box-shadow:0 12px 40px rgba(0,0,0,.5)}
-    #sx-nav a{width:52px;height:46px;border-radius:999px;display:grid;place-items:center;color:#8EC9F2;text-decoration:none;
-      transition:background 200ms,color 200ms,box-shadow 200ms}
-    #sx-nav a svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-    #sx-nav a.sx-create{background:linear-gradient(120deg,#22D3EE,#3B82F6);color:#03101a}
-    #sx-nav a[aria-current]{background:rgba(255,255,255,.92);color:#05070D;box-shadow:0 0 18px rgba(34,211,238,.45)}
-    body.sx-nav{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px)) !important}
-    @media(max-width:380px){#sx-nav a{width:46px}}
-    @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){#sx-nav{background:#0A1230}}
+    #sx-nav{position:fixed;left:0;right:0;bottom:0;z-index:99990;display:flex;justify-content:space-around;gap:0;
+      padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));background:#17212b;border-top:1px solid #0b131b}
+    #sx-nav a{flex:1;max-width:96px;height:52px;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+      color:#8ea3b8;text-decoration:none;font:600 11px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;transition:color 160ms,background 160ms}
+    #sx-nav a:hover{background:rgba(127,145,164,.12)}
+    #sx-nav a svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+    #sx-nav a.sx-create svg{width:38px;height:38px;padding:7px;border-radius:50%;background:#3d84c6;color:#fff;stroke:#fff}
+    #sx-nav a.sx-create span{display:none}
+    #sx-nav a[aria-current]{color:#6ab3f3}
+    body.sx-nav{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px)) !important}
     @media(prefers-reduced-motion:reduce){#sx-nav a{transition:none}}
   `;
   document.head.appendChild(style);
@@ -33,24 +29,23 @@
     profile: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/>'
   };
   const current = page === "index" ? "home" : page === "members" ? "discover"
-    : (page === "messages" || page === "groupes" || page === "chat") ? "messages"
     : (page === "profile" || page === "settings") ? "profile" : "";
 
   const bar = document.createElement("nav");
   bar.id = "sx-nav";
   bar.setAttribute("aria-label", "Navigation principale");
   for (const [key, href, label] of [
-    ["home", "/index.html", "Accueil"],
-    ["discover", "/members.html", "Découvrir"],
+    ["messages", "/app.html", "Discussions"],
+    ["home", "/index.html", "Fil"],
     ["create", "/index.html#creer", "Créer"],
-    ["messages", "/messages.html", "Messages"],
+    ["discover", "/members.html", "Découvrir"],
     ["profile", "/profile.html", "Profil"]
   ]) {
     const a = document.createElement("a");
     a.href = href;
     a.setAttribute("aria-label", label);
     a.title = label;
-    a.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + ICONS[key] + "</svg>";
+    a.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + ICONS[key] + "</svg><span>" + label + "</span>";
     if (key === "create") {
       a.className = "sx-create";
       if (page === "index") {

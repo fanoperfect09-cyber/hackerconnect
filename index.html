@@ -215,7 +215,7 @@ function card(p,au,count,liked){
   if(r.error){like.classList.toggle('on',!on);like.setAttribute('aria-pressed',String(!on));cnt.textContent=String(Math.max(0,+cnt.textContent+(on?-1:1)));toast('Action impossible')}
  };
  acts.append(like);
- if(!own){const m=el('a','act');m.href='messages.html?with='+encodeURIComponent(p.author_id);m.setAttribute('aria-label',"Écrire à l'auteur");m.append(icon('mail'),el('span','','Écrire'));acts.append(m)}
+ if(!own){const m=el('a','act');m.href='app.html#dm:'+encodeURIComponent(p.author_id);m.setAttribute('aria-label',"Écrire à l'auteur");m.append(icon('mail'),el('span','','Écrire'));acts.append(m)}
  const sh=el('button','act');sh.setAttribute('aria-label','Partager');sh.append(icon('share'));
  sh.onclick=async()=>{const url=location.origin+'/index.html#post-'+p.id;try{if(navigator.share)await navigator.share({title:'Sociax',text:(p.content||'').slice(0,120),url});else{await navigator.clipboard.writeText(url);toast('Lien copié')}}catch(e){}};
  acts.append(sh);
@@ -337,7 +337,6 @@ addEventListener('hashchange',()=>{if(location.hash==='#creer'&&me)openCompose()
 })();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(console.error);
 </script>
-<script src="/notifications.js" defer></script>
 <script src="/mobile-nav.js" defer></script>
 </body>
 </html>
