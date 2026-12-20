@@ -47,7 +47,7 @@ input[type=range]{padding:0;border:0;background:none;accent-color:#22D3EE}
 <body>
 <header><div class="top">
 <a class="logo" href="index.html"><svg width="30" height="30" viewBox="0 0 100 100" aria-hidden="true" style="vertical-align:middle;margin-right:8px"><defs><linearGradient id="sxg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22D3EE"/><stop offset="1" stop-color="#3B82F6"/></linearGradient></defs><rect width="100" height="100" rx="26" fill="#0A1230" stroke="url(#sxg)" stroke-width="4"/><path d="M66 32c-4-6-11-9-18-9-11 0-19 6-19 15 0 21 40 8 40 29 0 9-8 14-20 14-9 0-17-4-21-11" fill="none" stroke="url(#sxg)" stroke-width="10" stroke-linecap="round"/></svg>Soci<span>ax</span></a>
-<nav><a href="index.html">Accueil</a><a href="messages.html">Messages</a><a href="members.html">Membres</a><a href="chat.html">Chat</a><a href="profile.html">Profil</a></nav>
+<nav><a href="index.html">Accueil</a><a href="app.html">Messages</a><a href="members.html">Membres</a><a href="app.html#room">Chat</a><a href="profile.html">Profil</a></nav>
 </div></header>
 <main>
 <div class="eyebrow">Mon compte</div>
@@ -231,7 +231,7 @@ async function stats(){
 }
 
 /* Apparence */
-const ACCENTS=[['cyan','#22D3EE','#3B82F6','Cyan'],['violet','#A78BFA','#7C3AED','Violet'],['rose','#FB7185','#E11D48','Rose'],['or','#FBBF24','#F59E0B','Or'],['vert','#34D399','#10B981','Vert']];
+const ACCENTS=[['cyan','#6ab3f3','#3d84c6','Bleu'],['violet','#A78BFA','#7C3AED','Violet'],['rose','#FB7185','#E11D48','Rose'],['or','#FBBF24','#F59E0B','Or'],['vert','#34D399','#10B981','Vert']];
 function drawSwatches(){
  let cur='cyan';try{cur=localStorage.getItem('sx_accent')||'cyan'}catch(e){}
  $('swatches').replaceChildren(...ACCENTS.map(([k,a,b,n])=>{
@@ -265,7 +265,7 @@ async function pushRefresh(){
  $('pushOn').disabled=on||Notification.permission==='denied';$('pushOff').disabled=!sub;
  if(Notification.permission==='denied')say('pushStatus',"Les notifications sont bloquées dans les réglages de ton navigateur pour ce site.");
 }
-$('pushOn').onclick=()=>{document.getElementById('hc-notification-bell')?.click();say('pushStatus',"Dans le panneau de la cloche, touche « Activer les notifications ».");setTimeout(pushRefresh,6000)};
+$('pushOn').onclick=async()=>{say('pushStatus','Activation…');try{await SXPush.enable();say('pushStatus','Notifications activées sur cet appareil.')}catch(err){say('pushStatus',err.message||String(err))}pushRefresh()};
 $('pushOff').onclick=async()=>{
  try{
   const reg=await navigator.serviceWorker.getRegistration('/'),sub=reg&&await reg.pushManager.getSubscription();
@@ -371,7 +371,7 @@ init();SX.languagePicker($('sxlang'));
 <script>
 if("serviceWorker" in navigator){window.addEventListener("load",()=>{navigator.serviceWorker.register("/sw.js").catch(e=>console.error("Erreur PWA :",e))})}
 </script>
-<script src="/notifications.js" defer></script>
+<script src="/push.js" defer></script>
 <script src="/mobile-nav.js" defer></script>
 </body>
 </html>
