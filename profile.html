@@ -28,7 +28,7 @@ label{display:block;font-size:13px;color:#d4ccb7;margin:13px 0 6px}input,textare
 <body>
 <header><div class="top">
 <a class="logo" href="index.html"><svg width="30" height="30" viewBox="0 0 100 100" aria-hidden="true" style="vertical-align:middle;margin-right:8px"><defs><linearGradient id="sxg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22D3EE"/><stop offset="1" stop-color="#3B82F6"/></linearGradient></defs><rect width="100" height="100" rx="26" fill="#0A1230" stroke="url(#sxg)" stroke-width="4"/><path d="M66 32c-4-6-11-9-18-9-11 0-19 6-19 15 0 21 40 8 40 29 0 9-8 14-20 14-9 0-17-4-21-11" fill="none" stroke="url(#sxg)" stroke-width="10" stroke-linecap="round"/></svg>Soci<span>ax</span></a>
-<nav><a href="index.html">Accueil</a><a href="messages.html">Messages</a><a href="members.html">Membres</a><a href="chat.html">Chat</a><a class="active" href="profile.html">Profil</a></nav>
+<nav><a href="index.html">Accueil</a><a href="app.html">Messages</a><a href="members.html">Membres</a><a href="app.html#room">Chat</a><a class="active" href="profile.html">Profil</a></nav>
 </div></header>
 <main>
 <div class="eyebrow">Identité numérique</div>
@@ -54,7 +54,7 @@ label{display:block;font-size:13px;color:#d4ccb7;margin:13px 0 6px}input,textare
 <section class="card" id="otherActions">
 <h2 class="sectiontitle">Explorer Sociax</h2>
 <p class="muted">Retrouve les discussions et les autres membres du réseau.</p>
-<div class="actions"><a class="btn" href="messages.html">Messages</a><a class="btn" href="groupes.html">Groupes</a><a class="btn" href="members.html">Membres</a><a class="btn" href="chat.html">Ouvrir le chat</a></div>
+<div class="actions"><a class="btn" href="app.html">Messages</a><a class="btn" href="app.html">Groupes</a><a class="btn" href="members.html">Membres</a><a class="btn" href="app.html#room">Ouvrir le chat</a></div>
 </section>
 </main>
 <script src="/common.js"></script>
@@ -70,7 +70,7 @@ function render(){
  const p=profile||{},pseudo=p.pseudo||'Membre';
  const skills=Array.isArray(p.skills)?p.skills:(typeof p.skills==='string'?p.skills.split(',').map(x=>x.trim()).filter(Boolean):[]);
  const cover=p.cover_url?`<div style="height:120px;margin:-19px -19px 14px;border-radius:18px 18px 0 0;background:#0A1230 url('${esc(p.cover_url)}') center/cover"></div>`:'';
- $('profileCard').innerHTML=`${cover}<div class="profilehead">${avatarHtml(p.avatar,pseudo,p.avatar_url)}<div><div class="eyebrow">${isOwner?'TON ESPACE':'PROFIL MEMBRE'}</div><div class="name">${esc(pseudo)}</div><div class="muted" style="font-size:12px">${p.status_text?esc(p.status_text):'Membre Sociax'}</div></div></div><div class="bio">${esc(p.bio||'Aucune biographie pour le moment.')}</div><div class="skills">${skills.map(s=>`<span class="tag">${esc(s)}</span>`).join('')||'<span class="muted" style="font-size:12px">Aucune passion renseignée</span>'}</div>${isOwner?'<div class="actions"><button class="btn primary" id="edit">✎ Modifier mon profil</button><a class="btn" href="settings.html">⚙️ Paramètres</a></div>':'<div class="actions"><button class="btn primary" id="follow" disabled>…</button><a class="btn" href="messages.html?with='+encodeURIComponent(p.id)+'">✉️ Envoyer un message</a><a class="btn" href="members.html">Retour aux membres</a></div>'}`;
+ $('profileCard').innerHTML=`${cover}<div class="profilehead">${avatarHtml(p.avatar,pseudo,p.avatar_url)}<div><div class="eyebrow">${isOwner?'TON ESPACE':'PROFIL MEMBRE'}</div><div class="name">${esc(pseudo)}</div><div class="muted" style="font-size:12px">${p.status_text?esc(p.status_text):'Membre Sociax'}</div></div></div><div class="bio">${esc(p.bio||'Aucune biographie pour le moment.')}</div><div class="skills">${skills.map(s=>`<span class="tag">${esc(s)}</span>`).join('')||'<span class="muted" style="font-size:12px">Aucune passion renseignée</span>'}</div>${isOwner?'<div class="actions"><button class="btn primary" id="edit">✎ Modifier mon profil</button><a class="btn" href="settings.html">⚙️ Paramètres</a></div>':'<div class="actions"><button class="btn primary" id="follow" disabled>…</button><a class="btn" href="app.html#dm:'+encodeURIComponent(p.id)+'">✉️ Envoyer un message</a><a class="btn" href="members.html">Retour aux membres</a></div>'}`;
  $('profileCard').insertAdjacentHTML('beforeend','<div class="muted" id="followStats" style="margin-top:12px;font-size:13px"></div>');
  if(isOwner){$('edit').addEventListener('click',showEditor)}else{$('follow').addEventListener('click',toggleFollow)}
  loadFollows();
@@ -152,7 +152,6 @@ if ("serviceWorker" in navigator) {
   });
 }
  </script>
- <script src="/notifications.js" defer></script>
  <script src="/mobile-nav.js" defer></script>
 </body>
 </html>
