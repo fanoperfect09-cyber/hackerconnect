@@ -3,18 +3,33 @@
   if (!window.SX) return;
   const db = window.SX.db;
   // Sans serveur TURN, certains réseaux mobiles bloquent l'appel : l'ajouter ici.
-  const ICE = [{ urls: ["stun:stun.l.google.com:19302", "stun:stun1.l.google.com:19302"] }];
+  // Serveur relais (TURN) fourni par la fonction « turn-credentials » ; à défaut, STUN public seulement.
+  const STUN = [{ urls: ["stun:stun.l.google.com:19302", "stun:stun1.l.google.com:19302"] }];
+  let iceCache = null;
+  const getIce = async () => {
+    if (iceCache && iceCache.exp > Date.now()) return iceCache.v;
+    try {
+      const r = await Promise.race([db.functions.invoke("turn-credentials"), new Promise((_, no) => setTimeout(no, 2500))]);
+      const list = r && r.data && r.data.iceServers;
+      if (list && list.length) { iceCache = { v: list, exp: Date.now() + 50 * 60000 }; return list; }
+    } catch (e) { /* STUN seul */ }
+    return STUN;
+  };
   let me = null, current = null;
   const seen = new Set();
 
   const style = document.createElement("style");
-  style.textContent = `#sx-call{position:fixed;inset:0;z-index:100020;background:#05070D;color:#EAF4FF;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:20px;text-align:center}
-  #sx-call .remote{width:100%;max-width:640px;max-height:62vh;border-radius:20px;background:#0A1230}
+  style.textContent = `#sx-call{position:fixed;inset:0;z-index:100020;background:#0e1621;color:#f5f5f5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:20px;text-align:center}
+  #sx-call .remote{width:100%;max-width:640px;max-height:62vh;border-radius:20px;background:#17212b}
   #sx-call .local{position:absolute;right:14px;top:14px;width:104px;border-radius:14px;transform:scaleX(-1)}
   #sx-call.audio video{width:1px;height:1px;opacity:0;position:absolute}
   #sx-call div.btns{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
-  #sx-call button{border:0;border-radius:999px;padding:14px 20px;font:inherit;font-weight:800;cursor:pointer;background:#1c2b5c;color:#EAF4FF}
-  #sx-call button.end{background:#e5484d}#sx-call button.ok{background:#22c55e;color:#04150a}`;
+  #sx-call button{border:0;border-radius:999px;padding:14px 20px;font:inherit;font-weight:800;cursor:pointer;background:#2b5278;color:#f5f5f5}
+  #sx-call button.end{background:#e5484d}#sx-call button.ok{background:#22c55e;color:#04150a}
+  #sx-call.mini{inset:auto;right:12px;bottom:84px;width:176px;padding:8px;gap:6px;border-radius:16px;background:#17212b;box-shadow:0 8px 30px rgba(0,0,0,.5);cursor:grab;touch-action:none;justify-content:flex-start;max-width:90vw}
+  #sx-call.mini h2{font-size:13px;margin:0}#sx-call.mini p{font-size:12px;margin:0}
+  #sx-call.mini .remote{max-height:98px;border-radius:10px}#sx-call.mini .local{display:none}
+  #sx-call.mini div.btns{gap:6px}#sx-call.mini button{padding:8px 10px;font-size:12px}`;
   document.head.appendChild(style);
 
   const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x !== undefined) e.textContent = x; return e; };
@@ -27,6 +42,11 @@
     const name = el("h2", "", title), status = el("p", "", ""), buttons = el("div", "btns");
     box.append(remote, local, name, status, buttons);
     document.body.appendChild(box);
+    // Mini-fenêtre : on la déplace avec le doigt ou la souris
+    let drag = null;
+    box.addEventListener("pointerdown", e => { if (!box.classList.contains("mini") || e.target.closest("button")) return; const r = box.getBoundingClientRect(); drag = { dx: e.clientX - r.left, dy: e.clientY - r.top }; box.setPointerCapture(e.pointerId); });
+    box.addEventListener("pointermove", e => { if (!drag) return; box.style.left = Math.max(0, Math.min(innerWidth - box.offsetWidth, e.clientX - drag.dx)) + "px"; box.style.top = Math.max(0, Math.min(innerHeight - box.offsetHeight, e.clientY - drag.dy)) + "px"; box.style.right = "auto"; box.style.bottom = "auto"; });
+    box.addEventListener("pointerup", () => { drag = null; });
     return { box, remote, local, status, buttons };
   }
 
@@ -39,6 +59,7 @@
     c.pc?.close();
     if (notify && c.id) db.rpc("fv_call_end", { p_id: c.id }).then(() => {});
     if (!message) { c.ui.box.remove(); return; }
+    c.ui.box.classList.remove("mini"); c.ui.box.style.cssText = "";
     c.ui.status.textContent = message;
     c.ui.buttons.replaceChildren(btn("Fermer", "", () => c.ui.box.remove()));
   }
@@ -49,7 +70,7 @@
     if (current !== c) { stream.getTracks().forEach(t => t.stop()); throw new Error("annulé"); }
     c.stream = stream;
     if (video) c.ui.local.srcObject = stream; else c.ui.local.remove();
-    const pc = c.pc = new RTCPeerConnection({ iceServers: ICE });
+    const pc = c.pc = new RTCPeerConnection({ iceServers: await getIce() });
     stream.getTracks().forEach(t => pc.addTrack(t, stream));
     pc.ontrack = e => { c.ui.remote.srcObject = e.streams[0]; c.ui.remote.play().catch(() => {}); };
     pc.onconnectionstatechange = () => {
@@ -77,7 +98,8 @@
       });
       return b;
     };
-    c.ui.buttons.replaceChildren(toggle("audio", "🎙 Micro", "🔇 Micro coupé"), ...(video ? [toggle("video", "📷 Caméra", "🚫 Caméra coupée")] : []), btn("Raccrocher", "end", () => stop()));
+    const size = btn("⤡ Réduire", "", () => { const mini = c.ui.box.classList.toggle("mini"); if (!mini) c.ui.box.style.cssText = ""; size.textContent = mini ? "⤢ Agrandir" : "⤡ Réduire"; });
+    c.ui.buttons.replaceChildren(toggle("audio", "🎙 Micro", "🔇 Micro coupé"), ...(video ? [toggle("video", "📷 Caméra", "🚫 Caméra coupée")] : []), size, btn("Raccrocher", "end", () => stop()));
   }
 
   function watch(c) {
@@ -166,6 +188,7 @@
   window.SX.ready.then(s => {
     if (!s) return;
     me = s.me;
+    getIce();   // précharge les identifiants du serveur relais pour que l'appel démarre vite
     db.channel("sx-calls").on("postgres_changes", { event: "INSERT", schema: "public", table: "calls", filter: "callee_id=eq." + me }, check).subscribe();
     check();
     setInterval(check, 4000);

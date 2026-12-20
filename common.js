@@ -6,11 +6,11 @@
   let queue = [], timer = null;
 
   const style = document.createElement("style");
-  style.textContent = `.sx-tr{display:block;background:none!important;border:0!important;padding:2px 0!important;margin:0;font-size:11px!important;color:#8EC9F2!important;cursor:pointer;font-weight:500!important;text-align:left}
-  .sx-modal{position:fixed;inset:0;z-index:100010;display:grid;place-items:center;padding:20px;background:rgba(5,7,13,.92)}
-  .sx-modal>div{max-width:360px;width:100%;background:#0A1230;border:1px solid rgba(142,201,242,.25);border-radius:22px;padding:22px;color:#EAF4FF}
+  style.textContent = `.sx-tr{display:block;background:none!important;border:0!important;padding:2px 0!important;margin:0;font-size:11px!important;color:#8ea3b8!important;cursor:pointer;font-weight:500!important;text-align:left}
+  .sx-modal{position:fixed;inset:0;z-index:100010;display:grid;place-items:center;padding:20px;background:rgba(14,22,33,.92)}
+  .sx-modal>div{max-width:360px;width:100%;background:#17212b;border:1px solid rgba(127,145,164,.25);border-radius:22px;padding:22px;color:#f5f5f5}
   .sx-modal input,.sx-modal button{width:100%;box-sizing:border-box;margin-top:10px;padding:12px;border-radius:12px;font:inherit}
-  .sx-modal button{border:0;background:linear-gradient(120deg,#22D3EE,#3B82F6);color:#03101a;font-weight:800;cursor:pointer}`;
+  .sx-modal button{border:0;background:linear-gradient(120deg,#6ab3f3,#3d84c6);color:#ffffff;font-weight:800;cursor:pointer}`;
   document.head.appendChild(style);
 
   const ready = (async () => {
@@ -115,7 +115,7 @@
     if (r.error || !r.data?.deactivated_at) return;
     const m = document.createElement("div");
     m.className = "sx-modal";
-    m.innerHTML = '<div><b>Ton compte est désactivé</b><p>Il est masqué pour les autres membres. Tu veux le réactiver ?</p><button type="button" data-a="on">Réactiver mon compte</button><button type="button" data-a="off" style="background:none;border:1px solid rgba(142,201,242,.35);color:#EAF4FF">Me déconnecter</button><p role="status"></p></div>';
+    m.innerHTML = '<div><b>Ton compte est désactivé</b><p>Il est masqué pour les autres membres. Tu veux le réactiver ?</p><button type="button" data-a="on">Réactiver mon compte</button><button type="button" data-a="off" style="background:none;border:1px solid rgba(127,145,164,.35);color:#f5f5f5">Me déconnecter</button><p role="status"></p></div>';
     document.body.appendChild(m);
     const status = m.querySelector("[role=status]");
     m.querySelector("[data-a=on]").onclick = async () => {
@@ -177,7 +177,7 @@
     const r = await SX.db.from("profiles").select("pseudo").eq("id", s.me).maybeSingle();
     const label = `@${r.data?.pseudo || s.me.slice(0, 8)} · ${new Date().toLocaleDateString("fr-FR")}`
       .replace(/[<>&"']/g, "");
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="260" height="190"><text x="130" y="95" text-anchor="middle" transform="rotate(-28 130 95)" font-family="sans-serif" font-size="14" fill="#8EC9F2" fill-opacity="0.13">${label}</text></svg>`;
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="260" height="190"><text x="130" y="95" text-anchor="middle" transform="rotate(-28 130 95)" font-family="sans-serif" font-size="14" fill="#8ea3b8" fill-opacity="0.13">${label}</text></svg>`;
     const mark = document.createElement("div");
     mark.className = "sx-mark";
     mark.setAttribute("aria-hidden", "true");

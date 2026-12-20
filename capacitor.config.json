@@ -1,0 +1,10 @@
+{
+  "appId": "app.sociax.messenger",
+  "appName": "Sociax",
+  "webDir": "www",
+  "server": { "androidScheme": "https" },
+  "plugins": {
+    "SplashScreen": { "launchShowDuration": 600, "backgroundColor": "#17212b" },
+    "PushNotifications": { "presentationOptions": ["badge", "sound", "alert"] }
+  }
+}

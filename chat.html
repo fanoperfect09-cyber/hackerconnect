@@ -1,107 +1,13 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-  <link rel="icon" href="/icon.svg" type="image/svg+xml">
-<link rel="manifest" href="/manifest.webmanifest">
-<link rel="apple-touch-icon" href="/fv-192.png">
-<meta name="theme-color" content="#05070D">
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#05070D">
-<title>Chat · Sociax</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<style>
-:root{--bg:#090807;--panel:#11100d;--line:#292720;--green:#e4b125;--cyan:#e9c04e;--muted:#b5a883;--white:#f7f6f2}
-*{box-sizing:border-box;margin:0;padding:0}html,body{height:100%;min-height:100%}body{background:radial-gradient(ellipse at 20% -10%,#24211c 0,transparent 35%),var(--bg);color:var(--white);font:15px/1.45 Inter,system-ui,Arial,sans-serif;display:flex;flex-direction:column;height:100dvh;overflow:hidden}
-a{color:inherit;text-decoration:none}button,textarea{font:inherit}
-header{position:relative;z-index:10;background:#090807f2;border-bottom:1px solid var(--line);backdrop-filter:blur(16px);display:flex;align-items:center;justify-content:space-between;padding:11px 16px;flex-shrink:0;gap:12px}
-.logo{font-weight:900;letter-spacing:.5px;font-size:18px;white-space:nowrap}.logo span{color:var(--cyan)}.logo b{color:var(--green)}
-#burger{background:#1b1915;border:1px solid #554826;color:var(--green);font-size:21px;padding:2px 10px;border-radius:9px;cursor:pointer}
-nav{display:none;position:absolute;top:100%;left:0;right:0;background:#100f0d;flex-direction:column;border-bottom:1px solid var(--line);box-shadow:0 15px 25px #0007}
-nav.open{display:flex}nav a{padding:12px 17px;border-top:1px solid #211f1a;color:#d2cab4;font-size:13px}nav a.active,nav a:hover{color:var(--green);background:#181613}
-.title{padding:9px 15px;background:#0f0e0c;border-bottom:1px solid var(--line);font-weight:800;color:var(--green);flex-shrink:0;display:flex;justify-content:space-between;font-size:.92rem}.title small{color:var(--muted);font-weight:400}
-#list{flex:1;overflow-y:auto;padding:12px 10px;display:flex;flex-direction:column;gap:7px;background:radial-gradient(circle at 50% 0,#13120f,#090807 70%);overscroll-behavior:contain}
-.day{align-self:center;background:#1b1915;color:var(--green);font-size:.72rem;padding:4px 12px;border-radius:20px;margin:8px 0}
-.row{display:flex}.row.mine{justify-content:flex-end}.bub{max-width:min(82%,620px);background:#181613;border:1px solid #2c2922;border-radius:14px 14px 14px 4px;padding:8px 11px;overflow-wrap:anywhere}.row.mine .bub{background:#201e19;border-color:#514424;border-radius:14px 14px 4px 14px}
-.who{font-size:.77rem;font-weight:800;margin-bottom:3px}.quote{background:#080706a8;border-left:3px solid var(--green);border-radius:7px;padding:5px 8px;margin-bottom:6px;font-size:.8rem;cursor:pointer}.quote b{display:block;color:var(--green);font-size:.75rem}.quote span{opacity:.8;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.txt{white-space:pre-wrap;line-height:1.45}.att{margin-bottom:5px}.att img{display:block;max-width:100%;max-height:280px;min-height:50px;min-width:100px;border-radius:9px;object-fit:contain;background:#0c0b09}
-.file{display:flex;gap:10px;align-items:center;background:#08070680;border-radius:9px;padding:9px 11px;font-size:.9rem;min-width:180px}.file>div:first-child{font-size:1.5rem}.file>div:last-child{min-width:0}.file span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.file small{opacity:.7;font-size:.72rem}
-.meta{display:flex;justify-content:flex-end;gap:10px;align-items:center;font-size:.68rem;opacity:.75;margin-top:4px}.meta button{background:none;border:0;color:var(--white);cursor:pointer;font-size:.76rem}
-.flash{animation:fl 1.2s}@keyframes fl{0%,60%{box-shadow:0 0 0 2px var(--green)}100%{box-shadow:none}}
-.pre{display:none;background:#11100d;border-top:1px solid var(--line);padding:8px 14px;font-size:.85rem;align-items:center;justify-content:space-between;gap:10px;flex-shrink:0}.pre.on{display:flex}.pre div{border-left:3px solid var(--green);padding-left:8px;overflow:hidden;min-width:0}.pre b{display:block;color:var(--green);font-size:.75rem}.pre span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;opacity:.85}.pre button{background:none;border:0;color:var(--white);font-size:20px;cursor:pointer}
-#bar{display:flex;gap:8px;padding:10px 10px calc(10px + env(safe-area-inset-bottom,0px));background:#0c0b0a;border-top:1px solid var(--line);flex-shrink:0;align-items:flex-end}
-#msg{flex:1;min-width:0;max-height:110px;min-height:44px;padding:11px 14px;background:#0c0b09;border:1px solid #483d20;border-radius:22px;color:var(--white);font-size:1rem;font-family:inherit;resize:none}#msg:focus{outline:none;border-color:var(--green);box-shadow:0 0 0 3px #e4b12516}
-#attach{width:45px;height:45px;border:1px solid #554826;border-radius:50%;background:#1b1915;color:var(--green);font-size:1.2rem;cursor:pointer;flex-shrink:0}#send{width:45px;height:45px;border:0;border-radius:50%;background:var(--green);color:#0b0a08;font-size:1.3rem;font-weight:900;cursor:pointer;box-shadow:0 0 15px #e4b12535;flex-shrink:0}#send:disabled,#attach:disabled{opacity:.5}
-.empty{margin:auto;opacity:.75;text-align:center;padding:20px;color:var(--muted)}
-@media(min-width:760px){header{padding:11px max(18px,calc((100vw - 1100px)/2))}#burger{display:none}nav{display:flex;position:static;flex-direction:row;background:none;border:0;box-shadow:none}nav a{border:1px solid transparent;border-radius:9px;padding:7px 10px}nav a.active{border-color:#4e4223;background:#171612}#list,.title,.pre,#bar{width:100%;max-width:850px;margin-left:auto;margin-right:auto}#list{border-left:1px solid #1c1a16;border-right:1px solid #1c1a16}}
-@media(max-width:420px){header{padding:10px 12px}.logo{font-size:16px}#bar{gap:6px;padding-left:7px;padding-right:7px}#attach,#send{width:42px;height:42px}.bub{max-width:90%}}
-</style>
-<link rel="stylesheet" href="/sociax.css">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#17212b">
+<title>Discussion générale · Sociax</title>
+<!-- Ancienne adresse conservée : le salon général est désormais une discussion de app.html. -->
+<script>location.replace("app.html#room");</script>
+<noscript><meta http-equiv="refresh" content="0;url=app.html"></noscript>
 </head>
-<body>
-<header>
-<a href="index.html" class="logo"><svg width="30" height="30" viewBox="0 0 100 100" aria-hidden="true" style="vertical-align:middle;margin-right:8px"><defs><linearGradient id="sxg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22D3EE"/><stop offset="1" stop-color="#3B82F6"/></linearGradient></defs><rect width="100" height="100" rx="26" fill="#0A1230" stroke="url(#sxg)" stroke-width="4"/><path d="M66 32c-4-6-11-9-18-9-11 0-19 6-19 15 0 21 40 8 40 29 0 9-8 14-20 14-9 0-17-4-21-11" fill="none" stroke="url(#sxg)" stroke-width="10" stroke-linecap="round"/></svg>Soci<span>ax</span></a>
-<button id="burger" aria-label="Ouvrir le menu" aria-expanded="false">☰</button>
-<nav id="menu">
-<a href="index.html">Accueil</a><a href="messages.html">Messages</a><a href="members.html">Membres</a><a href="chat.html" class="active">Chat</a><a href="profile.html">Profil</a><a href="login.html" id="navLogin">Connexion</a>
-</nav>
-</header>
-<div class="title"><span>💬 Discussion générale</span><small id="status">Connexion…</small></div>
-<div id="sxlang" style="padding:6px 10px 0;max-width:850px;width:100%;margin:auto"></div>
-<div id="list"><div class="empty">Connexion au chat…</div></div>
-<div id="replybar" class="pre"><div><b id="rname"></b><span id="rtext"></span></div><button id="rcancel" aria-label="Annuler">✕</button></div>
-<div id="filebar" class="pre"><div><b>Fichier joint</b><span id="fname"></span></div><button id="fcancel" aria-label="Retirer">✕</button></div>
-<div id="bar">
-<button id="attach" aria-label="Joindre un fichier">📎</button><input type="file" id="file" hidden accept="image/*,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.zip">
-<textarea id="msg" rows="1" maxlength="500" placeholder="Écris un message…"></textarea><button id="send" aria-label="Envoyer">➤</button>
-</div>
-<script src="/common.js"></script>
-<script src="/calls.js"></script>
-<script>
-const SUPABASE_URL='https://fxprwvmhloiabgvrmoqu.supabase.co';
-const SUPABASE_KEY='sb_publishable_z8ZvDDTvzNm4YSY_b7LucA_lWeZdnep';
-const sb=window.SX?.db||supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true}});
-const $=id=>document.getElementById(id);
-const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e;};
-$('burger').onclick=()=>{$('menu').classList.toggle('open');$('burger').setAttribute('aria-expanded',$('menu').classList.contains('open'));};
-let me=null,replyTo=null,pending=null,lastTs=null;
-const names={},msgs=new Map(),COLORS=['#e4b125','#cec5ad','#ebc459','#ffd866','#edcb6e','#ff9ecb','#ded8c7','#ffa36e'];
-const colorOf=n=>COLORS[[...String(n)].reduce((a,c)=>a+c.charCodeAt(0),0)%COLORS.length],nameOf=id=>names[id]||'membre';
-const sel='id,content,created_at,reply_to,author_id,file_path,file_name,file_type,file_size,profiles(pseudo)';
-const MAX=10*1024*1024,MAX_PHOTO=25*1024*1024;
-const TYPES={jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',webp:'image/webp',gif:'image/gif',pdf:'application/pdf',txt:'text/plain',zip:'application/zip',doc:'application/msword',docx:'application/vnd.openxmlformats-officedocument.wordprocessingml.document',xls:'application/vnd.ms-excel',xlsx:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',ppt:'application/vnd.ms-powerpoint',pptx:'application/vnd.openxmlformats-officedocument.presentationml.presentation'};
-const extOf=n=>(String(n).split('.').pop()||'').toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,5);
-const fmtSize=b=>!b?'':b<1048576?Math.max(1,Math.round(b/1024))+' Ko':(b/1048576).toFixed(1)+' Mo';
-const preview=m=>m.content||((m.file_type||'').startsWith('image/')?'📷 Photo':'📎 '+(m.file_name||'Fichier'));
-function dayLabel(d){const t=new Date(),y=new Date(Date.now()-864e5);if(d.toDateString()===t.toDateString())return "Aujourd'hui";if(d.toDateString()===y.toDateString())return 'Hier';return d.toLocaleDateString('fr-FR');}
-function nearBottom(){const l=$('list');return l.scrollHeight-l.scrollTop-l.clientHeight<150;}
-function toBottom(){$('list').scrollTop=$('list').scrollHeight;}
-function setReply(m){replyTo=m;$('rname').textContent='Réponse à @'+nameOf(m.author_id);$('rtext').textContent=preview(m);$('replybar').classList.add('on');$('msg').focus();}
-function clearReply(){replyTo=null;$('replybar').classList.remove('on');}
-$('rcancel').onclick=clearReply;function clearFile(){pending=null;$('filebar').classList.remove('on');}
-$('fcancel').onclick=clearFile;$('attach').onclick=()=>$('file').click();
-$('file').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const ext=extOf(f.name),img=(TYPES[ext]||'').startsWith('image/');if(!TYPES[ext]){alert('Type non autorisé. Photos, PDF, Word, Excel, PowerPoint, TXT et ZIP uniquement.');return;}if(f.size>(img?MAX_PHOTO:MAX)){alert('Fichier trop volumineux. Maximum : 25 Mo pour les photos, 10 Mo pour les documents.');return;}pending=f;$('fname').textContent=f.name+' · '+fmtSize(f.size);$('filebar').classList.add('on');};
-async function shrink(file){if(!/^image\/(jpeg|png|webp)$/.test(TYPES[extOf(file.name)]||''))return file;try{const bmp=await createImageBitmap(file),s=Math.min(1,1280/Math.max(bmp.width,bmp.height)),c=document.createElement('canvas');c.width=Math.round(bmp.width*s);c.height=Math.round(bmp.height*s);c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.8));if(blob)return new File([blob],file.name.replace(/\.[^.]*$/,'')+'.jpg',{type:'image/jpeg'});}catch(e){}return file;}
-function attachEl(m){const wrap=el('div','att'),a=document.createElement('a');a.target='_blank';a.rel='noopener noreferrer';if((m.file_type||'').startsWith('image/')){const img=document.createElement('img');img.alt=m.file_name||'Photo';img.loading='lazy';a.appendChild(img);sb.storage.from('chat-files').createSignedUrl(m.file_path,3600).then(r=>{if(r.data){img.src=r.data.signedUrl;a.href=r.data.signedUrl;}});}else{a.className='file';const info=el('div');info.append(el('span','',m.file_name||'Fichier'),el('small','',fmtSize(m.file_size)+' · Télécharger'));a.append(el('div','','📄'),info);sb.storage.from('chat-files').createSignedUrl(m.file_path,3600,{download:m.file_name||true}).then(r=>{if(r.data)a.href=r.data.signedUrl;});}wrap.appendChild(a);return wrap;}
-function addMsg(m,stick){if(msgs.has(m.id))return;if(m.profiles?.pseudo)names[m.author_id]=m.profiles.pseudo;msgs.set(m.id,m);const list=$('list'),emp=list.querySelector('.empty');if(emp)emp.remove();const d=new Date(m.created_at),dk=d.toDateString();const lastDay=list.dataset.lastDay||'';if(dk!==lastDay){list.appendChild(el('div','day',dayLabel(d)));list.dataset.lastDay=dk;}lastTs=!lastTs||m.created_at>lastTs?m.created_at:lastTs;const mine=m.author_id===me.id,row=el('div','row'+(mine?' mine':''));row.id='m-'+m.id;const b=el('div','bub');if(!mine){const w=el('div','who','@'+nameOf(m.author_id));w.style.color=colorOf(nameOf(m.author_id));b.appendChild(w);}if(m.reply_to){const o=msgs.get(m.reply_to),q=el('div','quote');q.append(el('b','',o?'@'+nameOf(o.author_id):'Message'),el('span','',o?preview(o):'Message supprimé ou ancien'));q.onclick=()=>{const t=$('m-'+m.reply_to);if(t){t.scrollIntoView({block:'center',behavior:'smooth'});t.classList.add('flash');setTimeout(()=>t.classList.remove('flash'),1300);}};b.appendChild(q);}if(m.file_path)b.appendChild(attachEl(m));if(m.content){const tx=el('div','txt',m.content);b.appendChild(tx);if(!mine)SX.translate('chat',m.id,tx,m.content);}const meta=el('div','meta'),rep=el('button','','↩ Répondre');rep.onclick=()=>setReply(m);meta.appendChild(rep);if(mine){const del=el('button','','🗑');del.onclick=async()=>{if(!confirm('Supprimer ce message ?'))return;const {error}=await sb.from('chat_messages').delete().eq('id',m.id);if(!error){removeMsg(m.id);if(m.file_path)await sb.storage.from('chat-files').remove([m.file_path]);}else alert('Suppression impossible : '+error.message);};meta.appendChild(del);}meta.appendChild(el('span','',d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})));b.appendChild(meta);row.appendChild(b);list.appendChild(row);if(stick)toBottom();}
-function removeMsg(id){msgs.delete(id);const r=$('m-'+id);if(r)r.remove();}
-async function ensureName(id){if(names[id])return;const r=await sb.from('profiles').select('pseudo').eq('id',id).maybeSingle();if(r.data)names[id]=r.data.pseudo||'membre';}
-async function init(){const {data,error}=await sb.auth.getSession();if(error||!data.session){location.replace('login.html');return;}me=data.session.user;await ensureName(me.id);$('navLogin').textContent='@'+nameOf(me.id);const r=await sb.from('chat_messages').select(sel).order('created_at',{ascending:false}).limit(100);if(r.error){$('status').textContent='Erreur';$('list').innerHTML='<div class="empty">Impossible de charger les messages. Vérifie les autorisations Supabase.</div>';return;}const rows=(r.data||[]).reverse();rows.forEach(m=>{if(m.profiles?.pseudo)names[m.author_id]=m.profiles.pseudo;});if(!rows.length)$('list').appendChild(el('div','empty','Aucun message pour le moment. Lance la discussion ! 👋'));rows.forEach(m=>addMsg(m,false));toBottom();$('status').textContent='En ligne';sb.channel('chat-room').on('postgres_changes',{event:'INSERT',schema:'public',table:'chat_messages'},async p=>{const m=p.new;if(msgs.has(m.id))return;const stick=nearBottom()||m.author_id===me.id;await ensureName(m.author_id);const {data}=await sb.from('chat_messages').select(sel).eq('id',m.id).maybeSingle();addMsg(data||m,stick);}).on('postgres_changes',{event:'DELETE',schema:'public',table:'chat_messages'},p=>{if(p.old?.id)removeMsg(p.old.id);}).subscribe();setInterval(async()=>{if(!lastTs)return;const x=await sb.from('chat_messages').select(sel).gt('created_at',lastTs).order('created_at',{ascending:true});if(x.data?.length){const stick=nearBottom();for(const m of x.data){if(!names[m.author_id])await ensureName(m.author_id);addMsg(m,stick);}}},8000);}
-async function send(){const t=$('msg').value.trim();if((!t&&!pending)||!me)return;$('send').disabled=true;$('attach').disabled=true;const row={author_id:me.id,content:t||''};if(replyTo)row.reply_to=replyTo.id;let path=null;try{if(pending){$('status').textContent='Envoi du fichier…';const f=await shrink(pending),ext=extOf(f.name),mime=f.type||TYPES[ext];if(!mime||(!mime.startsWith('image/')&&!TYPES[ext]))throw new Error('Type de fichier non autorisé.');if(f.size>MAX)throw new Error('Fichier trop volumineux après traitement (10 Mo maximum).');path=me.id+'/'+Date.now()+'_'+Math.random().toString(36).slice(2,8)+'.'+ext;const up=await sb.storage.from('chat-files').upload(path,f,{contentType:mime,upsert:false});if(up.error)throw up.error;row.file_path=path;row.file_name=f.name.slice(0,100);row.file_type=mime;row.file_size=f.size;}const r=await sb.from('chat_messages').insert(row).select(sel).single();if(r.error)throw r.error;$('msg').value='';$('msg').style.height='auto';clearReply();clearFile();if(r.data.profiles?.pseudo)names[me.id]=r.data.profiles.pseudo;addMsg(r.data,true);}catch(e){if(path)await sb.storage.from('chat-files').remove([path]);alert('Envoi impossible : '+(e.message||'Erreur inconnue'));}finally{$('status').textContent='En ligne';$('send').disabled=false;$('attach').disabled=false;$('msg').focus();}}
-$('send').onclick=send;$('msg').addEventListener('input',e=>{e.target.style.height='auto';e.target.style.height=Math.min(e.target.scrollHeight,110)+'px';});$('msg').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send();}});
-init();SX.languagePicker($('sxlang'));
-</script>
-  <script>
-if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => {
-    navigator.serviceWorker.register("/sw.js")
-      .catch(error => console.error(
-        "Erreur PWA :", error
-      ));
-  });
-}
-  </script>
-  <script src="/notifications.js" defer></script>
- <script src="/mobile-nav.js" defer></script>
-</body>
+<body><p><a href="app.html#room">Ouvrir la discussion générale</a></p></body>
 </html>
